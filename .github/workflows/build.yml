@@ -1,0 +1,31 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: lint fragmentos fuente (no los generados)
+        run: |
+          python3 -m motor_apuntes.lint_fragmentos \
+            fuentes/sintesis/u*.html \
+            fuentes/sintesis/autoev-a.html fuentes/sintesis/autoev-b.html fuentes/sintesis/autoev-c.html \
+            fuentes/resumen/r*.html
+      # armar.py regenera autoev.html/glosario.html y valida ids duplicados,
+      # anclas rotas, tokens CSS sin definir, recursos externos e imagenes
+      # faltantes; falla solo si algo de eso pasa.
+      - run: python3 armar.py
+      - name: output al dia
+        run: |
+          if ! git diff --exit-code -- index.html resumen/index.html manifest.webmanifest icon.svg sw.js resumen/manifest.webmanifest resumen/icon.svg resumen/sw.js; then
+            echo "::error::el output commiteado no coincide con lo que arma armar.py. Correr python3 armar.py y commitear de nuevo."
+            exit 1
+          fi

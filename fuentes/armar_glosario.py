@@ -11,7 +11,7 @@ import sys
 import unicodedata
 from pathlib import Path
 
-S = Path("/home/lopez/fiuba/distribuidos/apunte/fuentes/sintesis")
+S = Path(__file__).resolve().parent / "sintesis"
 ORDEN = ["u01", "u02", "u03", "u04", "u05", "u06", "u07", "u09", "u10",
          "u11", "u13", "u15", "u16", "u17", "u19", "u20", "u21"]
 

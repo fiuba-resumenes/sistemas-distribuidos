@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Une autoev-a/b/c en una sola seccion, detectando preguntas duplicadas.
 
-Salida: sintesis/autoevaluacion.html (la consume ensamblar.py).
+Salida: sintesis/autoev.html (nombre igual al uid, la consume armar.py).
 """
 import re
 import sys
 import unicodedata
 from pathlib import Path
 
-S = Path("/home/lopez/fiuba/distribuidos/apunte/fuentes/sintesis")
+S = Path(__file__).resolve().parent / "sintesis"
 PARTES = ["autoev-a.html", "autoev-b.html", "autoev-c.html"]
 
 CAB = """<section class="unidad" id="autoev" data-titulo="Autoevaluacion">
@@ -52,11 +52,11 @@ def main() -> int:
         vistos[k] = True
 
     salida = CAB + "\n" + todo + "\n</section>\n"
-    (S / "autoevaluacion.html").write_text(salida, encoding="utf-8")
+    (S / "autoev.html").write_text(salida, encoding="utf-8")
 
     n_preg = len(re.findall(r'<details class="preg">', salida))
     n_h3 = len(re.findall(r"<h3 ", salida))
-    print(f"autoevaluacion.html: {n_h3} bloques, {n_preg} preguntas, "
+    print(f"autoev.html: {n_h3} bloques, {n_preg} preguntas, "
           f"{len(salida)//1024} KB")
     for p, c in cuerpos:
         print(f"   {p}: {len(re.findall(r'<details class=.preg.>', c))} preguntas")

@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Apunte completo de Sistemas Distribuidos (75.74, FIUBA)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237455d8'/%3E%3Cg stroke='white' stroke-width='3' fill='white'%3E%3Cline x1='32' y1='32' x2='32' y2='14' /%3E%3Cline x1='32' y1='32' x2='16' y2='44' /%3E%3Cline x1='32' y1='32' x2='48' y2='44' /%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='13' r='5'/%3E%3Ccircle cx='15' cy='45' r='5'/%3E%3Ccircle cx='49' cy='45' r='5'/%3E%3C/g%3E%3C/svg%3E" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#7455d8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -332,7 +334,7 @@
       border: 1px solid var(--line);
       border-radius: 15px;
       background: color-mix(in srgb, var(--surface) 94%, transparent);
-      box-shadow: 0 16px 48px rgba(40, 26, 66, .22);
+      box-shadow: 0 16px 48px rgba(20, 20, 20, .18);
       backdrop-filter: blur(16px);
       transform: translateX(-50%);
     }
@@ -416,7 +418,7 @@
       }
       body.sidebar-collapsed .desktop-nav-toggle {
         left: 14px;
-        box-shadow: 0 6px 18px rgba(56, 38, 88, .12);
+        box-shadow: 0 6px 18px rgba(20, 20, 20, .18);
       }
       body.sidebar-collapsed .desktop-nav-toggle svg { transform: rotate(180deg); }
       .notes-panel {
@@ -767,7 +769,7 @@
         position: fixed;
         inset: 0;
         z-index: 25;
-        background: rgba(26, 18, 44, .42);
+        background: rgba(20, 20, 20, .18);
         opacity: 0;
         pointer-events: none;
         transition: opacity .22s ease;
@@ -959,7 +961,7 @@
       }
     }
   
-    /* ---- agregados para este apunte ---- */
+    /* ---- agregados para estos apuntes ---- */
     .callout.example { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
     .callout.exam { border-color: var(--exam); background: var(--exam-bg); color: var(--exam); }
     .callout > b:first-child, .callout > strong:first-child { color: inherit; }
@@ -1007,16 +1009,69 @@
       background: var(--surface);
       text-align: center;
     }
-    /* Alias que usan los SVG de los fragmentos (ver contrato-fragmento.md).
-       Van en :root, no en figure.diag, porque hay diagramas fuera de figure.
-       --linea no apunta a --line: ese token es un borde decorativo de 1.2:1 y
-       como trazo de diagrama no se vería. Las flechas necesitan --muted. */
+    /* Alias que usan los SVG de los fragmentos y las figuras generadas (ver
+       contrato-fragmento.md). --linea no apunta a --line: ese token es un
+       borde decorativo de 1.2:1 y como trazo de diagrama no se veria. Las
+       flechas necesitan --muted. --grid si es --line: las reticulas de los
+       graficos tienen que ser mas tenues que los ejes. --acc3 y --acc4 son
+       series extra para graficos con mas de dos curvas. */
     :root, html[data-theme="dark"] {
       --linea: var(--muted);
       --acc: var(--accent);
       --acc2: var(--blue);
+      --acc3: var(--warm);
+      --acc4: var(--danger);
+      --grid: var(--line);
     }
     figure.diag svg { max-width: 100%; height: auto; color: var(--ink); }
+    /* Los PNG importados (capturas de Notion) traen texto oscuro sobre fondo
+       transparente: sin este fondo claro serian ilegibles en modo oscuro. */
+    figure.diag img {
+      display: block;
+      box-sizing: border-box;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+    }
+    /* Leyenda de series de las figuras generadas (gen_figuras_*.py). */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      justify-content: center;
+      margin: 10px 0 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 6px;
+      border-radius: 3px;
+      vertical-align: -1px;
+    }
+    /* Tarjetas de elasticidad (figuras elast-*). */
+    .elast-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+    .elast-card {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      text-align: center;
+    }
+    .elast-card svg { display: block; width: 100%; height: auto; margin-bottom: 8px; color: var(--ink); }
+    .elast-card b { display: block; font-size: 12.5px; color: var(--accent-ink); line-height: 1.25; }
+    .elast-card .ep { display: block; font-size: 17px; font-weight: 800; margin: 4px 0 2px; }
+    .elast-card small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
     figure.diag figcaption {
       margin-top: 12px;
       color: var(--muted);
@@ -1157,7 +1212,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
         Instalar app
       </button>
-      <a class="icon-button wide" href="resumen/">Resumen</a>
     </div>
     <div class="autoria">
       <a href="https://github.com/flopeztancredi" rel="author noopener" title="Autor del apunte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>flopeztancredi</a>
@@ -9730,7 +9784,7 @@ OP_CHECKSIG                       OP_CHECKSIG</code></pre>
     <li><b>Hay que chequear muchos procesos:</b> UDP no mantiene estado de conexión, no paga three-way handshake ni keepalives, y alcanza un solo socket para hablar con todos, en lugar de un socket y un file descriptor por cliente. El health check tiene que ser liviano para no competir con el tráfico útil.</li>
     <li><b>No se necesita orden ni confiabilidad</b> entre chequeos sucesivos, y la red es razonablemente buena (LAN o datacenter), donde la pérdida es baja.</li>
   </ul>
-  <p><b>Por que TCP es contraproducente aca:</b> al garantizar orden, TCP retiene en su buffer de recepción (que es una hold-back queue) los mensajes posteriores hasta retransmitir con exito los que faltan. Entonces no entrega el heartbeat 3 hasta haber retransmitido el 1 y el 2, lo que agrega latencia y encima entrega información vieja, que es exactamente lo contrario de lo que un health check necesita. Bajo congestion eso puede provocar <b>falsos negativos</b>: marcar como caído un proceso que está vivo, por culpa de la red y no del proceso. Sumado a eso, TCP es más pesado (header grande, conexión que hay que mantener y reestablecer).</p>
+  <p><b>Por que TCP es contraproducente aca:</b> al garantizar orden, TCP retiene en su buffer de recepción (que es una hold-back queue) los mensajes posteriores hasta retransmitir con exito los que faltan. Entonces no entrega el heartbeat 3 hasta haber retransmitido el 1 y el 2, lo que agrega latencia y encima entrega información vieja, que es exactamente lo contrario de lo que un health check necesita. Bajo congestión eso puede provocar <b>falsos negativos</b>: marcar como caído un proceso que está vivo, por culpa de la red y no del proceso. Sumado a eso, TCP es más pesado (header grande, conexión que hay que mantener y reestablecer).</p>
   <p><b>Cuando conviene TCP en cambio:</b> si el chequeo lleva payload grande (métricas, estado detallado) que no entra en un datagrama, si se necesita confiabilidad y orden porque el resultado se audita, o si ya existe una conexión de negocio abierta y el heartbeat se puede piggybackear sobre ella.</p>
   <p><b>Diseño concreto que conviene mencionar:</b> heartbeat cada T con un timeout conocido, dando por caído al proceso después de k faltantes consecutivos (por ejemplo k = 3), con número de secuencia y timestamp en el datagrama para descartar duplicados y mensajes que llegan desordenados. Como referencia de que el criterio es real: NTP, que es un protocolo donde perder una medición no es grave pero esperar retransmisiones si lo sería, viaja sobre UDP.</p>
   <p class="ref">Ver <a href="#u02-tcp-udp">TCP y UDP</a>, <a href="#u02-sockets-api">Programación con sockets</a> y <a href="#u20-sincronismo">Sincronismo y asincronismo</a>.</p>
@@ -9779,7 +9833,7 @@ t2: R2 entrega M2
 t3: R1 entrega M2
 t4: R1 entrega M1
 t5: R2 entrega M1</pre>
-  <p>Tanto R1 como R2 entregaron primero M2 y después M1, así que se respeta el orden total, aunque M1 se haya emitido antes que M2. Si por congestion M2 llega primero a un receptor, el orden acordado pasa a ser M2 antes que M1 y todos deben entregar en ese orden.</p>
+  <p>Tanto R1 como R2 entregaron primero M2 y después M1, así que se respeta el orden total, aunque M1 se haya emitido antes que M2. Si por congestión M2 llega primero a un receptor, el orden acordado pasa a ser M2 antes que M1 y todos deben entregar en ese orden.</p>
   <p><b>Que no es el orden total.</b> No es lo mismo que el orden causal, ninguno contiene al otro y no son mutuamente excluyentes. El orden total garantiza acuerdo sobre la secuencia pero no garantiza que la secuencia respete la causalidad: en el ejemplo de arriba M1 se emitio primero y se entrego segundo. La combinación de ambas garantías se llama <b>orden total causal</b> y es la más costosa. Además, en el orden total el "antes" entre dos emisores que no se comunican entre si no es una noción bien definida: son procesos independientes, cada uno con su reloj, sin sincronización, y preguntar cual mando antes no tiene respuesta objetiva.</p>
   <p><b>Costo y donde se usa.</b> Es la garantía más cara de las tres útiles: alcanza a todo el grupo y requiere acuerdo, típicamente un secuenciador o un algoritmo de consenso, contra el orden FIFO que es barato (números de secuencia, lo da TCP por conexión) y el causal que es intermedio (dependencias por mensaje, típicamente vectores de relojes). La <b>replicación activa</b> exige orden total: si las réplicas ejecutan las mismas operaciones en distinto orden, divergen.</p>
   <p class="ref">Ver <a href="#u20-orden">Orden de mensajes</a>, <a href="#u20-reliable">Comunicación reliable y orden en grupos</a> y <a href="#u17-redundancia">Redundancia y replicación</a>.</p>
@@ -10621,7 +10675,7 @@ a_evaluar  = 3.000 * 0,70                     # 2.100 reportes/día
       <text x="563" y="37" text-anchor="middle" font-size="11" fill="currentColor">Router</text>
       <text x="563" y="51" text-anchor="middle" font-size="10" fill="currentColor">por tipo</text>
       <rect x="500" y="102" width="126" height="52" rx="6" fill="none" stroke="currentColor"/>
-      <text x="563" y="122" text-anchor="middle" font-size="11" fill="currentColor">Analisis auto</text>
+      <text x="563" y="122" text-anchor="middle" font-size="11" fill="currentColor">Análisis auto</text>
       <text x="563" y="137" text-anchor="middle" font-size="10" fill="currentColor">(cruce en rojo)</text>
       <text x="563" y="149" text-anchor="middle" font-size="10" fill="var(--acc2)">umbral confianza</text>
       <rect x="330" y="102" width="120" height="52" rx="6" fill="none" stroke="currentColor"/>
@@ -11814,7 +11868,7 @@ vuelos = r.vuelos</code></pre>
         <text x="592" y="180">procesa</text><text x="592" y="194">minutos</text>
         <text x="200" y="235" font-size="10">getFlightsResult(req_id)   [polling, opcional]</text>
         <text x="200" y="253" font-size="10">status: PENDING ... READY</text>
-        <text x="200" y="291" fill="var(--acc2)">callback: vuelos [{numero, precio}]</text>
+        <text x="200" y="291" fill="var(--acc2)">callback: vuelos [{número, precio}]</text>
         <text x="150" y="90" font-size="10">bloqueado</text>
         <text x="150" y="200" font-size="10">libre para atender otras cosas</text>
       </g>
@@ -13551,6 +13605,42 @@ P1: f  recibe de e        max([2,1,0],[0,0,1]) + P1 = [3,1,1]   ✓</code></pre>
       link.remove();
       URL.revokeObjectURL(url);
     });
+  </script>
+  <script>
+    const installAppButton = document.getElementById('install-app');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    let installPrompt = null;
+
+    if (!isStandalone && isIOS) installAppButton.hidden = false;
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installAppButton.hidden = false;
+    });
+
+    installAppButton.addEventListener('click', async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        installPrompt = null;
+        if (choice.outcome === 'accepted') installAppButton.hidden = true;
+        return;
+      }
+      if (isIOS) window.alert('En Safari, tocá Compartir y después Agregar a inicio.');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installPrompt = null;
+      installAppButton.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 <!-- ============================================================================
      Sincronizacion de notas y resaltados entre dispositivos.

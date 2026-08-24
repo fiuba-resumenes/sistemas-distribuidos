@@ -10,6 +10,7 @@ fuentes/notion/
 fuentes/backup_sin_tildes/
 fuentes/viejo/
 fuentes/anclas.txt
-fuentes/sintesis/autoevaluacion.html
+fuentes/sintesis/autoev.html
 fuentes/sintesis/glosario.html
 __pycache__/
+.venv_local/

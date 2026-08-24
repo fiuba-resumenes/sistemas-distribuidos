@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Resumen conceptual y autocontenido de Sistemas Distribuidos (75.74, FIUBA)">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237455d8'/%3E%3Cg stroke='white' stroke-width='3' fill='white'%3E%3Cline x1='32' y1='32' x2='32' y2='14' /%3E%3Cline x1='32' y1='32' x2='16' y2='44' /%3E%3Cline x1='32' y1='32' x2='48' y2='44' /%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3Ccircle cx='32' cy='13' r='5'/%3E%3Ccircle cx='15' cy='45' r='5'/%3E%3Ccircle cx='49' cy='45' r='5'/%3E%3C/g%3E%3C/svg%3E" type="image/png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#7455d8">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -332,7 +334,7 @@
       border: 1px solid var(--line);
       border-radius: 15px;
       background: color-mix(in srgb, var(--surface) 94%, transparent);
-      box-shadow: 0 16px 48px rgba(40, 26, 66, .22);
+      box-shadow: 0 16px 48px rgba(20, 20, 20, .18);
       backdrop-filter: blur(16px);
       transform: translateX(-50%);
     }
@@ -416,7 +418,7 @@
       }
       body.sidebar-collapsed .desktop-nav-toggle {
         left: 14px;
-        box-shadow: 0 6px 18px rgba(56, 38, 88, .12);
+        box-shadow: 0 6px 18px rgba(20, 20, 20, .18);
       }
       body.sidebar-collapsed .desktop-nav-toggle svg { transform: rotate(180deg); }
       .notes-panel {
@@ -767,7 +769,7 @@
         position: fixed;
         inset: 0;
         z-index: 25;
-        background: rgba(26, 18, 44, .42);
+        background: rgba(20, 20, 20, .18);
         opacity: 0;
         pointer-events: none;
         transition: opacity .22s ease;
@@ -958,8 +960,8 @@
         print-color-adjust: exact;
       }
     }
-
-    /* ---- agregados para este apunte ---- */
+  
+    /* ---- agregados para estos apuntes ---- */
     .callout.example { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
     .callout.exam { border-color: var(--exam); background: var(--exam-bg); color: var(--exam); }
     .callout > b:first-child, .callout > strong:first-child { color: inherit; }
@@ -1007,16 +1009,69 @@
       background: var(--surface);
       text-align: center;
     }
-    /* Alias que usan los SVG de los fragmentos (ver contrato-fragmento.md).
-       Van en :root, no en figure.diag, porque hay diagramas fuera de figure.
-       --linea no apunta a --line: ese token es un borde decorativo de 1.2:1 y
-       como trazo de diagrama no se vería. Las flechas necesitan --muted. */
+    /* Alias que usan los SVG de los fragmentos y las figuras generadas (ver
+       contrato-fragmento.md). --linea no apunta a --line: ese token es un
+       borde decorativo de 1.2:1 y como trazo de diagrama no se veria. Las
+       flechas necesitan --muted. --grid si es --line: las reticulas de los
+       graficos tienen que ser mas tenues que los ejes. --acc3 y --acc4 son
+       series extra para graficos con mas de dos curvas. */
     :root, html[data-theme="dark"] {
       --linea: var(--muted);
       --acc: var(--accent);
       --acc2: var(--blue);
+      --acc3: var(--warm);
+      --acc4: var(--danger);
+      --grid: var(--line);
     }
     figure.diag svg { max-width: 100%; height: auto; color: var(--ink); }
+    /* Los PNG importados (capturas de Notion) traen texto oscuro sobre fondo
+       transparente: sin este fondo claro serian ilegibles en modo oscuro. */
+    figure.diag img {
+      display: block;
+      box-sizing: border-box;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: #fff;
+    }
+    /* Leyenda de series de las figuras generadas (gen_figuras_*.py). */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      justify-content: center;
+      margin: 10px 0 2px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .legend i {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin-right: 6px;
+      border-radius: 3px;
+      vertical-align: -1px;
+    }
+    /* Tarjetas de elasticidad (figuras elast-*). */
+    .elast-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+    .elast-card {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface-2);
+      text-align: center;
+    }
+    .elast-card svg { display: block; width: 100%; height: auto; margin-bottom: 8px; color: var(--ink); }
+    .elast-card b { display: block; font-size: 12.5px; color: var(--accent-ink); line-height: 1.25; }
+    .elast-card .ep { display: block; font-size: 17px; font-weight: 800; margin: 4px 0 2px; }
+    .elast-card small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
     figure.diag figcaption {
       margin-top: 12px;
       color: var(--muted);
@@ -1146,7 +1201,6 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
         Instalar app
       </button>
-      <a class="icon-button wide" href="../">Apunte completo</a>
     </div>
     <div class="autoria">
       <a href="https://github.com/flopeztancredi" rel="author noopener" title="Autor del apunte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>flopeztancredi</a>
@@ -4043,6 +4097,42 @@ setpoint -&gt; [Controlador] -&gt; [Actuador] -&gt; [Planta] -&gt; salida
       link.remove();
       URL.revokeObjectURL(url);
     });
+  </script>
+  <script>
+    const installAppButton = document.getElementById('install-app');
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+    let installPrompt = null;
+
+    if (!isStandalone && isIOS) installAppButton.hidden = false;
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      installPrompt = event;
+      installAppButton.hidden = false;
+    });
+
+    installAppButton.addEventListener('click', async () => {
+      if (installPrompt) {
+        installPrompt.prompt();
+        const choice = await installPrompt.userChoice;
+        installPrompt = null;
+        if (choice.outcome === 'accepted') installAppButton.hidden = true;
+        return;
+      }
+      if (isIOS) window.alert('En Safari, tocá Compartir y después Agregar a inicio.');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      installPrompt = null;
+      installAppButton.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 <!-- ============================================================================
      Sincronizacion de notas y resaltados entre dispositivos.

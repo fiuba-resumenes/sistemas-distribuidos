@@ -1,0 +1,1 @@
+motor-apuntes @ git+https://github.com/fiuba-resumenes/motor@v0.2.0
