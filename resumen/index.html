@@ -969,8 +969,10 @@
     .callout.example::before { content: "Ejemplo"; }
     .callout.warning::before { content: "Ojo"; }
     .callout.exam::before { content: "Tomado en finales"; }
+    .callout.danger::before { content: "Riesgo"; }
     .callout.blue::before, .callout.example::before,
-    .callout.warning::before, .callout.exam::before {
+    .callout.warning::before, .callout.exam::before,
+    .callout.danger::before {
       display: block;
       margin-bottom: 6px;
       font-size: 10px;
@@ -1201,6 +1203,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
         Instalar app
       </button>
+      <a class="icon-button wide" href="../">Apunte completo</a>
     </div>
     <div class="autoria">
       <a href="https://github.com/flopeztancredi" rel="author noopener" title="Autor del apunte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>flopeztancredi</a>
@@ -2158,7 +2161,7 @@ las tres ramas se unen solo para publicar el reporte</code></pre>
   <h3 id="r07-elasticidad">Elasticidad como lazo de control</h3>
   <div class="callout"><b>Elasticidad.</b> Capacidad de ajustar recursos automáticamente según la carga, agregándolos cuando hacen falta y retirándolos cuando dejan de ser útiles.</div>
   <p>Una arquitectura elástica necesita:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Sensor:</b> mide demanda o saturación, por ejemplo utilización, latencia o backlog.</li>
     <li><b>Controlador:</b> compara contra un objetivo y decide capacidad deseada.</li>
     <li><b>Actuador:</b> crea, elimina o reconfigura instancias.</li>
@@ -2462,7 +2465,7 @@ web.example/page42
 
   <h3 id="r10-metodo">Método NALSD</h3>
   <div class="callout"><b>NALSD.</b> Non Abstract Large System Design, diseño de gran escala basado en requisitos concretos, estimaciones y arquitectura física verificable.</div>
-  <ol>
+  <ol class="study-list">
     <li><b>Scope:</b> listar casos de uso incluidos y excluidos.</li>
     <li><b>SLO:</b> latencia, disponibilidad, frescura, durabilidad y recuperación.</li>
     <li><b>Entidades y API:</b> datos, identidad, relaciones y operaciones.</li>

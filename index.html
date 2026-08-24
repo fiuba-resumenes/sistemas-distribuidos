@@ -969,8 +969,10 @@
     .callout.example::before { content: "Ejemplo"; }
     .callout.warning::before { content: "Ojo"; }
     .callout.exam::before { content: "Tomado en finales"; }
+    .callout.danger::before { content: "Riesgo"; }
     .callout.blue::before, .callout.example::before,
-    .callout.warning::before, .callout.exam::before {
+    .callout.warning::before, .callout.exam::before,
+    .callout.danger::before {
       display: block;
       margin-bottom: 6px;
       font-size: 10px;
@@ -1212,6 +1214,7 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></svg>
         Instalar app
       </button>
+      <a class="icon-button wide" href="resumen/">Resumen</a>
     </div>
     <div class="autoria">
       <a href="https://github.com/flopeztancredi" rel="author noopener" title="Autor del apunte"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>flopeztancredi</a>
@@ -2949,7 +2952,7 @@ def foo(data):
 
   <h3 id="u03-c4">Modelo C4</h3>
   <p>Alternativa no basada en vistas de aspectos sino en niveles de zoom (Simon Brown). No busca abstraer aspectos distintos del sistema: va haciendo zoom in y explicando cada nivel con más detalle. Las cuatro C, de afuera hacia adentro:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Contexto (Software System):</b> el sistema completo y cómo se relaciona con usuarios y sistemas externos.</li>
     <li><b>Containers:</b> agrupaciones de componentes que cumplen un objetivo mayor. Ejemplo: un container de storage distribuido y otro de coordinación de servicios dentro de la misma plataforma.</li>
     <li><b>Components:</b> los servicios del sistema; un conjunto de servicios que interactúan para un objetivo común se ve como un componente.</li>
@@ -3676,7 +3679,7 @@ Content-type: text/html; charset=UTF-8
   <p>En un stack tipo TCP/IP (Application, Transport, Internet, Network Access) cada capa habla lógicamente con su par del otro nodo, pero HTTP solo existe en Application: las capas de abajo no saben nada de HTTP. Cada capa toma lo que le pasa la capa superior, lo mete en el body de su propio protocolo y le agrega sus headers. El mensaje crece a medida que baja.</p>
   <div class="callout"><b>PDU (Protocol Data Unit).</b> La unidad de datos de cada protocolo: el paquete que una capa entrega a la inferior para ser encapsulado.</div>
   <p>Formas de encapsular PDUs entre capas:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Encapsulación exacta:</b> la capa inferior reserva en su payload el espacio exacto para el mensaje de la superior (ej: payload dentro de TCP header, dentro de IP header, dentro de Net header).</li>
     <li><b>Segmentación:</b> el mensaje supera el límite de la capa inferior y se corta en varios paquetes. Cada segmento repite headers: más overhead y una aplicación más chatty.</li>
     <li><b>Batching (blocking):</b> la capa inferior espera varios paquetes de la superior y los agrupa en un solo bloque, amortizando headers.</li>
@@ -4238,7 +4241,7 @@ channel.start_consuming()               # bloqueante: enciende la maquinaria
 
   <h3 id="u06-metodo">Cómo encarar un ejercicio de diseño</h3>
   <p>El método que propone la cátedra arranca siempre del enunciado, no de la tecnología. Los pasos:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Separar requerimientos funcionales de no funcionales.</b> Los funcionales dicen qué hace el sistema (qué entra, qué sale, qué transforma). Los no funcionales dicen cómo debe hacerlo: paralelismo, volumen esperado, concurrencia de usuarios, auditoría, monitoreo. Los no funcionales son los que moldean la arquitectura.</li>
     <li><b>Identificar las unidades de trabajo.</b> ¿Qué cosa discreta fluye por el sistema? (una URL, un archivo a descargar, un pedido de compra). Cada unidad de trabajo es un candidato a mensaje.</li>
     <li><b>Descomponer en procesos por responsabilidad.</b> Cada etapa de procesamiento distinta es un candidato a proceso (o pool de procesos) separado, conectado por colas.</li>
@@ -4503,7 +4506,7 @@ channel.start_consuming()               # bloqueante: enciende la maquinaria
 
   <h4 id="u07-rr-asincronico">Operación asincrónica con dos Request-Reply</h4>
   <p>Para no bloquear al cliente durante todo el procesamiento se arma una operación asincrónica encadenando dos Request-Reply sincrónicos:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Encolar la acción:</b> el cliente envía la operación; el servidor no la procesa, solo la encola y responde un ACK inmediato. El contrato implícito es "tu operación fue registrada y eventualmente la voy a procesar", no que ya se ejecutó ni que va a salir bien.</li>
     <li><b>Consultar el estado:</b> más tarde el cliente pregunta por su operación (polling) y el servidor responde el estado: pendiente, en proceso, error o éxito con el resultado.</li>
   </ol>
@@ -5434,7 +5437,7 @@ for serial in sub1.get_devices():
   <h4 id="u09-rmi">RMI</h4>
   <div class="callout"><b>RMI (Remote Method Invocation).</b> Versión optimizada de objetos distribuidos exclusiva de Java. Al casarse con un solo lenguaje elimina el IDL y el código generado: las interfaces se escriben directamente en Java y la serialización es la nativa de Java.</div>
   <p>Requiere tres pasos:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Registro</b> del objeto servidor en un directorio de servicios (registry): <code>Naming.rebind("//host/BankAccount", obj)</code>.</li>
     <li><b>Consulta</b> del registro por parte del cliente: <code>Naming.lookup("//host/BankAccount")</code>, con cast a la interfaz.</li>
     <li><b>Invocación</b> del cliente al servidor a través de la interfaz.</li>
@@ -5646,7 +5649,7 @@ for serial in sub1.get_devices():
   <div class="callout"><b>Reduce.</b> <code>intermediate (key/value pairs) -&gt; result files</code>. La función reduce del usuario se llama una vez por cada key única, hace merge de los valores recibidos para formar un set de datos menor y escribe el resultado final. Se distribuye particionando las keys entre R reduce workers, donde R lo específica el usuario.</div>
 
   <h4 id="u10-mr-pasos">Los pasos de una ejecución</h4>
-  <ol>
+  <ol class="study-list">
     <li><b>Particionar la entrada</b> en M chunks, típicamente de 64 MB (configurable).</li>
     <li><b>Fork de procesos en el cluster:</b> 1 master (scheduler y coordinador) y muchos workers: tantos mappers como chunks y R reducers configurados por el usuario.</li>
     <li><b>Map:</b> cada mapper lee su chunk, filtra los datos en formato key/value y ejecuta la función del usuario sobre cada par que paso el filtro, produciendo valores intermedios.</li>
@@ -6578,7 +6581,7 @@ stats.addSink(sink)</code></pre>
 
   <h4 id="u13-particionamiento-ruteo">Enrutamiento de consultas</h4>
   <p>Con los datos particionados, cada pedido tiene que llegar a la partición correcta. Tres alternativas:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Consultar cualquier partición:</b> el cliente le pega a cualquier nodo; si el dato está ahí, lo devuelve; si no, el nodo aplica la función de partición, sabe donde esta el dato y redirige (o reenvia) el pedido a la partición correcta.</li>
     <li><b>Router o centinela:</b> un nodo de ruteo conoce donde quedo grabado cada dato; el cliente le pregunta, el router responde a que partición ir (o reenvia directamente). Es simple para el cliente pero agrega un punto de falla y posible cuello de botella.</li>
     <li><b>Conocimiento total del cliente:</b> el cliente conoce la función de partición, la aplica y salta directo a la partición. Elimina el cuello de botella central, pero el cliente necesita mucha más información: no solo la función, también las direcciones (IPs o naming/DNS) de cada partición y el estado del sistema. Es menos transparente y el cliente se vuelve más complejo.</li>
@@ -6802,7 +6805,7 @@ stats.addSink(sink)</code></pre>
 
   <p>La dinámica que muestra la cátedra, resumida por el propio docente: primero analizar el enunciado y extraer datos para no perderse en el texto; entender el scope y los boundaries del sistema a construir; identificar qué endpoints piden; si algo no está claro, tomar assumptions y avanzar; y después iterar hasta armarse la foto mental de la arquitectura. En concreto:</p>
 
-  <ol>
+  <ol class="study-list">
     <li><b>Scope y boundaries.</b> Definir dónde arranca y dónde termina el sistema. Qué subsistemas ya existen y solo se integran (sistemas embebidos, bases externas, entes gubernamentales) y qué hay que construir. Lo externo se conecta vía adaptadores o llamadas de fan-out, no es parte del diseño interno.</li>
     <li><b>Actores y casos de uso.</b> Quién produce datos, quién consulta, quién administra.</li>
     <li><b>Datos y entidades.</b> Qué campos hay que transmitir y almacenar, y cuánto pesa cada uno. Separar los datos de gran volumen (imágenes, audio, video) de los despreciables (strings, ids, estados).</li>
@@ -6938,7 +6941,7 @@ bytes_dia = fotos_dia * 0.5 MB                    # ~18 TB por dia
   <h3 id="u15-final">Cómo encarar el ejercicio en el final</h3>
 
   <p>Checklist de resolución, en el orden en que conviene escribirlo (es el mismo orden que piden los enunciados):</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Supuestos y actores:</b> declarar el escenario concreto (cuántas sucursales, usuarios, dispositivos) con números redondos defendibles, y los casos de uso completos.</li>
     <li><b>Endpoints:</b> lista de inbounds y outbounds con verbo, ruta y cuerpo (<code>POST /screenshot {camara_id, timestamp, img}</code>). Distinguir retorno de body en los GET. Recordar que las salidas hacia sistemas externos (un POST a otra plataforma, un email) son fan-out, no endpoints propios.</li>
     <li><b>Análisis de volumen:</b> tamanio del dato dominante, eventos por día, storage por día/semana/año. Parametrizar factores, duplicar los "al menos", chequear órdenes de magnitud y pasajes de unidades, y marcar los picos previsibles de carga.</li>
@@ -7718,7 +7721,7 @@ for request in cola:
   <h3 id="u17-2pc">Two-phase commit (2PC)</h3>
   <div class="callout"><b>Two-phase commit.</b> Algoritmo por rondas que garantiza transacciones atómicas (todo o nada) entre nodos distribuidos, bajo ciertas condiciones. Roles: un <b>coordinador</b> que controla las rondas para iniciar y finalizar la transacción, y <b>nodos</b> (participantes) que instrumentan los pedidos del coordinador.</div>
   <p>Las dos fases:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Prepare:</b> el coordinador envía <code>prepare</code> a todos los participantes; cada uno verifica si puede ejecutar su parte de la transacción y responde OK (queda preparado) o no.</li>
     <li><b>Commit / Abort:</b> si todos respondieron OK, el coordinador envía <code>commit</code> a todos; si alguno no pudo, envía <code>abort</code> y la transacción se deshace en todos.</li>
   </ol>
@@ -8099,7 +8102,7 @@ decidir d = agregacion(values[f+1])     # ojo con este indice, ver la nota</code
 
   <h4 id="u19-bizantinos-solucion">Solución con N &gt;= 3f + 1</h4>
   <p>Con cuatro nodos y un traidor, el algoritmo tiene dos rondas:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Ronda 1.</b> El comandante envía su valor a cada uno de los N - 1 generales. Si es leal manda el mismo valor a todos; si es traidor puede mandar valores distintos.</li>
     <li><b>Ronda 2.</b> Cada general retransmite a los otros generales el valor que recibio del comandante. Así cada uno construye un vector de "quien dijo que".</li>
     <li><b>Decisión.</b> Cada general aplica mayoría sobre su vector. Si hay mayoría clara, decide ese valor; si no hay mayoría, decide un valor por defecto determinista (por ejemplo, retirarse).</li>
@@ -8719,7 +8722,7 @@ def recibir(m):
 
   <h4 id="u20-protocolos-sincronismo">Protocolos: del mejor esfuerzo a TDMA</h4>
   <p>Tres familias, en orden creciente de control:</p>
-  <ol>
+  <ol class="study-list">
     <li><b>Sincrónico con timeout y retries (el approach habitual).</b> Un proceso hace multicast del mensaje y espera los ACK de todos con un timeout; si falta alguno, reenvia, hasta un máximo de reintentos, y después arranca la ronda siguiente. Es sincrónico porque el timeout total está acotado, pero <b>no ofrece ninguna garantía de steadiness ni de tightness</b>: los mensajes llegan cuando llegan. Es lo que se obtiene al mandar mensajes por un socket TCP sin agregar nada.</li>
     <li><b>Time-driven (protocolos delta).</b> Las acciones se definen relativas a un evento disparador: si el mensaje se envio en el tiempo t, se garantiza que se entrega dentro de la ventana <code>(t, t + delta)</code>; pasado ese lapso, se considera falla.</li>
     <li><b>Clock-driven.</b> Los procesos comparten un reloj global sincronizado. El emisor manda el mensaje etiquetado con el instante <code>t</code> en que lo genero, y <b>todos los receptores retienen el mensaje y hacen el delivery recien en <code>t + delta</code></b>. Aunque el mensaje haya llegado a cada uno en momentos distintos, se procesa en la misma franja en todos: eso acota tau directamente por construcción.</li>

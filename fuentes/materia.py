@@ -83,6 +83,8 @@ CFG = {
     "descripcion": "Apunte completo de Sistemas Distribuidos (75.74, FIUBA)",
     "theme_color": "#7455d8",
     "favicon_hex": "7455d8",
+    "boton_extra_href": "resumen/",
+    "boton_extra_texto": "Resumen",
     "grupos": [
         ("Fundamentos", [
             ("u01", "01", "Introducción a Sistemas Distribuidos"),
@@ -134,6 +136,8 @@ CFG_RESUMEN = {
                      "Distribuidos (75.74, FIUBA)"),
     "theme_color": "#7455d8",
     "favicon_hex": "7455d8",
+    "boton_extra_href": "../",
+    "boton_extra_texto": "Apunte completo",
     "grupos": [
         ("Fundamentos", [
             ("r01", "01", "Modelo distribuido y diseño"),
