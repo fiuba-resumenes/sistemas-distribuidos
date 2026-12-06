@@ -1,0 +1,63 @@
+<section class="unidad" id="e46" data-titulo="Finales resueltos (7 coloquios, dic-2025 a ago-2026)">
+  <h2>46. Finales resueltos (7 coloquios, dic-2025 a ago-2026)</h2>
+
+        <p>Cada fila es un ítem real. Las respuestas completas están en el capítulo enlazado (recuadros "Final dd/mm/aaaa").</p>
+        <table>
+          <thead><tr><th>Tema</th><th>Ítem (abreviado)</th><th>Respuesta</th><th>Fechas</th><th>Ver</th></tr></thead>
+          <tbody>
+            <tr><td>RPC</td><td>At-least-once es seguro para cualquier operación porque el servidor descarta duplicados</td><td><b>F</b>: sólo para idempotentes</td><td>01/07</td><td><a href="#e04">§04</a></td></tr>
+            <tr><td>RPC</td><td>Semánticas; qué usar en una transferencia y cómo evitar doble crédito</td><td>at-least-once + idempotency id persistido</td><td>22/07</td><td><a href="#e04">§04</a></td></tr>
+            <tr><td>RPC</td><td>Por qué exactly-once es imposible; cómo se aproxima</td><td>falla tras ejecutar sin respuesta; at-least-once + dedup</td><td>12/08</td><td><a href="#e04">§04</a></td></tr>
+            <tr><td>MapReduce</td><td>La tolerancia a fallas se basa en 2PC sobre las salidas</td><td><b>F</b>: re-ejecución + determinismo + commits atómicos</td><td>16/12, 12/08</td><td><a href="#e06">§06</a></td></tr>
+            <tr><td>MapReduce</td><td>Partición de claves completamente aleatoria</td><td><b>F</b>: hash(key) mod R</td><td>11/02</td><td><a href="#e06">§06</a></td></tr>
+            <tr><td>MapReduce</td><td>Reducers aplican reduce antes de que terminen los mappers</td><td><b>F</b></td><td>15/07, 31/07</td><td><a href="#e06">§06</a></td></tr>
+            <tr><td>MapReduce</td><td>Fallas de workers; condiciones de map y reduce</td><td>reasignar; funciones determinísticas sin efectos laterales</td><td>01/07</td><td><a href="#e06">§06</a></td></tr>
+            <tr><td>MapReduce</td><td>Shuffle: cómo la misma clave llega al mismo reducer sin coordinarse</td><td>misma función de partición determinística en todos</td><td>22/07</td><td><a href="#e06">§06</a></td></tr>
+            <tr><td>Replicación</td><td>State transfer vs replicated state machine; requisitos</td><td>mismo S₀, mismo orden, determinismo</td><td>22/07, 12/08</td><td><a href="#e08">§08</a></td></tr>
+            <tr><td>GFS</td><td>Escritura completamente atómica, sin inconsistencias</td><td><b>F</b></td><td>16/12, 31/07</td><td><a href="#e12">§12</a></td></tr>
+            <tr><td>GFS</td><td>El master puede dar un lease nuevo inmediatamente</td><td><b>F</b>: esperar a que expire</td><td>11/02, 12/08</td><td><a href="#e12">§12</a></td></tr>
+            <tr><td>GFS</td><td>Secuencia que lleva a leer stale data</td><td>caché de ubicaciones + réplica que se perdió mutaciones</td><td>11/02</td><td><a href="#e12">§12</a></td></tr>
+            <tr><td>GFS</td><td>Cómo evita más de un primary / split-brain y leases de 60 s</td><td>lease con vencimiento; esperar; números de versión</td><td>01/07, 22/07</td><td><a href="#e12">§12</a></td></tr>
+            <tr><td>GFS</td><td>Escritura paso a paso; falla de réplica; ¿consistencia?</td><td>error + región inconsistente; no garantiza</td><td>15/07</td><td><a href="#e12">§12</a></td></tr>
+            <tr><td>Raft</td><td>El objetivo fue máxima eficiencia vs Paxos</td><td><b>F</b>: comprensibilidad</td><td>16/12</td><td><a href="#e17">§17</a></td></tr>
+            <tr><td>Raft</td><td>El líder fuerza a borrar entradas conflictivas del follower</td><td><b>V</b></td><td>16/12</td><td><a href="#e16">§16</a></td></tr>
+            <tr><td>Raft</td><td>Figura 7: quién puede ser líder (7 nodos)</td><td>a, c, d</td><td>16/12</td><td><a href="#e16">§16</a></td></tr>
+            <tr><td>Raft</td><td>Término menor → actualizar y volver a follower</td><td><b>V</b></td><td>11/02</td><td><a href="#e15">§15</a></td></tr>
+            <tr><td>Raft</td><td>Sólo el líder genera snapshots y los envía a todos</td><td><b>F</b>: cada servidor, independiente</td><td>11/02, 12/08</td><td><a href="#e17">§17</a></td></tr>
+            <tr><td>Raft</td><td>Para qué el snapshot y sobre qué parte</td><td>prefijo commiteado y aplicado</td><td>01/07</td><td><a href="#e17">§17</a></td></tr>
+            <tr><td>Raft</td><td>¿4º nodo en un cluster de 3?</td><td>no: quórum 3, sigue tolerando 1, partición 2-2</td><td>15/07, 31/07</td><td><a href="#e13">§13</a></td></tr>
+            <tr><td>Raft</td><td>Split vote y mitigación</td><td>timeouts aleatorios</td><td>22/07</td><td><a href="#e15">§15</a></td></tr>
+            <tr><td>Linealizabilidad</td><td>Dos historias: ¿linealizables?</td><td>H1 no, H2 sí</td><td>16/12</td><td><a href="#e18">§18</a></td></tr>
+            <tr><td>Linealizabilidad</td><td>Definir + ejemplos; vs serializabilidad; sistema no linealizable</td><td>orden total que respeta el tiempo real</td><td>01/07, 15/07</td><td><a href="#e18">§18</a></td></tr>
+            <tr><td>ZooKeeper</td><td>Writes procesados localmente y ordenados después con Zab</td><td><b>F</b>: van al líder</td><td>16/12</td><td><a href="#e20">§20</a></td></tr>
+            <tr><td>ZooKeeper</td><td>Escrituras linealizables + FIFO por cliente</td><td><b>V</b></td><td>11/02, 12/08</td><td><a href="#e20">§20</a></td></tr>
+            <tr><td>ZooKeeper</td><td>Todas sus operaciones linealizables (todo por el líder)</td><td><b>F</b>: lecturas locales</td><td>22/07, 31/07</td><td><a href="#e20">§20</a></td></tr>
+            <tr><td>Cachés</td><td>Leases contra thundering herd: uno solo va a la base</td><td><b>V</b></td><td>16/12</td><td><a href="#e34">§34</a></td></tr>
+            <tr><td>Cachés</td><td>En look-aside, memcache consulta la base ante un miss</td><td><b>F</b>: es la app</td><td>11/02</td><td><a href="#e33">§33</a></td></tr>
+            <tr><td>Cachés</td><td>Dos motivos para un caché</td><td>capacidad/throughput, proteger base, latencia, costo</td><td>01/07</td><td><a href="#e32">§32</a></td></tr>
+            <tr><td>Cachés</td><td>Thundering herd y cómo lo mitigaron</td><td>leases</td><td>15/07, 31/07</td><td><a href="#e34">§34</a></td></tr>
+            <tr><td>Cachés</td><td>100 → 10 ms imperceptible: ¿por qué sirve?</td><td>capacidad (Little) + muchas lecturas por página</td><td>22/07</td><td><a href="#e32">§32</a></td></tr>
+            <tr><td>Cachés</td><td>Look-aside vs look-through; delete vs set</td><td>FB usa look-aside; delete es idempotente</td><td>12/08</td><td><a href="#e33">§33</a></td></tr>
+            <tr><td>Relojes</td><td>Vectoriales [2,0,0], [0,2,0], [2,2,1]</td><td>m1∥m2, m1→m3, m2→m3</td><td>11/02, 31/07</td><td><a href="#e23">§23</a></td></tr>
+            <tr><td>Relojes</td><td>Garantía extra de vectoriales vs Lamport</td><td>si y sólo si; detectan concurrencia</td><td>01/07</td><td><a href="#e23">§23</a></td></tr>
+            <tr><td>Relojes</td><td>Definir incomparables y qué se concluye</td><td>∃i mayor y ∃j menor → concurrentes</td><td>15/07</td><td><a href="#e23">§23</a></td></tr>
+            <tr><td>Dynamo</td><td>Reconciliación siempre automática dentro de Dynamo</td><td><b>F</b>: concurrentes las resuelve el cliente</td><td>16/12</td><td><a href="#e23">§23</a></td></tr>
+            <tr><td>Dynamo</td><td>Particiona con un master centralizado</td><td><b>F</b>: consistent hashing</td><td>11/02</td><td><a href="#e21">§21</a></td></tr>
+            <tr><td>Dynamo</td><td>Consistent hashing obliga a rehashear todo al agregar un nodo</td><td><b>F</b></td><td>01/07</td><td><a href="#e21">§21</a></td></tr>
+            <tr><td>Dynamo</td><td>Problema de mod N y consistent hashing</td><td>casi todo se mueve vs ≈ K/N</td><td>22/07</td><td><a href="#e21">§21</a></td></tr>
+            <tr><td>Dynamo</td><td>Qué hace con dos versiones concurrentes</td><td>guarda ambas; el get devuelve todas</td><td>12/08</td><td><a href="#e23">§23</a></td></tr>
+            <tr><td>DynamoDB</td><td>Transaccionales y no transaccionales pasan por el TC</td><td><b>F</b></td><td>16/12</td><td><a href="#e28">§28</a></td></tr>
+            <tr><td>DynamoDB</td><td>Hereda el anillo de consistent hashing</td><td><b>F</b>: partition metadata</td><td>31/07</td><td><a href="#e25">§25</a></td></tr>
+            <tr><td>2PC</td><td>No mejora la disponibilidad, requiere a todos</td><td><b>V</b></td><td>11/02</td><td><a href="#e27">§27</a></td></tr>
+            <tr><td>2PC</td><td>Participante aborta unilateralmente en cualquier momento</td><td><b>F</b>: sólo antes de votar OK</td><td>01/07</td><td><a href="#e27">§27</a></td></tr>
+            <tr><td>2PC</td><td>Responder OK y después persistir el voto</td><td><b>F</b>: al revés</td><td>22/07</td><td><a href="#e27">§27</a></td></tr>
+            <tr><td>2PC</td><td>Bloqueo permanente; locks; sistema que lo mitiga</td><td>incierto tras votar; DynamoDB ledger / Spanner Paxos</td><td>15/07, 31/07, 12/08</td><td><a href="#e27">§27</a></td></tr>
+            <tr><td>Spanner</td><td>Problema de relojes físicos; abstracción de Spanner</td><td>TrueTime + start rule + commit wait</td><td>15/07, 31/07</td><td><a href="#e31">§31</a></td></tr>
+            <tr><td>Mensajería</td><td>Visibility timeout de SQS; at-least-once; duplicados</td><td>ocultar sin borrar; consumidor idempotente</td><td>15/07, 12/08</td><td><a href="#e36">§36</a></td></tr>
+            <tr><td>Streams</td><td>Watermark global = máximo de particiones</td><td><b>F</b>: mínimo</td><td>01/07</td><td><a href="#e39">§39</a></td></tr>
+            <tr><td>Streams</td><td>Event time vs processing time</td><td>ocurrencia vs procesamiento; ventanas correctas</td><td>15/07, 31/07</td><td><a href="#e38">§38</a></td></tr>
+            <tr><td>Streams</td><td>Watermark: qué resuelve y por qué el mínimo</td><td>cuándo cerrar la ventana; la partición más lenta</td><td>22/07</td><td><a href="#e39">§39</a></td></tr>
+          </tbody>
+        </table>
+        <div class="idea"><b>Temas con material pero sin preguntas en los 7 finales:</b> chain replication, CDC, sagas, MillWheel exactly-once, Kafka, blockchain y LLMs (<a href="#e43">§43-45</a>).</div>
+</section>

@@ -1,0 +1,10 @@
+<section class="unidad" id="er08" data-titulo="Relojes lógicos">
+  <h2>08. Relojes lógicos</h2>
+
+        <ul>
+    <li><b>Happens-before:</b> mismo proceso, envío→recepción, transitividad. Sin camino = concurrentes.</li>
+    <li><b>Lamport:</b> +1 por evento; al recibir max(C, t)+1. <b>a→b ⇒ C(a)&lt;C(b)</b>, no al revés: no detecta concurrencia.</li>
+    <li><b>Vectorial:</b> al recibir, max componente a componente y +1 propio. <b>a→b ⇔ V(a)&lt;V(b)</b> (todas ≤ y una &lt;). <b>Incomparables</b> (una componente mayor de cada lado) ⇔ concurrentes.</li>
+        </ul>
+        <div class="formula">[2,0,0] ∥ [0,2,0] &nbsp;,&nbsp; [2,0,0] → [2,2,1] &nbsp;,&nbsp; [0,2,0] → [2,2,1]</div>
+</section>

@@ -1,0 +1,31 @@
+<section class="unidad" id="e11" data-titulo="Chain replication y split-brain">
+  <h2>11. Chain replication y split-brain</h2>
+
+        <div class="def"><b>Chain replication (van Renesse y Schneider):</b> nodos en fila. <b>Escrituras al head</b>, que las pasa eslabón por eslabón; el <b>tail</b> responde el ack. <b>Lecturas al tail</b>. Request a un nodo, response desde otro.</div>
+        <figure class="diag">
+          <img src="img/clase-03_chain-replication.svg" alt="Cadena de tres nodos head, medio y tail; los clientes escriben al head y leen del tail">
+          <figcaption>Escribir al head, leer del tail.</figcaption>
+        </figure>
+        <ul>
+    <li><b>Ventaja de red:</b> cada nodo envía la escritura una sola vez (en primary-backup el primary la manda N veces por la misma placa).</li>
+    <li><b>Fuertemente consistente (linealizable)</b> si se lee del tail: un dato en el tail ya pasó por todos los nodos, está commiteado. Leer de un nodo intermedio puede devolver algo no confirmado.</li>
+    <li><b>Si el cliente recibió el ack</b>, el dato está en todos los nodos de la cadena.</li>
+        </ul>
+        <table>
+          <thead><tr><th>Falla</th><th>Reconfiguración</th></tr></thead>
+          <tbody>
+            <tr><td>Head</td><td>el siguiente pasa a ser head; avisar a los clientes. Lo que el head no llegó a pasar nunca fue confirmado (el cliente reintenta).</td></tr>
+            <tr><td>Tail</td><td>el anterior pasa a ser tail; avisar a los clientes.</td></tr>
+            <tr><td>Intermedio</td><td>se lo saltea; el predecesor debe reenviar al sucesor lo que éste no recibió.</td></tr>
+            <tr><td>Agregar nodo</td><td>al final: snapshot + log para ponerse al día, después pasa a ser el tail. Necesario tras cada falla para recuperar redundancia.</td></tr>
+          </tbody>
+        </table>
+        <h3 id="e11-split-brain">Split-brain</h3>
+        <div class="riesgo"><b>Split-brain:</b> ante una <b>partición de red</b>, cada lado cree que el otro murió y se reconfigura por su cuenta: un sistema con un único estado se convierte en <em>dos</em> que evolucionan por separado (dos heads/primaries aceptando escrituras). Fail-stop no distingue "caído" de "inalcanzable".</div>
+        <ul>
+    <li><b>Solución: servicio de configuración</b> (control plane): un componente externo monitorea los nodos y es el <em>único</em> que decide la configuración. Los reads/writes no pasan por él (no es proxy).</li>
+    <li>Versión simple: <b>una sola máquina</b> (lo que hace el master de GFS). Ante una partición, el lado donde no está el servicio no se reconfigura y deja de avanzar: se sacrifica una mitad, pero no hay split-brain.</li>
+    <li>Versión tolerante: el servicio implementado con <b>Raft</b> (ZooKeeper, etcd en Kubernetes) con una cantidad <b>impar</b> de nodos: 5 nodos → mayoría 3 → tolera 2 caídas; 4 nodos → mayoría 3 → tolera sólo 1.</li>
+        </ul>
+        <div class="idea"><b>Hilo conductor:</b> ¿quién decide el orden? Log externo: Kafka. Primary-backup: el primary, unilateralmente. Cadena: el head + un servicio de configuración. Raft: el líder elegido por mayoría.</div>
+</section>

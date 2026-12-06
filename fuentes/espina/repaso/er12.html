@@ -1,0 +1,10 @@
+<section class="unidad" id="er12" data-titulo="Mensajería">
+  <h2>12. Mensajería</h2>
+
+        <ul>
+    <li><b>Cola (SQS):</b> un consumidor por mensaje. <b>Pub/sub (SNS):</b> fan-out a todos. <b>Log (Kafka):</b> persistente, offset por consumidor, orden por partición, consumer groups.</li>
+    <li><b>Visibility timeout:</b> al recibir, el mensaje se <b>oculta sin borrarse</b>; el consumidor lo borra al terminar; si falla, reaparece → <b>at-least-once</b>.</li>
+    <li><b>Duplicados:</b> procesamiento más lento que el timeout; caída después de procesar y antes del delete; copias de la cola standard. → <b>consumidor idempotente</b>.</li>
+    <li>Poison pill → dead-letter queue tras <code>maxReceiveCount</code>.</li>
+        </ul>
+</section>

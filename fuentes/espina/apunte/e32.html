@@ -1,0 +1,29 @@
+<section class="unidad" id="e32" data-titulo="Cachés: capacidad, ley de Little y throughput">
+  <h2>32. Cachés: capacidad, ley de Little y throughput</h2>
+
+        <p>Escalar la capa web es fácil (stateless + load balancer); el cuello de botella pasa a ser la <b>base de datos</b>. Ahí se ponen cachés.</p>
+        <div class="formula">L = λ, W &nbsp;&nbsp;⇔&nbsp;&nbsp; throughput λ = paralelismo L / tiempo de respuesta W</div>
+        <ul>
+    <li><b>Ley de Little:</b> en régimen estable (entra lo mismo que sale), clientes promedio dentro del sistema = tasa de llegada × tiempo promedio de permanencia. Vale <b>sin importar la estructura interna</b> (cola + un servidor, N servidores en paralelo…). Ej.: café con 45 personas/h que se quedan 25 min → 45 × 25/60 = 18,75 personas adentro.</li>
+    <li>Si λ &gt; δ (entra más de lo que sale), dN/dt &gt; 0: la cola crece sin límite.</li>
+    <li>En la base: <b>L = max_connections</b> (paralelismo, fijo), <b>W = tiempo de query</b>, <b>λ = throughput máximo</b>. Para soportar más λ hay sólo dos caminos: más paralelismo (más máquinas, difícil en una base) o <b>menos tiempo por request</b>.</li>
+        </ul>
+        <div class="examen">
+            <p><b>La cuenta que justifica el caché</b></p>
+            <p>Base con 100 conexiones y queries de 10 ms → techo de 100 / 0,01 s = <b>10.000 req/s</b>, pongas los servidores web que pongas. Con un caché de 1 ms y <b>hit ratio 98%</b>, sólo el 2% de los requests llega a la base: la misma base soporta 10.000 / 0,02 = <b>500.000 req/s</b> (×50). Latencia promedio vista por la app: 0,98 × 1 + 0,02 × 11 ≈ 1,2 ms.</p>
+            <p><b>Respuesta:</b> El objetivo del caché es <b>aumentar la capacidad</b> (throughput máximo) del sistema y proteger la base (es lo mismo: lo que no llega a la base libera su capacidad). Que se perciba más rápido es secundario.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 22/07/2026, De 100 ms a 10 ms: ¿para qué, si no se nota?</b></p>
+            <p><b>Respuesta:</b> Porque lo que mejora no es la percepción de un request sino la <b>capacidad</b>: por la ley de Little, con el mismo paralelismo (conexiones, threads) el throughput máximo es L / W; bajar W de 100 a 10 ms permite atender ~10 veces más requests por segundo con los mismos recursos (y los hits ni siquiera llegan a la base). Además una página hace muchas lecturas, parte en secuencia (en Facebook, 521 ítems de memcache en promedio por página popular): los ms se suman y ahí sí se notan.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, Dos motivos para poner una caché delante de la base</b></p>
+            <ul>
+              <li><b>Aumentar el throughput / capacidad</b> (escalabilidad): con hit ratio alto, la base atiende sólo los misses y el sistema soporta muchas más requests por segundo.</li>
+    <li><b>Proteger la base / disponibilidad</b>: la carga que llega a la base cae drásticamente, se evita saturarla (y que se caiga) ante picos.</li>
+    <li><b>Reducir la latencia</b> (performance percibida): un hit en memoria tarda ~1 ms contra ~10 ms de una query; suma cuando una página hace cientos de lecturas.</li>
+    <li><b>Costo</b>: escalar memoria de caché (shardeable) es mucho más barato que escalar una base relacional.</li>
+            </ul>
+          </div>
+</section>

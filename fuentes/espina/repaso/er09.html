@@ -1,0 +1,12 @@
+<section class="unidad" id="er09" data-titulo="Transacciones y 2PC">
+  <h2>09. Transacciones y 2PC</h2>
+
+        <ul>
+    <li><b>2PL:</b> tomar locks, liberar después del commit → serializable. <b>OCC:</b> validar y reintentar (timestamps en DynamoDB).</li>
+    <li><b>2PC:</b> PREPARE a todos → si <b>todos</b> OK, COMMIT; si alguno NO, ABORT.</li>
+    <li>El participante <b>persiste y después vota OK</b>. Antes de votar puede abortar solo; <b>después no</b>.</li>
+    <li><b>Bloqueo:</b> si el coordinador cae tras el voto OK, el participante no puede decidir con un timeout (otro pudo haber commiteado o abortado) y <b>retiene los locks</b> indefinidamente.</li>
+    <li><b>No mejora disponibilidad</b> (necesita a todos, no a una mayoría). Mitigación: coordinador tolerante a fallas (DynamoDB: ledger + recovery manager; Spanner: grupos Paxos).</li>
+    <li><b>Sagas:</b> pasos locales + compensaciones en orden inverso; consistencia eventual, sin bloqueo.</li>
+        </ul>
+</section>

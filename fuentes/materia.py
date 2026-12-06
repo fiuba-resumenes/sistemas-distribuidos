@@ -165,3 +165,142 @@ CFG_RESUMEN = {
     "paleta_light": PALETA_LIGHT,
     "paleta_dark": PALETA_DARK,
 }
+
+
+# --- Cátedra Espina (TA050) ---------------------------------------------------
+# Segundo apunte de la misma materia, dictada por otra cátedra con otro
+# programa (papers: MapReduce, GFS, Raft, ZooKeeper, Dynamo, Spanner, Memcache,
+# Kafka, MillWheel). Vive en espina/ (apunte) y espina/repaso/ (repaso final),
+# con su propio estado en localStorage y su propio service worker. Comparte la
+# paleta: es la misma materia, el selector de cátedra distingue los apuntes.
+# La clave no empieza con "distribuidos": el SW borra los caches que empiezan
+# con "<clave>-", y "distribuidos-espina-..." caería en el de Roca.
+
+CFG_ESPINA = {
+    "clave": "espina-distribuidos",
+    "codigo": "TA050",
+    "catedra": "Espina",
+    "autores": ["echepereza"],
+    "prefijo_ls": "sde",
+    "titulo_tab": "Sistemas Distribuidos I (TA050, Espina) - Apunte completo",
+    "marca": "Sistemas Distribuidos",
+    "nombre_corto": "Distribuidos Espina",
+    "h1": "Sistemas Distribuidos I (TA050)",
+    "hero": ("Apunte de la cátedra Espina, armado sobre las notas de clase, los "
+             "papers (MapReduce, GFS, Raft, ZooKeeper, Dynamo, Spanner, Memcache, "
+             "Kafka, MillWheel) y 7 coloquios integradores resueltos. "
+             '<a href="repaso/">Abrir el repaso final</a>.'),
+    "descripcion": "Apunte completo de Sistemas Distribuidos I (TA050, cátedra Espina, FIUBA)",
+    "theme_color": "#7455d8",
+    "favicon_hex": "7455d8",
+    "boton_extra_href": "repaso/",
+    "boton_extra_texto": "Repaso final",
+    "grupos": [
+        ('Introducción y cómputo', [
+            ('e00', '00', 'Cómo es el coloquio'),
+            ('e01', '01', 'Qué es un sistema distribuido'),
+            ('e02', '02', 'Cliente-servicio, HTTP y load balancers'),
+            ('e03', '03', 'RPC (Remote Procedure Call)'),
+            ('e04', '04', 'Semánticas de entrega e idempotencia'),
+            ('e05', '05', 'Cinco eras de los sistemas distribuidos'),
+            ('e06', '06', 'MapReduce'),
+        ]),
+        ('Storage y replicación', [
+            ('e07', '07', 'Storage y sharding'),
+            ('e08', '08', 'Replicación: state transfer y máquina de estados replicada'),
+            ('e09', '09', 'El log'),
+            ('e10', '10', 'Quién decide el orden: log externo, primary-backup, CDC'),
+            ('e11', '11', 'Chain replication y split-brain'),
+            ('e12', '12', 'GFS (Google File System)'),
+        ]),
+        ('Consenso y consistencia', [
+            ('e13', '13', 'Consenso: mayorías y quórums'),
+            ('e14', '14', 'Raft: funcionamiento normal'),
+            ('e15', '15', 'Raft: elección de líder'),
+            ('e16', '16', 'Raft: restricción de elección y sincronización de logs'),
+            ('e17', '17', 'Raft: persistencia y snapshots'),
+            ('e18', '18', 'Consistencia eventual y linealizabilidad'),
+            ('e19', '19', 'Lecturas linealizables en Raft'),
+            ('e20', '20', 'ZooKeeper'),
+        ]),
+        ('Dynamo y relojes', [
+            ('e21', '21', 'Dynamo: objetivos, anillo y replicación sin líder'),
+            ('e22', '22', 'Tiempo, happens-before y relojes de Lamport'),
+            ('e23', '23', 'Relojes vectoriales y reconciliación en Dynamo'),
+            ('e24', '24', 'Dynamo: quórums, hinted handoff, Merkle trees y gossip'),
+            ('e25', '25', 'DynamoDB (servicio cloud)'),
+        ]),
+        ('Transacciones', [
+            ('e26', '26', 'Transacciones distribuidas: ACID, serializabilidad y locks'),
+            ('e27', '27', 'Two-phase commit (2PC)'),
+            ('e28', '28', 'Transacciones en DynamoDB'),
+            ('e29', '29', 'Sagas'),
+            ('e30', '30', 'Spanner: transacciones globales'),
+            ('e31', '31', 'Spanner: TrueTime, start rule y commit wait'),
+        ]),
+        ('Cachés y mensajería', [
+            ('e32', '32', 'Cachés: capacidad, ley de Little y throughput'),
+            ('e33', '33', 'Memcache en Facebook: look-aside e invalidación'),
+            ('e34', '34', 'Thundering herd y leases'),
+            ('e35', '35', 'Mensajería: comunicación indirecta y modelos de integración'),
+            ('e36', '36', 'SQS: visibility timeout y at-least-once'),
+            ('e37', '37', 'SNS y Kafka'),
+        ]),
+        ('Streams y blockchain', [
+            ('e38', '38', 'Procesamiento de streams: event time vs processing time'),
+            ('e39', '39', 'Watermarks'),
+            ('e40', '40', 'MillWheel: modelo, escalado y exactly-once'),
+            ('e41', '41', 'Blockchain: consenso bizantino y Proof of Work'),
+            ('e42', '42', 'Proof of Stake (Ethereum) y smart contracts'),
+        ]),
+        ('LLMs (clase invitada)', [
+            ('e43', '43', 'LLMs I: cómo se sirve un modelo (vLLM / PagedAttention)'),
+            ('e44', '44', 'LLMs II: entrenamiento distribuido'),
+            ('e45', '45', 'LLMs III: clúster, flota de modelos y planificación de GPUs'),
+        ]),
+        ('Examen', [
+            ('e46', '46', 'Finales resueltos (7 coloquios, dic-2025 a ago-2026)'),
+        ]),
+    ],
+    "paleta_light": PALETA_LIGHT,
+    "paleta_dark": PALETA_DARK,
+}
+
+CFG_ESPINA_REPASO = {
+    "clave": "espina-distribuidos-repaso",
+    "autores": ["echepereza"],
+    "prefijo_ls": "sde-repaso",
+    "titulo_tab": "Repaso final | Sistemas Distribuidos I (TA050, Espina)",
+    "marca": "Sistemas Distribuidos",
+    "nombre_corto": "Repaso Espina",
+    "h1": "Repaso final de Sistemas Distribuidos I",
+    "hero": ("El mínimo indispensable para el coloquio de la cátedra Espina: "
+             "10 ítems de 1 punto, V/F siempre justificados. "
+             '<a href="../">Abrir el apunte completo</a>.'),
+    "descripcion": "Repaso final de Sistemas Distribuidos I (TA050, cátedra Espina, FIUBA)",
+    "theme_color": "#7455d8",
+    "favicon_hex": "7455d8",
+    "boton_extra_href": "../",
+    "boton_extra_texto": "Apunte completo",
+    "grupos": [
+        ('Repaso final', [
+            ('er01', '01', 'RPC y semánticas de entrega'),
+            ('er02', '02', 'MapReduce'),
+            ('er03', '03', 'Replicación'),
+            ('er04', '04', 'GFS'),
+            ('er05', '05', 'Raft'),
+            ('er06', '06', 'Linealizabilidad y ZooKeeper'),
+            ('er07', '07', 'Dynamo y DynamoDB'),
+            ('er08', '08', 'Relojes lógicos'),
+            ('er09', '09', 'Transacciones y 2PC'),
+            ('er10', '10', 'Spanner y TrueTime'),
+            ('er11', '11', 'Cachés (Memcache en Facebook)'),
+            ('er12', '12', 'Mensajería'),
+            ('er13', '13', 'Data streams'),
+            ('er14', '14', 'LLMs: servir y entrenar'),
+            ('er15', 'M', 'Machete'),
+        ]),
+    ],
+    "paleta_light": PALETA_LIGHT,
+    "paleta_dark": PALETA_DARK,
+}

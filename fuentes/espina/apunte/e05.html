@@ -1,0 +1,15 @@
+<section class="unidad" id="e05" data-titulo="Cinco eras de los sistemas distribuidos">
+  <h2>05. Cinco eras de los sistemas distribuidos</h2>
+
+        <table>
+          <thead><tr><th>Era</th><th>Qué aporta</th></tr></thead>
+          <tbody>
+            <tr><td><b>1. Fundamentos teóricos</b> (70s-80s)</td><td>Lamport: no hay reloj global, importa el <em>orden</em> (relojes lógicos; los vectoriales son de Fidge y Mattern, 1988). <b>Máquina de estados replicada</b>. <b>Consenso</b>: Paxos (difícil, un valor por vez) → Raft (2014, pensado para ser entendible).</td></tr>
+            <tr><td><b>2. Intentos de transparencia</b> (80s-90s)</td><td>Esconder la red: NFS, RPC, SO distribuidos (Amoeba, Plan 9: de ahí sale UTF-8). Refutado por Waldo et al. (1994).</td></tr>
+            <tr><td><b>3. Middleware</b> (90s)</td><td>Reconocer la red y darle una capa propia: comunicación, discovery, serialización. CORBA (extinto), Java RMI (≈ RPC) y <b>MOM</b> (message oriented middleware: asincrónico y <em>persistente</em>; hoy SQS, RabbitMQ, Kafka, Pub/Sub).</td></tr>
+            <tr><td><b>4. Web</b> (2000s)</td><td>Escala de datos: GFS (2003), MapReduce (2004), Dynamo (2007)… Las empresas aplican la teoría de la era 1 (Chubby usa Paxos).</td></tr>
+            <tr><td><b>5. Cloud</b> (2006-hoy)</td><td>Esas técnicas se venden como servicio (S3, DynamoDB, SQS).</td></tr>
+          </tbody>
+        </table>
+        <div class="idea"><b>"Sincrónico" tiene dos sentidos:</b> en programación, la llamada bloquea (RPC). En teoría de sistemas distribuidos, un <em>sistema sincrónico</em> tiene una cota superior conocida para la demora de los mensajes. Internet es asincrónico: no hay cota.</div>
+</section>

@@ -1,0 +1,20 @@
+<section class="unidad" id="e25" data-titulo="DynamoDB (servicio cloud)">
+  <h2>25. DynamoDB (servicio cloud)</h2>
+
+        <ul>
+    <li><b>Servicio cloud:</b> <em>fully managed</em> (el proveedor opera, escala, parchea y repara), <em>multi-tenant</em> (todos los clientes comparten el sistema, aislados), API con <b>SLA</b> (disponibilidad y latencia, con devolución de dinero), escala "ilimitada"/elástica, cobro por uso (storage + requests) → metering y billing.</li>
+    <li><b>Modelo:</b> tablas con items y atributos; la <b>partition key</b> se hashea para shardear (opcional sort key).</li>
+    <li><b>Sin anillo ni consistent hashing:</b> el espacio del hash (0 a 2¹²⁸−1) se divide en <b>rangos</b>; el <b>partition metadata system</b> (una base aparte) guarda rango → grupo de storage nodes.</li>
+    <li><b>Request router:</b> autentica, consulta la metadata (cacheada) y reenvía al grupo.</li>
+    <li><b>Grupo de replicación de 3 storage nodes</b> (uno por availability zone) con <b>Multi-Paxos y líder</b> (pensalo como Raft). Cada storage node: <b>write-ahead log</b> replicado + <b>B-tree</b>.</li>
+    <li><b>Put:</b> al líder, que replica y responde con quórum (2 de 3). <b>Get:</b> por defecto a cualquier réplica → <b>eventualmente consistente</b>; con <code>ConsistentRead</code>, al líder.</li>
+    <li><b>Nada</b> de relojes vectoriales, sloppy quorum ni hinted handoff: sólo la idea general de Dynamo.</li>
+    <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
+    <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 31/07/2026, V/F</b></p>
+            <p>"DynamoDB hereda de Dynamo el anillo de consistent hashing y el request router recorre el anillo para encontrar la partición."</p>
+            <p><b>Respuesta:</b> FALSO. DynamoDB no usa anillo ni consistent hashing: divide el espacio del hash en rangos y el request router consulta el <b>partition metadata system</b> (rango → grupo de 3 storage nodes con líder Multi-Paxos).</p>
+          </div>
+</section>

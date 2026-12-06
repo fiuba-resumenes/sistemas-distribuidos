@@ -1,0 +1,46 @@
+<section class="unidad" id="e20" data-titulo="ZooKeeper">
+  <h2>20. ZooKeeper</h2>
+
+        <div class="def"><b>ZooKeeper (Yahoo, 2010):</b> el consenso encapsulado como <b>servicio de coordinación</b> (no como biblioteca). Las apps hablan por RPC con un ensemble de servidores replicados con <b>ZAB</b> (Zookeeper Atomic Broadcast, parecido a Raft). Equivalentes: Chubby (Google, Paxos), etcd (Kubernetes, Raft).</div>
+        <ul>
+    <li><b>Para qué:</b> locks distribuidos, elección de líder, membresía de grupo, configuración (p. ej. el master de GFS podría guardar su estado ahí).</li>
+    <li><b>Modelo de datos:</b> árbol jerárquico de <b>znodes</b> (paths como un file system), cada uno con datos y un <b>número de versión</b>.</li>
+    <li><b>API (wait-free, sin "crear lock"):</b> <code>create(path, data, flags)</code>, <code>delete(path, version)</code>, <code>exists(path, watch)</code>, <code>getData(path, watch)</code>, <code>setData(path, data, version)</code>, <code>getChildren(path, watch)</code>, <code>sync(path)</code>.</li>
+    <li><b>Flags:</b> <em>efímero</em> (se borra solo si se cae la sesión del cliente que lo creó) y <em>secuencial</em> (ZooKeeper agrega un contador creciente al nombre).</li>
+    <li><b>Watches:</b> notificación de una sola vez cuando cambia el znode observado; evita hacer polling.</li>
+    <li><b>Objetivo de diseño:</b> carga <b>dominada por lecturas</b> → performance relajando la linealizabilidad: <b>las escrituras van al líder</b> (ZAB las ordena y replica por mayoría); <b>las lecturas se sirven localmente</b> en el servidor al que está conectado el cliente (los followers también). El throughput de lecturas escala con la cantidad de servidores.</li>
+        </ul>
+        <h3 id="e20-garantias-de-consistencia">Garantías de consistencia</h3>
+        
+          <div class="def"><b>1. Escrituras linealizables</b> (A-linearizability): todas las escrituras pasan por el líder y se aplican en el mismo orden en todas las réplicas. Las escrituras condicionales (con versión) son un read-modify-write atómico.</div>
+          <div class="idea"><b>2. FIFO client order:</b> las operaciones de un cliente se ejecutan en el orden en que las envió. Implica <b>read-your-writes</b> (leo lo que yo escribí) y <b>monotonic reads</b> (no leo algo más viejo que lo que ya leí). Términos de Bayou (1994).</div>
+        <div class="warn"><b>Las lecturas NO son linealizables:</b> otro cliente conectado a un follower atrasado puede leer un valor viejo. Si hace falta lo último, <code>sync</code> antes de leer (el follower se pone al día con el líder).</div>
+        <ul>
+    <li><b>zxid:</b> el índice del log donde quedó commiteada una escritura, <em>expuesto al cliente</em>. El cliente manda su último zxid al leer; un follower que no llegó a ese zxid espera hasta alcanzarlo. Así se cumplen read-your-writes y monotonic reads incluso cambiando de servidor.</li>
+        </ul>
+        <h3 id="e20-recetas-sobre-la-api">Recetas sobre la API</h3>
+        <table>
+          <thead><tr><th>Receta</th><th>Cómo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Configuración con /ready</b></td><td>El escritor borra <code>/ready</code>, escribe todas las claves y al final crea <code>/ready</code> (como un EOF). El lector hace <code>exists("/ready", watch=true)</code> y lee: por FIFO, si vio /ready también ve todo lo anterior. Si el watch avisa que /ready cambió, vuelve a empezar (evita leer media config vieja y media nueva).</td></tr>
+            <tr><td><b>Contador / optimistic locking</b></td><td><code>(v, ver) = getData(c)</code>; <code>setData(c, v+1, ver)</code>; si la versión cambió, falla → reintentar en loop. La versión se chequea <em>después</em> de pasar por el log (en orden).</td></tr>
+            <tr><td><b>Lock sin efecto manada</b></td><td><code>create("lock-", EPHEMERAL|SEQUENTIAL)</code>; <code>getChildren</code>; si el mío es el menor, tengo el lock; si no, watch sobre el <em>inmediatamente anterior</em> y esperar a que se borre (liberación o caída de su dueño: es efímero). Se forma una cola.</td></tr>
+            <tr><td><b>Elección de líder</b></td><td>El mismo lock: quien tiene el menor znode es líder.</td></tr>
+          </tbody>
+        </table>
+        <div class="examen">
+            <p><b>Final 16/12/2025, V/F</b></p>
+            <p>"Las escrituras se procesan localmente en cada servidor y se ordenan después con Zab."</p>
+            <p><b>Respuesta:</b> FALSO. Lo local son las <b>lecturas</b>. Las escrituras se reenvían al <b>líder</b>, que las ordena y las difunde con Zab (atomic broadcast por mayoría) antes de responder; así todas las réplicas las aplican en el mismo orden.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 11/02/2026 y 12/08/2026, V/F</b></p>
+            <p>"ZooKeeper garantiza que todas las solicitudes que actualizan el estado sean linealizables y que las operaciones de un cliente se ejecuten en el orden en que fueron emitidas (FIFO)."</p>
+            <p><b>Respuesta:</b> VERDADERO. Son exactamente sus dos garantías: escrituras linealizables + FIFO client order. (Ojo: no dice nada de que las lecturas sean linealizables, que no lo son.)</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 22/07/2026 y 31/07/2026, V/F</b></p>
+            <p>"ZooKeeper garantiza la linealizabilidad de todas sus operaciones (ya que lecturas y escrituras se resuelven a través del líder)."</p>
+            <p><b>Respuesta:</b> FALSO. Sólo las escrituras son linealizables. Las lecturas las resuelve localmente cualquier servidor (incluidos followers atrasados) y pueden devolver datos viejos; sólo se garantiza FIFO por cliente (read-your-writes, monotonic reads). Para una lectura actualizada hay que hacer <code>sync</code> antes.</p>
+          </div>
+</section>

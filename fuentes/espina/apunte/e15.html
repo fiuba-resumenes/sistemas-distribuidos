@@ -1,0 +1,12 @@
+<section class="unidad" id="e15" data-titulo="Raft: elección de líder">
+  <h2>15. Raft: elección de líder</h2>
+
+        <ul>
+    <li><b>Término (term):</b> número creciente; cada elección abre un término nuevo. Hay como máximo un líder por término. Funciona como reloj lógico: detecta líderes viejos.</li>
+    <li><b>Estados:</b> follower → (vence el <em>election timeout</em> sin heartbeats) → <b>candidato</b>: incrementa el término, se vota a sí mismo, manda <code>RequestVote</code> a todos → con mayoría de votos es <b>líder</b> y empieza a mandar heartbeats. Un nodo que revive arranca como follower.</li>
+    <li><b>Regla del término:</b> si un nodo (líder, candidato o follower) ve en una request o respuesta un término <b>mayor</b> que el suyo, <b>actualiza su término y pasa a follower</b>. Mensajes con término menor se rechazan. Así abdica un líder viejo que estaba del lado minoritario de una partición.</li>
+    <li><b>Reglas para votar:</b> (1) <b>un solo voto por término</b> (persistido en disco); (2) sólo a un candidato <b>al menos tan actualizado</b> como uno (election restriction, abajo).</li>
+        </ul>
+        <div class="warn"><b>Voto dividido (split vote):</b> si varios followers vencen su timeout casi a la vez, se postulan juntos y se reparten los votos; nadie llega a mayoría, el término queda sin líder y hay que esperar otro timeout. <b>Mitigación:</b> <em>election timeouts aleatorios</em> (mínimo + jitter, el paper sugiere 150-300 ms): casi siempre uno vence primero, gana y sus heartbeats llegan antes de que los demás se postulen. El heartbeat tiene que ser bastante más frecuente que el timeout mínimo.</div>
+        <div class="idea"><b>Partición con el líder del lado minoritario:</b> el líder viejo sigue aceptando requests y agregándolas al log, pero <b>nunca consigue mayoría → nunca commitea ni responde OK</b> ("split-brain parcial", inofensivo). La mayoría elige un líder nuevo con término mayor; al reconectarse, el viejo ve ese término, pasa a follower y sus entradas no commiteadas se pisan.</div>
+</section>

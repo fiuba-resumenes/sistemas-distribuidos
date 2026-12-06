@@ -1,0 +1,20 @@
+<section class="unidad" id="e41" data-titulo="Blockchain: consenso bizantino y Proof of Work">
+  <h2>41. Blockchain: consenso bizantino y Proof of Work</h2>
+
+        <p>Objetivo: un <b>registro compartido</b> (quién le pagó a quién) entre participantes que <b>no confían entre sí</b>, sin un tercero de confianza. Es el caso que Raft no cubre: Raft asume fallas fail-stop y nodos que siguen el protocolo.</p>
+        <ul>
+    <li><b>Autoría:</b> firma digital con criptografía asimétrica: Alice firma con su clave privada; cualquiera verifica con su clave pública.</li>
+    <li><b>Double spend:</b> Alice (saldo 10) firma "Alice → Bob: 10" y "Alice → Carol: 10"; ambas firmas son válidas. Si cada nodo acepta lo que le llega primero, Bob y Carol aceptan pagos distintos. Hace falta <b>consenso sobre el orden</b> (después se ejecuta: máquina de estados replicada).</li>
+    <li><b>Fallas bizantinas</b> (generales bizantinos): un nodo puede seguir respondiendo pero mandar datos falsos o contradictorios (bug, clave comprometida, malicia). Propiedades: <em>safety</em> (los honestos no consolidan historias incompatibles), <em>liveness</em> (siguen decidiendo), <em>validez</em>. Dependen de la proporción de maliciosos.</li>
+    <li><b>Participación abierta → ataque Sybil:</b> si cada identidad vota, un atacante crea mil claves. Los algoritmos BFT clásicos asumen participantes fijos. Blockchain no hace el ataque imposible: lo hace <b>caro/impráctico</b> (el voto pesa por un recurso escaso).</li>
+        </ul>
+        <h3 id="e41-bitcoin-proof-of-work">Bitcoin: Proof of Work</h3>
+        <ul>
+    <li><b>Cadena de bloques:</b> los pagos se agrupan en bloques; cada bloque incluye el <b>hash del anterior</b> → cambiar un bloque cambia todos los siguientes (timestamp server encadenado).</li>
+    <li><b>Proof of Work (minería):</b> encontrar un <em>nonce</em> tal que H(encabezado ‖ nonce) &lt; objetivo (empiece con ciertos ceros). Probar es caro, verificar es barato. El "voto" de cada nodo es proporcional a su poder de cómputo. La dificultad se ajusta cada 2016 bloques para ~10 min por bloque.</li>
+    <li><b>Incentivos:</b> la transacción <em>coinbase</em> cobra subsidio (monedas nuevas) + fees, sólo si el bloque queda en la cadena aceptada.</li>
+    <li><b>Fork choice:</b> cada nodo sigue la cadena válida con <b>mayor trabajo acumulado</b> ("la más larga"). Forks temporales se resuelven cuando una rama recibe el siguiente bloque.</li>
+    <li><b>Double spend con rama privada:</b> el atacante debe superar a la rama pública. Cada bloque posterior es una <b>confirmación</b>; con q &lt; p (menos de la mitad del hash power), la probabilidad de alcanzar desde una desventaja de d bloques es (q/p)<sup>d</sup>: cae exponencialmente → Bob espera varias confirmaciones. Consenso <em>probabilístico</em>, no finalidad absoluta.</li>
+    <li><b>SPV (clientes livianos):</b> verifican sólo encabezados + una <b>prueba de Merkle</b> de que su pago está en el bloque.</li>
+        </ul>
+</section>

@@ -1,0 +1,47 @@
+<section class="unidad" id="e23" data-titulo="Relojes vectoriales y reconciliación en Dynamo">
+  <h2>23. Relojes vectoriales y reconciliación en Dynamo</h2>
+
+        <div class="def"><b>Reloj vectorial (Fidge, Mattern, 1988):</b> un vector con una posición por proceso, todo en 0 al inicio.<br><b>VC1</b> evento local en i: V[i] += 1. &nbsp;<b>VC2</b> enviar: se incrementa y se adjunta V. &nbsp;<b>VC3</b> recibir t: V[j] := max(V[j], t[j]) para todo j, y después V[i] += 1.</div>
+        <div class="formula">V(a) ≤ V(b) ⇔ ∀i: V(a)[i] ≤ V(b)[i] &nbsp;&nbsp;&nbsp; V(a) &lt; V(b) ⇔ V(a) ≤ V(b) y V(a) ≠ V(b)</div>
+        
+          <div class="def"><b>Causalidad (si y sólo si):</b> a → b ⇔ V(a) &lt; V(b): todas las componentes ≤ y al menos una estrictamente menor.</div>
+          <div class="idea"><b>Concurrencia (incomparables):</b> a ∥ b ⇔ ni V(a) ≤ V(b) ni V(b) ≤ V(a): existe i con V(a)[i] &gt; V(b)[i] <em>y</em> existe j con V(b)[j] &gt; V(a)[j]. No hay relación causal: ninguno pudo influir al otro.</div>
+        <p>La garantía extra respecto de Lamport es la <b>vuelta</b> de la implicación y, con ella, poder <b>detectar concurrencia</b>.</p>
+        <div class="examen">
+            <p><b>Finales 11/02/2026 y 31/07/2026, VC(m1)=[2,0,0], VC(m2)=[0,2,0], VC(m3)=[2,2,1]</b></p>
+            <table>
+              <thead><tr><th>Par</th><th>Comparación</th><th>Conclusión</th></tr></thead>
+              <tbody>
+                <tr><td>m1, m2</td><td>2 &gt; 0 en A, pero 0 &lt; 2 en B</td><td><b>Concurrentes</b> (incomparables)</td></tr>
+                <tr><td>m1, m3</td><td>2≤2, 0≤2, 0≤1, con desigualdad estricta</td><td><b>m1 → m3</b></td></tr>
+                <tr><td>m2, m3</td><td>0≤2, 2≤2, 0≤1, con desigualdad estricta</td><td><b>m2 → m3</b></td></tr>
+              </tbody>
+            </table>
+            <p><b>Respuesta:</b> m3 (enviado por C, que ya había recibido info de A y de B) depende causalmente de m1 y de m2; m1 y m2 no tienen relación causal.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, Lamport vs vectoriales, con ejemplos</b></p>
+            <p><b>Lamport:</b> P envía con C=1 a Q, Q recibe con C=2 (1 → 2, correcto). Pero un evento suelto de R con C=1 y uno de Q con C=2 son concurrentes aunque 1 &lt; 2: el número no lo distingue.</p>
+            <p><b>Vectorial:</b> [1,0,0] vs [1,1,0] → causal. [1,0,0] vs [0,0,1] → incomparables → concurrentes.</p>
+            <p><b>Respuesta:</b> Garantía adicional: V(a) &lt; V(b) <em>implica</em> a → b (si y sólo si), y la incomparabilidad identifica eventos concurrentes.</p>
+          </div>
+        <h3 id="e23-uso-en-dynamo-un-reloj-vectorial-por-cla">Uso en Dynamo: un reloj vectorial por clave</h3>
+        <ul>
+    <li><b>Escritura nueva:</b> el coordinador incrementa <em>su</em> posición en el vector de esa clave (p. ej. (0,1,0)) y replica valor + vector.</li>
+    <li><b>Update:</b> no se escribe a ciegas: <code>get</code> devuelve valor + <b>contexto opaco</b> (el vector); el <code>put</code> devuelve ese contexto. El coordinador incrementa su posición: (0,1,0) → (1,1,0). Quien recibe (1,1,0) teniendo (0,1,0) ve que es descendiente y <b>reemplaza</b>.</li>
+    <li><b>Escrituras concurrentes:</b> dos puts sobre la misma versión llegan a S1 y S3 → (1,1,0) y (0,1,1): incomparables. Dynamo <b>guarda las dos versiones</b> (siblings).</li>
+        </ul>
+        
+          <div class="def"><b>Reconciliación sintáctica:</b> si una versión desciende de la otra (vectores comparables), el sistema descarta la vieja automáticamente.</div>
+          <div class="idea"><b>Reconciliación semántica:</b> si son concurrentes, Dynamo no sabe interpretar los bytes: en el próximo <code>get</code> le devuelve al <b>cliente todas las versiones</b> + un contexto que las resume; la aplicación las fusiona (carrito: unión de listas) y escribe el resultado con ese contexto, que domina a ambas.</div>
+        <div class="warn"><b>Costo del merge del carrito:</b> con unión, un ítem borrado en una rama puede "resucitar". Algunos servicios usan <em>last write wins</em> por timestamp en vez de merge semántico.</div>
+        <div class="examen">
+            <p><b>Final 16/12/2025, V/F</b></p>
+            <p>"Ante versiones concurrentes, la reconciliación se realiza siempre dentro de Dynamo, automática y transparente para el cliente, basándose sólo en los relojes vectoriales."</p>
+            <p><b>Respuesta:</b> FALSO. Los relojes vectoriales sólo <em>detectan</em> la concurrencia. Lo automático es la reconciliación sintáctica (cuando una versión desciende de otra). Las ramas concurrentes se devuelven todas al cliente en el siguiente get, y la aplicación las reconcilia semánticamente (p. ej. merge del carrito) y reescribe.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 12/08/2026, ¿Qué hace con dos versiones concurrentes?</b></p>
+            <p><b>Respuesta:</b> Las conserva a ambas (no descarta ninguna, para no perder escrituras: always writable). En el siguiente <code>get</code> le devuelve al cliente <b>todas las versiones concurrentes</b> con su contexto (vectores); el cliente las fusiona según la semántica de la app y hace un put con el contexto, que pasa a dominar a las dos ramas.</p>
+          </div>
+</section>

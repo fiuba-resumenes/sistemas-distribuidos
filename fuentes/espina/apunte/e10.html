@@ -1,0 +1,19 @@
+<section class="unidad" id="e10" data-titulo="Quién decide el orden: log externo, primary-backup, CDC">
+  <h2>10. Quién decide el orden: log externo, primary-backup, CDC</h2>
+
+        <table>
+          <thead><tr><th>Esquema</th><th>Quién decide el orden</th><th>Notas</th></tr></thead>
+          <tbody>
+            <tr><td><b>Log externo</b> (active-active)</td><td>otro sistema (p. ej. Kafka)</td><td>todas las réplicas iguales consumen el mismo log. Huevo y gallina: delegamos el problema a una caja negra.</td></tr>
+            <tr><td><b>Primary-backup</b> (master/slave, writer/read-replica)</td><td>el <b>primary, unilateralmente</b></td><td>todos los writes van al primary, que los propaga a los backups. Consenso trivial: es una sola máquina. Raft es, en el fondo, un primary-backup.</td></tr>
+            <tr><td><b>Chain replication</b></td><td>el head</td><td>ver <a href="#e11">§ chain replication</a></td></tr>
+            <tr><td><b>Consenso (Raft)</b></td><td>el líder, con mayoría</td><td>ver <a href="#e14">§ Raft</a></td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Primary-backup asincrónico</b> (lo típico en Postgres con réplicas de lectura): el primary no espera a los backups → <b>consistencia eventual</b>: leer de un backup puede devolver un dato viejo. Es <b>no linealizable</b>.</li>
+    <li><b>Fallas:</b> si cae un backup, se levanta otro y se lo pone al día. Si cae el primary, <b>pérdida potencial</b> de lo que aplicó y no llegó a propagar; y hay que elegir un nuevo primary.</li>
+    <li><b>Change Data Capture (CDC):</b> Postgres → Debezium (se hace pasar por réplica y lee el WAL) → Kafka → consumidores distintos (data warehouse, Elasticsearch, microservicios). Todos son máquinas de estados replicadas que reciben las mismas operaciones en el mismo orden y materializan vistas equivalentes.</li>
+        </ul>
+        <div class="idea"><b>Práctica (Postgres):</b> replicación asincrónica vía WAL y <em>replication slots</em> (el LSN marca la posición en el WAL); replicación sincrónica = el primary espera el ack de la réplica antes de confirmar. Leer de una read-replica rompe <em>read-your-writes</em>. Los <em>dual writes</em> (escribir en la base y además notificar) no son atómicos: se resuelven leyendo el WAL como consumer + idempotency key en la base.</div>
+</section>

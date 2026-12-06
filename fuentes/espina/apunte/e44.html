@@ -1,0 +1,22 @@
+<section class="unidad" id="e44" data-titulo="LLMs II: entrenamiento distribuido">
+  <h2>44. LLMs II: entrenamiento distribuido</h2>
+
+        <p>Entrenar es un problema distribuido por dos paredes: el modelo <b>no entra en una GPU</b> y el cómputo total exige miles. Paper base: Megatron-LM (Narayanan et al., SC 2021).</p>
+        <table>
+          <thead><tr><th>Dimensión</th><th>Qué se parte</th><th>Comunicación</th><th>Dónde</th></tr></thead>
+          <tbody>
+            <tr><td><b>Datos (d)</b></td><td>el batch; cada worker tiene el modelo entero</td><td>1 all-reduce de gradientes por batch (barrera)</td><td>entre réplicas</td></tr>
+            <tr><td><b>Tensores (t)</b></td><td>las matrices de cada capa</td><td>4 all-reduce por capa y microbatch (camino crítico)</td><td>dentro del nodo, NVLink</td></tr>
+            <tr><td><b>Pipeline (p)</b></td><td>las capas, en etapas</td><td>activaciones punto a punto</td><td>entre nodos, InfiniBand</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Paralelismo de datos</b> (como MapReduce): sin sincronizar, las copias divergen. El all-reduce hace que d workers produzcan <b>el mismo modelo</b> que uno (semántica estricta), pero cada paso espera al más lento.</li>
+    <li><b>Ring all-reduce:</b> sin coordinador (parameter server, que envía (n−1),S). Anillo, gradiente en n pedazos, reduce-scatter + all-gather: cada GPU envía 2(n−1)/n, S → <b>≈ 2S sin importar n</b> (óptimo). Optimiza ancho de banda, no latencia.</li>
+    <li><b>Memoria:</b> con Adam y precisión mixta cada parámetro cuesta <b>16 bytes</b> (pesos 2, gradientes 2, copia maestra 4, momento 4, varianza 4). <b>ZeRO</b> particiona ese estado redundante entre las réplicas (= sharding): ZeRO-1 optimizador, ZeRO-2 + gradientes, ZeRO-3 + pesos.</li>
+    <li><b>Pipeline:</b> partir el batch en m microbatches para llenar la línea de montaje; queda una <b>burbuja</b> de (p−1)/m respecto del ideal (p=4, m=8 → 37,5%) → m ≫ p. 1F1B usa menos memoria que GPipe; el flush final conserva la semántica estricta.</li>
+    <li><b>PTD-P:</b> grilla p × t × d. Tensores hasta las 8 GPUs de un servidor; pipeline entre servidores; datos para el resto. <em>Lo que más comunica va por el enlace más rápido.</em> 1 billón de parámetros en 3.072 A100 al 52% del pico.</li>
+    <li><b>Fallas:</b> con miles de GPUs las fallas son el estado normal (Llama 3: una interrupción cada ~3 h en 16K H100). MTBF del clúster = MTBF de una GPU / N; se hacen <b>checkpoints</b> periódicos (intervalo óptimo ≈ √(2,C,M), con C costo del checkpoint y M el MTBF).</li>
+    <li><b>Frontera:</b> paralelismo 4D (+ contexto), <b>MoE</b> (DeepSeek-V3, expertos repartidos, FP8), <b>DiLoCo</b> (sincronizar cada H pasos para entrenar entre datacenters).</li>
+        </ul>
+</section>

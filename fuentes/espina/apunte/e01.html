@@ -1,0 +1,34 @@
+<section class="unidad" id="e01" data-titulo="Qué es un sistema distribuido">
+  <h2>01. Qué es un sistema distribuido</h2>
+
+        <div class="def"><b>Sistema:</b> conjunto de componentes interconectados que interactúan entre sí para producir un comportamiento observable en su interfaz con el entorno. Cada componente puede ser a su vez otro subsistema, y no hay un mapeo directo entre componentes y máquinas.</div>
+        <div class="def"><b>Sistema distribuido:</b> cada CPU tiene <em>su propia memoria</em> y lo único que los une es un enlace de red. A diferencia de un multiprocesador (varios CPUs, una memoria), ninguno puede escribir en la memoria del otro: no hay memoria compartida ni locks basados en ella; a lo sumo se <em>simula</em>.</div>
+        <figure class="diag">
+          <img src="img/clase-01_multiprocesador-vs-distribuido.svg" alt="Multiprocesador con dos CPUs compartiendo memoria frente a sistema distribuido con dos CPUs y dos memorias unidas por un enlace de red">
+          <figcaption>Multiprocesador vs. sistema distribuido.</figcaption>
+        </figure>
+
+        <h3 id="e01-las-tres-abstracciones-saltzer-y-kaashoe">Las tres abstracciones (Saltzer y Kaashoek)</h3>
+        <table>
+          <thead><tr><th>Abstracción</th><th>Interfaz</th><th>Ejemplos</th></tr></thead>
+          <tbody>
+            <tr><td><b>Memoria</b></td><td><code>write(nombre, valor)</code> / <code>read(nombre)</code></td><td>RAM, disco, RAID, file system, DBMS → en la materia: sistemas de <em>storage</em></td></tr>
+            <tr><td><b>Intérprete</b></td><td>toma instrucción, la ejecuta, guarda resultado</td><td>CPU, JVM, Node.js: lo que "hace cosas"</td></tr>
+            <tr><td><b>Enlace de comunicación</b></td><td><code>send(canal, buf)</code> / <code>receive(canal, buf)</code></td><td>la red: secuencial, poco confiable (se pierde, se duplica, se rompe), latencia variable</td></tr>
+          </tbody>
+        </table>
+        <p>La materia trabaja en un modelo de tres capas: enlace, red y <b>end to end</b> (lo que está arriba de TCP/UDP, que es donde vive el programador). Casi todo usa TCP por sus garantías de orden y completitud.</p>
+
+        <h3 id="e01-por-que-distribuir">Por qué distribuir</h3>
+        <ul>
+    <li><b>Escalabilidad:</b> vertical = máquina más grande; <em>horizontal</em> = más máquinas en paralelo. Sólo funciona si el sistema está diseñado para escalar horizontalmente.</li>
+    <li><b>Tolerancia a fallas:</b> una máquina muere entera; con muchas, el sistema sobrevive a la falla de algunas.</li>
+    <li><b>Economía de escala / commodity hardware:</b> muchas máquinas baratas y no especializadas salen más baratas que una grande (Google, clústeres; de ahí sale el Cloud).</li>
+    <li><b>Modularidad forzada:</b> si cada módulo vive en otra máquina, no hay forma de saltearse la interfaz. Aísla fallas (como los compartimentos estancos de un barco) y separa equipos/responsabilidades administrativas. Contraejemplo: la caída de S3 en 2017 arrastró a todo lo que dependía de él.</li>
+    <li>Otras: compartir recursos, distribución geográfica.</li>
+        </ul>
+
+        <h3 id="e01-limites-de-la-transparencia">Límites de la transparencia</h3>
+        <p>Transparencia = que el usuario vea un solo sistema. Es deseable "más o menos": exagerarla oculta los problemas de la red. Caso histórico: <b>NFS</b> se montaba como un file system local; cuando la red fallaba, o tiraba errores que los programas interpretaban como "se rompió el disco", o se colgaba esperando.</p>
+        <div class="idea"><b>Waldo et al., "A Note on Distributed Computing" (1994):</b> cuatro diferencias que la red impone y no se pueden esconder: <b>latencia</b> (sobre todo su varianza), <b>acceso a memoria</b> (no hay memoria compartida real), <b>fallas parciales</b> (algo siempre está fallando) y <b>concurrencia</b> (todo corre a la vez y sin locks de memoria).</div>
+</section>

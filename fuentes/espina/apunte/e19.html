@@ -1,0 +1,10 @@
+<section class="unidad" id="e19" data-titulo="Lecturas linealizables en Raft">
+  <h2>19. Lecturas linealizables en Raft</h2>
+
+        <p>Leer siempre del líder <b>no alcanza</b>: un líder viejo del lado minoritario de una partición no sabe que fue reemplazado y devolvería datos viejos.</p>
+        <ul>
+    <li><b>Lectura por el log:</b> meter la lectura en el log como una entrada (no-op para el estado) y responder recién cuando se commitea. Un líder depuesto nunca junta mayoría. Correcto pero caro (los sistemas leen mucho más de lo que escriben).</li>
+    <li><b>Optimizaciones del paper:</b> (1) un líder recién electo commitea un <b>no-op</b> de su término para saber hasta dónde está commiteado; (2) antes de responder lecturas, el líder confirma con un <b>heartbeat a una mayoría</b> que sigue siendo líder.</li>
+    <li><b>Lease de lectura:</b> el líder confirma su liderazgo cada N segundos y un líder nuevo no acepta escrituras durante N segundos. Depende de que los relojes no se desvíen más que una cota (correctitud basada en <em>tiempo</em>, no en mensajes).</li>
+        </ul>
+</section>

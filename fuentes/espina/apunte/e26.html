@@ -1,0 +1,18 @@
+<section class="unidad" id="e26" data-titulo="Transacciones distribuidas: ACID, serializabilidad y locks">
+  <h2>26. Transacciones distribuidas: ACID, serializabilidad y locks</h2>
+
+        <p>Aparecen solas apenas un frontend llama a dos servicios: <code>reserve(2B)</code> en asientos y <code>emit(ticket)</code> en tickets. Si algo falla entre medio, queda el asiento reservado sin ticket, o el ticket emitido sin saber si llegó (y revertir puede ser un error). Lo mismo con "escribir en la base y avisar por una cola" (<b>dual writes</b>). Ignorar el problema es el error más común.</p>
+        <table>
+          <thead><tr><th>ACID</th><th>En sistemas distribuidos</th></tr></thead>
+          <tbody>
+            <tr><td><b>Atomicidad</b></td><td>todo o nada, <em>también ante fallas</em> → <b>two-phase commit</b></td></tr>
+            <tr><td>Consistencia</td><td>invariantes de la app (no es la "consistencia" de linealizable/eventual)</td></tr>
+            <tr><td><b>Aislamiento</b></td><td>control de concurrencia → <b>serializabilidad</b> (2PL u optimista)</td></tr>
+            <tr><td>Durabilidad</td><td>disco / replicación (ya resuelto)</td></tr>
+          </tbody>
+        </table>
+        <div class="def"><b>Serializabilidad:</b> el resultado de ejecutar transacciones concurrentes (con operaciones intercaladas) es igual al de <b>algún orden serial</b> (una detrás de otra). Ej.: x=y=10; Tx1 = {x+1, y−1}; Tx2 = {leer x, leer y}. Resultados válidos: (11, 9) o (10, 10). Leer (11, 10) no es serializable.</div>
+        
+          <div class="def"><b>Pesimista: two-phase locking (2PL, Gray 1976).</b> Antes de leer/escribir un dato se toma su lock. <em>Growing</em>: sólo se adquieren; <em>shrinking</em>: sólo se liberan. <b>Strict/riguroso:</b> se liberan <b>después del commit</b> → serializable. Los clientes esperan; puede haber <b>deadlock</b>. En distribuido, cada participante guarda los locks de sus datos.</div>
+          <div class="idea"><b>Optimista (OCC):</b> no hay locks ni espera (no hay deadlock): se asume que no habrá conflicto y se <b>valida antes de escribir</b>; si hubo conflicto, se aborta y <b>reintenta</b>. Ej.: versión en ZooKeeper, <em>timestamp ordering</em> en DynamoDB. Conviene cuando hay poca contención.</div>
+</section>

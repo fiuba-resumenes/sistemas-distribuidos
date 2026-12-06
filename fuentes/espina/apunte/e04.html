@@ -1,0 +1,45 @@
+<section class="unidad" id="e04" data-titulo="Semánticas de entrega e idempotencia">
+  <h2>04. Semánticas de entrega e idempotencia</h2>
+
+        <p>Como no se puede distinguir request perdido de respuesta perdida, cada semántica define <b>qué se puede afirmar cuando la llamada termina</b>.</p>
+        <table>
+          <thead><tr><th>Semántica</th><th>Qué hace el stub</th><th>Si responde OK</th><th>Si responde error</th><th>Exige</th></tr></thead>
+          <tbody>
+            <tr><td><b>At-least-once</b></td><td>reintenta (retry) hasta recibir respuesta o agotar</td><td>se ejecutó <em>una o más</em> veces</td><td>se ejecutó 0, 1 o más veces</td><td>operación <b>idempotente</b></td></tr>
+            <tr><td><b>At-most-once</b></td><td>manda una vez, <b>no reintenta</b></td><td>se ejecutó exactamente una vez</td><td>no se sabe (0 o 1)</td><td>retry a nivel aplicación, si hace falta; default de gRPC</td></tr>
+            <tr><td><b>Exactly-once</b></td><td>ideal</td><td>una sola vez</td><td>ninguna vez</td><td><b>imposible en sentido estricto</b></td></tr>
+          </tbody>
+        </table>
+        <figure class="diag">
+          <img src="img/clase-01_at-least-once.svg" alt="Diagrama de tiempo de at-least-once con tres reintentos del stub cliente y tres ejecuciones en el servidor">
+          <figcaption>At-least-once: si lo que se perdía eran las respuestas, el servidor ejecutó todos los reintentos.</figcaption>
+        </figure>
+        <ul>
+    <li><b>Idempotente:</b> ejecutarla 1, 2 o 1000 veces da el mismo resultado (p. ej. "borrar el archivo X" si no devuelve error cuando ya no existe; "fijar saldo = 100"). <b>No idempotente:</b> "acreditar $200.000": cada retry duplica el crédito.</li>
+    <li>El retry <b>lo introduce uno</b>: aunque TCP sea confiable, reintentar a nivel RPC genera duplicados que TCP no puede detectar (son mensajes distintos).</li>
+    <li>Con UDP la propia red puede duplicar mensajes: at-most-once exige que el stub servidor descarte duplicados.</li>
+    <li>En gRPC los reintentos vienen <b>deshabilitados</b>; se activan con una <code>retryPolicy</code> (intentos máximos, backoff, códigos que ameritan reintento).</li>
+        </ul>
+        <div class="riesgo"><b>Por qué exactly-once es imposible:</b> mando el request y justo después el servidor (o el data center) falla. La operación pudo haberse ejecutado, pero nunca voy a recibir la respuesta: no puedo garantizar ni "una vez" ni "ninguna". Kleppmann: el término honesto es <b>effectively-once</b>.</div>
+        <h3 id="e04-como-se-aproxima-exactly-once-idempotenc">Cómo se aproxima exactly-once: idempotency id</h3>
+        <ol>
+    <li><b>Id único.</b> El cliente agrega al request un <b>idempotency id</b> (número único por operación lógica).</li>
+    <li><b>Reintentos.</b> La capa de abajo (at-least-once) o la propia aplicación reintenta <em>con el mismo id</em>.</li>
+    <li><b>Dedup persistente.</b> El servidor guarda en <b>storage persistente</b> los ids ya procesados (con su respuesta).</li>
+    <li><b>Una ejecución.</b> Si llega un id repetido, no re-ejecuta: devuelve el resultado guardado.</li>
+</ol>
+        <figure class="diag">
+          <img src="img/clase-01_idempotencia.svg" alt="Diagrama de tiempo con tres pedidos que llevan el mismo idempotency id y una sola ejecución en el servidor">
+          <figcaption>At-least-once + idempotency id persistente ≈ exactly-once (effectively-once).</figcaption>
+        </figure>
+        <div class="examen">
+            <p><b>Final 22/07/2026, Transferencia tipo MercadoPago</b></p>
+            <p>At-least-once garantiza que llegue pero puede duplicar; at-most-once no duplica pero puede perder; exactly-once es imposible. Para una transferencia elijo <b>at-least-once + idempotencia</b> (effectively-once): no puedo perder la transferencia, y la acreditación no es idempotente por naturaleza.</p>
+            <p><b>Respuesta:</b> Mecanismo anti doble crédito: idempotency id único por transferencia, persistido junto con el resultado; un retry con el mismo id no vuelve a acreditar.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, V/F</b></p>
+            <p>"Reintentar automáticamente (at-least-once) es seguro para cualquier operación porque el servidor detecta y descarta duplicados."</p>
+            <p><b>Respuesta:</b> FALSO. At-least-once no descarta duplicados: si se perdían las respuestas, el servidor ejecuta todos los reintentos. Sólo es seguro para operaciones idempotentes; para las demás hay que agregar dedup (idempotency id persistente) a nivel aplicación.</p>
+          </div>
+</section>

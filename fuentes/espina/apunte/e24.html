@@ -1,0 +1,13 @@
+<section class="unidad" id="e24" data-titulo="Dynamo: quórums, hinted handoff, Merkle trees y gossip">
+  <h2>24. Dynamo: quórums, hinted handoff, Merkle trees y gossip</h2>
+
+        <div class="formula">N = 3, &nbsp;W = 2, &nbsp;R = 2 &nbsp;&nbsp;→&nbsp;&nbsp; R + W &gt; N (Gifford, 1979)</div>
+        <ul>
+    <li><b>Quórum:</b> el coordinador escribe en N nodos y responde con W confirmaciones; lee de N y responde con R. Si R + W &gt; N, lectura y última escritura se solapan en al menos un nodo (palomar), y con los relojes vectoriales se elige la versión más nueva. Sin fallas, es una consistencia eventual bastante buena (mejor que leer de un follower de Raft).</li>
+    <li><b>Sloppy quorum:</b> si nodos de la preference list no responden, se usan los <em>siguientes sanos del anillo</em> en vez de fallar. Mantiene la disponibilidad de escritura, pero dos quórums ya no tienen por qué solaparse → lecturas viejas o conflictos (contrato aceptado).</li>
+    <li><b>Hinted handoff:</b> la réplica que debía ir a S3 (caído) se escribe en S4 con una <em>pista</em> ("esto es de S3"). S4 la guarda aparte y se la entrega cuando S3 vuelve. Hipótesis de diseño: <b>la mayoría de las fallas son temporales</b> (router saturado, no disco quemado).</li>
+    <li><b>Anti-entropy con Merkle trees:</b> para fallas permanentes, las réplicas comparan sus datos con un árbol de hashes (hojas = hash de cada clave; cada nodo interno = hash de sus hijos). Si las raíces coinciden, son iguales; si no, se baja sólo por las ramas distintas → se encuentran las claves que difieren transfiriendo O(log n) hashes, no toda la tabla.</li>
+    <li><b>Gossip (membresía):</b> cada T segundos un nodo elige un peer al azar e intercambian su visión del anillo (miembros y tokens), incluida la información que les llegó de otros (push-pull). Se propaga como una epidemia: converge en O(log n) rondas, sin servicio central. Alternativa: un servicio de configuración (ZooKeeper). Un nodo nuevo conocido sólo por algunos es como una falla temporal: lo absorben los mecanismos anteriores.</li>
+    <li><b>Descendientes:</b> Cassandra (Facebook) y la implementación de LinkedIn (Voldemort); Cassandra sigue usando gossip.</li>
+        </ul>
+</section>

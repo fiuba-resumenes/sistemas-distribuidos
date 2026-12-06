@@ -19,13 +19,14 @@ jobs:
             fuentes/sintesis/u*.html \
             fuentes/sintesis/autoev-a.html fuentes/sintesis/autoev-b.html fuentes/sintesis/autoev-c.html \
             fuentes/resumen/r*.html
+          python3 -m motor_apuntes.lint_fragmentos fuentes/espina/apunte fuentes/espina/repaso
       # armar.py regenera autoev.html/glosario.html y valida ids duplicados,
       # anclas rotas, tokens CSS sin definir, recursos externos e imagenes
       # faltantes; falla solo si algo de eso pasa.
       - run: python3 armar.py
       - name: output al dia
         run: |
-          if ! git diff --exit-code -- index.html resumen/index.html manifest.webmanifest icon.svg sw.js resumen/manifest.webmanifest resumen/icon.svg resumen/sw.js; then
+          if ! git diff --exit-code -- index.html resumen/index.html manifest.webmanifest icon.svg sw.js resumen/manifest.webmanifest resumen/icon.svg resumen/sw.js espina/index.html espina/manifest.webmanifest espina/icon.svg espina/sw.js espina/img espina/repaso/index.html espina/repaso/manifest.webmanifest espina/repaso/icon.svg espina/repaso/sw.js; then
             echo "::error::el output commiteado no coincide con lo que arma armar.py. Correr python3 armar.py y commitear de nuevo."
             exit 1
           fi

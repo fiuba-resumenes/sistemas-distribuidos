@@ -1,0 +1,11 @@
+<section class="unidad" id="er07" data-titulo="Dynamo y DynamoDB">
+  <h2>07. Dynamo y DynamoDB</h2>
+
+        <ul>
+    <li><b>Dynamo:</b> always writable, AP, consistencia eventual, sin SQL ni transacciones, sin líder.</li>
+    <li><b>mod N</b> mueve casi todas las claves al cambiar N; <b>consistent hashing</b> (anillo, primer nodo en sentido horario) sólo ≈ K/N. Nodos virtuales reparten carga. Réplicas: <b>preference list</b> de N=3.</li>
+    <li>N=3, W=2, R=2 (R+W&gt;N). <b>Sloppy quorum</b> + <b>hinted handoff</b> (fallas temporales), <b>Merkle trees</b> (anti-entropy), <b>gossip</b> (membresía).</li>
+    <li><b>Versiones concurrentes:</b> las guarda todas; el próximo <code>get</code> las devuelve al <b>cliente</b>, que las fusiona (reconciliación semántica). Si una desciende de otra, el sistema descarta la vieja (sintáctica).</li>
+    <li><b>DynamoDB ≠ Dynamo:</b> rangos de hash en un <b>partition metadata system</b> (sin anillo), grupos de 3 con líder Multi-Paxos, lectura eventual por defecto. Transacciones vía Transaction Coordinator; <b>GetItem/PutItem no pasan por el TC</b>.</li>
+        </ul>
+</section>

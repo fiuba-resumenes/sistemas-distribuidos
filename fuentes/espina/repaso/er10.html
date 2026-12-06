@@ -1,0 +1,10 @@
+<section class="unidad" id="er10" data-titulo="Spanner y TrueTime">
+  <h2>10. Spanner y TrueTime</h2>
+
+        <ul>
+    <li><b>Problema de relojes físicos:</b> nunca están exactamente sincronizados (skew no medible); un lector atrasado elige un timestamp viejo y no ve una escritura confirmada.</li>
+    <li><b>Read-write:</b> 2PL + 2PC sobre grupos Paxos. <b>Read-only:</b> sin locks, réplica local, MVCC (+ esperar <em>safe time</em>).</li>
+    <li><b>TrueTime:</b> <code>TT.now()</code> = [earliest, latest] con el tiempo real adentro (ε de pocos ms, GPS y relojes atómicos).</li>
+    <li><b>Lecturas:</b> timestamp = latest. <b>Escrituras:</b> s = latest (start rule) y <b>commit wait</b> hasta que <code>TT.after(s)</code> → <b>external consistency</b> (si T1 commitea antes de que empiece T2, s1 &lt; s2).</li>
+        </ul>
+</section>

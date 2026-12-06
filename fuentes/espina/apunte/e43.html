@@ -1,0 +1,67 @@
+<section class="unidad" id="e43" data-titulo="LLMs I: cómo se sirve un modelo (vLLM / PagedAttention)">
+  <h2>43. LLMs I: cómo se sirve un modelo (vLLM / PagedAttention)</h2>
+
+        <p>Clase invitada (A. Campodónico, serie de clases 16-22 de su sitio). Lectura principal: <em>Cómo se sirve un modelo</em> (paper de vLLM, Kwon et al., SOSP 2023; complementario: Orca, OSDI 2022) + el post <em>What happens after you hit send</em>.</p>
+        <h3 id="e43-el-viaje-de-un-pedido">El viaje de un pedido</h3>
+        <ol>
+    <li><b>Cliente.</b> POST por HTTPS con la conversación en JSON, pidiendo stream (<code>Accept: text/event-stream</code>). La conexión queda abierta.</li>
+    <li><b>Edge.</b> DNS/anycast a un PoP cercano; termina TLS, WAF/rate limit por IP, load balancer elige backend sano.</li>
+    <li><b>API.</b> Gateway: clave y cuotas (contadas en <b>tokens</b>); clasificadores de seguridad; router elige pool y región (a veces la réplica que ya vio el prefijo).</li>
+    <li><b>GPUs.</b> El pedido se suma a un lote que ya está generando para otros (batching continuo).</li>
+    <li><b>Stream.</b> Cada token sale como un evento SSE (<code>data: {"delta": "Sun"}</code>) apenas existe.</li>
+</ol>
+        <div class="def"><b>Conclusión:</b> la red es rápida y aburrida (decenas de ms); el tiempo se va en la GPU. Una respuesta de 300 tokens a 30 ms/token tarda 9 s.</div>
+        <ul>
+    <li><b>Un modelo, N GPUs:</b> 70 mil millones de parámetros × 2 bytes = <b>140 GB</b> de pesos, más que una H100 de 80 GB → se parte con <b>paralelismo de tensores</b> entre las 8 GPUs de un nodo (NVLink). Levantar una réplica tarda minutos: la capacidad se planifica, no se autoescala desde cero.</li>
+    <li><b>Del texto al modelo:</b> chat template → tokenizer (vocabulario fijo, IDs enteros) → embeddings (cada ID es una fila de una tabla, un vector de miles de números) → capas (atención + MLP) → logits → softmax → muestreo (temperatura, top-p) → un token.</li>
+        </ul>
+        <h3 id="e43-prefill-y-decode">Prefill y decode</h3>
+        <p>Generar es un loop: correr el modelo una vez, obtener <b>un</b> token, agregarlo y volver a correr. Cada vuelta depende de la anterior.</p>
+        <table>
+          <thead><tr><th></th><th>Prefill</th><th>Decode</th></tr></thead>
+          <tbody>
+            <tr><td>Cuántas veces</td><td>una por pedido</td><td>una por token de salida</td></tr>
+            <tr><td>Tokens por pasada</td><td>todo el prompt, en paralelo</td><td>uno por secuencia</td></tr>
+            <tr><td>Cuello de botella</td><td><b>cómputo</b></td><td><b>ancho de banda de memoria</b> (leer todos los pesos + KV cache para poca cuenta)</td></tr>
+            <tr><td>Se nota como</td><td>tiempo al primer token (TTFT)</td><td>tiempo entre tokens (TPOT)</td></tr>
+            <tr><td>Qué gana con batching</td><td>poco</td><td><b>casi todo</b>: una lectura de pesos sirve a todo el lote</td></tr>
+          </tbody>
+        </table>
+        <h3 id="e43-kv-cache">KV cache</h3>
+        <ul>
+    <li>La atención necesita la <em>key</em> y el <em>value</em> de cada token anterior en cada capa; se guardan en el <b>KV cache</b> en vez de recalcularlos.</li>
+    <li><b>Tamaño por token</b> = 2 × capas × cabezas KV × dimensión × bytes. Llama 3 70B: 2 × 80 × 8 × 128 × 2 = <b>320 KiB</b> → una conversación de 8.000 tokens ≈ <b>2,6 GB</b>. (Grouped-query attention: varias cabezas de query comparten K y V.)</li>
+    <li>Ejemplo del paper: 13B en una A100 de 40 GB → ~65% pesos (fijos), ~30% KV cache. <b>El throughput está limitado por la memoria</b>: el KV cache decide cuántas secuencias entran en el lote.</li>
+        </ul>
+        <h3 id="e43-batching-por-iteracion-orca">Batching por iteración (Orca)</h3>
+        
+          <div class="riesgo"><b>Batching por pedido</b> (FasterTransformer): se arma un lote y se corre hasta que terminan todos. Una respuesta de 10 tokens espera a una de 1.000; no entran pedidos nuevos.</div>
+          <div class="def"><b>Batching continuo / por iteración</b> (Orca): el scheduler corre <b>una iteración</b> y entre iteración e iteración saca las secuencias terminadas y mete nuevas. <em>Selective batching</em> mezcla prefill y decode. ~37× más throughput sobre GPT-3 175B.</div>
+        <h3 id="e43-pagedattention-el-kv-cache-como-memoria-">PagedAttention: el KV cache como memoria virtual</h3>
+        <div class="warn"><b>Problema:</b> los sistemas previos reservaban el KV cache de cada pedido <b>contiguo y para el largo máximo</b> (no se sabe cuánto va a generar): reserva, fragmentación interna y externa. Sólo el <b>20-38%</b> de esa memoria guardaba tokens reales.</div>
+        <table>
+          <thead><tr><th>Sistema operativo</th><th>vLLM</th></tr></thead>
+          <tbody>
+            <tr><td>Página</td><td>Bloque de KV cache (16 tokens por defecto)</td></tr>
+            <tr><td>Byte</td><td>Token</td></tr>
+            <tr><td>Proceso</td><td>Secuencia</td></tr>
+            <tr><td>Tabla de páginas</td><td>Tabla de bloques</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Asignación a demanda:</b> bloques justos para el prompt; otro cuando se llena el último. Desperdicio &lt; 1 bloque por secuencia; sin fragmentación externa (todos los bloques son iguales). El kernel de atención lee bloque por bloque siguiendo la tabla.</li>
+    <li><b>Copy-on-write:</b> varias muestras o beam search sobre el mismo prompt comparten sus bloques (contador de referencias); se copia un bloque recién cuando una secuencia escribe en él.</li>
+    <li><b>Desalojo (FCFS):</b> si se acaba la memoria, se desalojan las últimas en llegar. Se recuperan por <b>swapping</b> (a la RAM de la CPU) o <b>recomputación</b> (re-prefill, rápido porque es paralelo).</li>
+    <li><b>Resultado:</b> 1,7-2,7× más pedidos/s que Orca (Oracle) y hasta 22× más que FasterTransformer, con la misma latencia.</li>
+        </ul>
+        <h3 id="e43-el-stream-de-vuelta">El stream de vuelta</h3>
+        <ul>
+    <li><b>Server-sent events</b> sobre la conexión abierta; el gateway cuenta tokens de salida para cobro y cuotas.</li>
+    <li><b>Proxy con buffering</b> convierte el stream en un bloque tardío (nginx: <code>proxy_buffering off</code> o <code>X-Accel-Buffering: no</code>).</li>
+    <li><b>Cliente que se va:</b> el servidor debe detectarlo y cancelar, o sigue ocupando lugar en el lote y bloques de KV cache.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Pregunta de repaso de la clase, ¿Por qué el decode está limitado por memoria y no por cómputo?</b></p>
+            <p><b>Respuesta:</b> Cada paso de decode procesa un solo token por secuencia: la GPU tiene que leer todos los pesos (y el KV cache) desde su memoria para hacer muy pocas operaciones con ellos (matriz × vector). Pasar de 1 a 32 secuencias en el lote casi no cambia el costo de la iteración, porque la lectura de pesos se comparte: el throughput sube casi 32×. Por eso importa meter muchas secuencias en el lote, y por eso la memoria del KV cache (que limita el tamaño del lote) es el recurso clave.</p>
+          </div>
+</section>

@@ -1,0 +1,11 @@
+<section class="unidad" id="er01" data-titulo="RPC y semánticas de entrega">
+  <h2>01. RPC y semánticas de entrega</h2>
+
+        <ul>
+    <li><b>RPC:</b> la llamada remota se ve como local gracias a <em>stubs</em> generados (gRPC + .proto). No es transparente: más latencia y nuevas fallas. <b>Request perdido y respuesta perdida son indistinguibles</b> para el cliente.</li>
+    <li><b>At-least-once:</b> reintenta; puede ejecutar varias veces → sólo para operaciones <b>idempotentes</b>.</li>
+    <li><b>At-most-once:</b> no reintenta; OK = una vez, error = no se sabe.</li>
+    <li><b>Exactly-once:</b> imposible en sentido estricto (el servidor ejecuta y muere antes de responder). Se aproxima con at-least-once + <b>idempotency id persistido</b> (effectively-once).</li>
+        </ul>
+        <div class="warn"><b>Trampa:</b> "at-least-once es seguro porque el servidor descarta duplicados" → falso: at-least-once no deduplica.</div>
+</section>

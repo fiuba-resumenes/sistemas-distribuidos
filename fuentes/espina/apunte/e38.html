@@ -1,0 +1,18 @@
+<section class="unidad" id="e38" data-titulo="Procesamiento de streams: event time vs processing time">
+  <h2>38. Procesamiento de streams: event time vs processing time</h2>
+
+        <p>Caso del paper de <b>MillWheel</b> (Google, 2013): Zeitgeist, contar búsquedas por palabra y por minuto en tiempo real para detectar picos. Características: datasets enormes generados por usuarios, asociados a tiempo real, <b>unbounded</b> (no terminan nunca), <b>desordenados</b> y a veces heterogéneos. Se quiere: tiempo real, replay (si la fuente lo permite, p. ej. Kafka), y que sea distribuido (escalable y tolerante a fallas).</p>
+        <ul>
+    <li><b>Micro-batching</b> (Spark Streaming): partir el stream en lotes chicos por tiempo de llegada. Problema: ¿qué hacer con un evento de 8:05 que llega cuando ese lote ya se procesó?</li>
+    <li><b>Problemas fáciles (por elemento):</b> filtros y transformaciones (map), incluido <em>enriquecer</em> con datos de una base (join stream-tabla; el desafío es la performance: agrupar consultas).</li>
+    <li><b>Problemas difíciles:</b> <b>agregados temporales</b> (group by ventana: clics por segundo) y <b>join stream-stream</b> (búsquedas con clics por sesión para el click-through rate: hay que esperar eventos de ambos lados, que pueden no llegar nunca o llegar desordenados).</li>
+        </ul>
+        
+          <div class="def"><b>Event time:</b> el momento en que el evento <em>ocurrió</em> (metadata que viene con el mensaje). Es por lo que se quiere agrupar: el resultado no depende de cuándo llegaron los datos.</div>
+          <div class="idea"><b>Processing time:</b> el momento en que el sistema <em>recibe/procesa</em> el evento (reloj de la máquina). Agrupar por processing time da resultados que dependen de demoras de red, colas y caídas.</div>
+        <div class="warn"><b>El problema: out-of-order.</b> Los eventos llegan desordenados y con atraso respecto de su event time (red, colas, un celular que se reconecta). Con batch no importa (se procesa todo el día al final). En streaming hay que decidir <b>cuándo cerrar una ventana</b>: ¿ya llegó el último evento de 8:00-8:05? Los atrasados que llegan después se ignoran o se emite una corrección.</div>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 31/07/2026, Event time vs processing time</b></p>
+            <p><b>Respuesta:</b> <b>Event time</b>: cuándo ocurrió el evento en la fuente (va en el mensaje). <b>Processing time</b>: cuándo lo procesa el sistema. Difieren por latencias variables, colas, caídas y reconexiones, y los eventos llegan desordenados. Distinguirlos permite <b>agregar por ventanas de event time</b> con resultados correctos y deterministas (iguales aunque los datos lleguen tarde o se reprocesen con replay), y razonar sobre la completitud: con el <b>watermark</b> (un punto en event time) se decide cuándo una ventana está completa, cuánto atraso tiene cada etapa y qué hacer con los eventos tardíos.</p>
+          </div>
+</section>

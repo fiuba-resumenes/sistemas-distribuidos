@@ -1,0 +1,23 @@
+<section class="unidad" id="e33" data-titulo="Memcache en Facebook: look-aside e invalidación">
+  <h2>33. Memcache en Facebook: look-aside e invalidación</h2>
+
+        
+          <div class="def"><b>Look-aside</b> (el que usa Facebook): la <b>aplicación</b> habla con el caché y con la base por separado. <code>read(k)</code>: <code>get(k)</code> en memcache; si es miss, la app lee de la base y hace <code>set(k, v)</code>. <code>write(k, v)</code>: escribe en la base y después <code>delete(k)</code> en el caché. El caché es "tonto" (un hashmap en memoria); la fuente de verdad es la base.</div>
+          <div class="idea"><b>Look-through</b> (como el caché de una CPU): la app sólo habla con el caché y <b>el caché</b> consulta a la base en un miss y propaga las escrituras. Encapsula la consistencia, pero hay que construir un caché con lógica de negocio. Casi no se usa.</div>
+        <div class="warn"><b>Por qué la escritura hace <code>delete</code> y no <code>set</code>:</b> con dos escrituras concurrentes, C1 escribe x=1 en la base y C2 escribe x=2; si cada uno después hace <code>set</code>, los sets pueden llegar al revés (set(x,2) y después set(x,1)) → la base dice 2 y el caché queda con 1 <b>para siempre</b> (si no hay TTL). <code>delete</code> es <b>idempotente</b>: el orden no importa, y el próximo lector trae de la base el valor correcto.</div>
+        <ul>
+    <li><b>Consistencia:</b> look-aside implica <b>consistencia eventual</b> (entre la escritura en la base y el delete alguien lee lo viejo). Lo que no se acepta es un valor viejo <em>indefinidamente</em>: Facebook no confía en el TTL, invalida explícitamente.</li>
+    <li><b>Arquitectura:</b> varias regiones (una <em>primary</em> con la base master, las <em>secondary</em> con réplicas de lectura). Dentro de cada región: frontends stateless, clusters de memcache <b>shardeados</b> (consistent hashing; no son réplicas) y la base.</li>
+    <li><b>Invalidación cross-región con mcsqueal:</b> el delete del frontend es local. Un demonio (<em>mcsqueal</em>) en cada región lee el <b>WAL/binlog de MySQL</b> (change data capture): las sentencias llevan en un comentario las claves a invalidar, y mcsqueal manda los deletes al memcache de su región cuando la réplica aplica el cambio.</li>
+    <li><b>Remote marker:</b> escritura desde una región secondary: va a la base master remota, pero la réplica local todavía no tiene el cambio; otro frontend con miss leería la réplica atrasada y re-cachearía lo viejo. Solución: antes de escribir se setea un marcador <code>rk</code>; ante un miss, si existe <code>rk</code> se lee del <b>master</b> en vez de la réplica local. mcsqueal borra el marcador cuando llega la replicación.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 11/02/2026, V/F</b></p>
+            <p>"En look-aside, Memcache es el responsable de consultar automáticamente la base para recuperar y actualizar la información ante un miss."</p>
+            <p><b>Respuesta:</b> FALSO. Eso describe look-through. En look-aside el caché es pasivo: la <b>aplicación</b> (el frontend) detecta el miss, lee de la base y hace el <code>set</code>; en las escrituras actualiza la base y hace <code>delete</code>.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 12/08/2026, Look-aside vs look-through; ¿por qué delete y no set?</b></p>
+            <p><b>Respuesta:</b> Look-aside: la app consulta caché y base por separado y mantiene el caché. Look-through: la app sólo ve el caché, que resuelve los misses contra la base. Facebook usa <b>look-aside</b> con memcached. Se invalida con <code>delete</code> porque dos escrituras concurrentes pueden aplicar sus <code>set</code> en el orden inverso al de la base y dejar el caché con el valor viejo de forma permanente; <code>delete</code> es idempotente y conmutativo, así que el resultado no depende del orden, y el próximo miss trae el valor vigente.</p>
+          </div>
+</section>

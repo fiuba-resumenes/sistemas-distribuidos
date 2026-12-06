@@ -1,0 +1,14 @@
+<section class="unidad" id="e07" data-titulo="Storage y sharding">
+  <h2>07. Storage y sharding</h2>
+
+        <p>MapReduce toleraba fallas re-ejecutando porque mappers y reducers son <em>stateless</em>. Un sistema de storage es <b>puro estado</b>: no se puede "re-ejecutar". Por eso la parte difícil de escalar una aplicación web es siempre la base de datos. Dos técnicas, que casi siempre van juntas: <b>sharding</b> y <b>replicación</b>.</p>
+        <div class="def"><b>Sharding (particionado):</b> partir el <em>dataset</em> en fragmentos y poner cada uno en una máquina independiente. Requiere un <b>mecanismo de nombres</b> que mapee cada dato a su ubicación física: una <em>tabla</em> (p. ej. el master de GFS) o una <em>función</em> (p. ej. hashing consistente en Dynamo).</div>
+        <table>
+          <thead><tr><th>Beneficio del sharding</th><th>Por qué</th></tr></thead>
+          <tbody>
+            <tr><td><b>Escalabilidad horizontal</b></td><td>cuando crece el dataset se agregan máquinas</td></tr>
+            <tr><td><b>Fallas parciales</b></td><td>si cae un shard, los clientes de los otros siguen andando (subproducto, no tolerancia a fallas real). Amazon lo priorizaba por disponibilidad.</td></tr>
+            <tr><td><b>Paralelismo de acceso</b></td><td>se lee de varios shards a la vez → más throughput</td></tr>
+          </tbody>
+        </table>
+</section>

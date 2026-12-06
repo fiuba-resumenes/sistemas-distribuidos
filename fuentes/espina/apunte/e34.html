@@ -1,0 +1,26 @@
+<section class="unidad" id="e34" data-titulo="Thundering herd y leases">
+  <h2>34. Thundering herd y leases</h2>
+
+        <div class="riesgo"><b>Thundering herd (estampida):</b> una <b>clave muy popular</b> (hot key) se invalida (p. ej. se edita un post). Miles de frontends hacen <code>get</code> a la vez, todos obtienen miss y <b>todos van a la base</b> por el mismo valor → la base, que estaba protegida por el caché, recibe un pico enorme y puede caerse. Lo que importa no es cuánto se invalida sino <em>qué clave</em>.</div>
+        <h3 id="e34-leases-memcached-modificado-por-facebook">Leases (memcached modificado por Facebook)</h3>
+        <ol>
+    <li><b>Miss + lease.</b> Al primer cliente que hace miss, memcache le devuelve un <b>lease</b> (token de 64 bits) y lo anota en su tabla junto a la clave vacía.</li>
+    <li><b>Los demás esperan.</b> Los siguientes clientes con miss sobre esa clave reciben "esperá y reintentá" en vez de un lease (memcache entrega a lo sumo un token cada 10 s por clave).</li>
+    <li><b>Uno solo a la base.</b> Sólo el dueño del lease lee de la base y hace <code>set(k, v, lease)</code>.</li>
+    <li><b>Hit.</b> Los que reintentaron unos ms después encuentran el valor. La base recibió una consulta, no miles.</li>
+</ol>
+        <ul>
+    <li><b>Es una elección de líder trivial</b>: memcache es una sola máquina (por shard) y decide quién va.</li>
+    <li><b>Stale sets (otra race):</b> C1 hace miss y lee V1 de la base; antes de su <code>set</code>, C2 escribe V2 y hace <code>delete(k)</code>; llega tarde el <code>set(k, V1)</code> → caché con V1 para siempre. Con leases, el <b>delete invalida el lease</b>, así que el <code>set</code> con el lease viejo <b>se rechaza</b>. Funciona como optimistic locking (como la versión de ZooKeeper o el CAS de memcached).</li>
+    <li>El lease tiene un TTL corto, para que un cliente que obtiene el lease y se cae no bloquee la clave.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 16/12/2025, V/F</b></p>
+            <p>"Para mitigar thundering herds, Facebook implementó leases que aseguran que sólo una solicitud de cliente a la vez tenga permiso para acceder a la base para rellenar un ítem."</p>
+            <p><b>Respuesta:</b> VERDADERO. memcache entrega el lease (token) a un solo cliente por clave (a lo sumo uno cada 10 s); el resto recibe la indicación de esperar y reintentar, y para entonces encuentra el valor ya cargado. Los leases además resuelven los stale sets (un delete invalida el lease y el set viejo se rechaza).</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 31/07/2026, Clave popular invalidada</b></p>
+            <p><b>Respuesta:</b> Aparece el <b>thundering herd</b>: miles de frontends hacen miss simultáneo y van todos a la base por el mismo valor, sobrecargándola. Facebook agregó <b>leases</b> a memcached: ante un miss, sólo el primer cliente recibe un token para ir a la base y hacer el set; los demás esperan unos ms y reintentan el get, que ya da hit.</p>
+          </div>
+</section>

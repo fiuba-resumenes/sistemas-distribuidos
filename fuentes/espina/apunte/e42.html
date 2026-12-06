@@ -1,0 +1,25 @@
+<section class="unidad" id="e42" data-titulo="Proof of Stake (Ethereum) y smart contracts">
+  <h2>42. Proof of Stake (Ethereum) y smart contracts</h2>
+
+        <ul>
+    <li><b>Stake:</b> capital depositado como garantía; los <b>validadores</b> pesan por stake activo, no por cómputo.</li>
+    <li><b>Tiempo:</b> slots de 12 s (un <em>proposer</em> pseudoaleatorio, más probable cuanto más stake) y épocas de 32 slots (6 min 24 s). Los demás emiten <b>attestations</b> (votos firmados sobre su vista de la cadena).</li>
+    <li><b>Problema:</b> firmar votos por dos ramas no cuesta nada (en PoW sí). Solución: recompensas, penalizaciones y <b>slashing</b> (pérdida de stake) ante infracciones demostrables, p. ej. dos propuestas para el mismo slot. Estar offline no es slashable.</li>
+    <li><b>LMD-GHOST</b> (elegir el head): desde un ancla, ir eligiendo el hijo cuyo subárbol acumula más peso de los <em>últimos</em> votos de cada validador.</li>
+    <li><b>Casper FFG</b> (finalidad): votos de checkpoint source → target. Con ≥ 2/3 del stake se <b>justifica</b> el target; con dos justificados consecutivos, el anterior queda <b>finalizado</b> (con sus ancestros). Dos quórums de 2/3 se intersecan en ≥ 1/3: finalizar historias incompatibles exige que ≥ 1/3 del stake sea slashable (misma idea de intersección de quórums de Raft). Gasper = LMD-GHOST + FFG.</li>
+    <li><b>Fallas:</b> si vota menos de 2/3 (p. ej. 40% offline), la cadena sigue creciendo pero no se finaliza; el <em>inactivity leak</em> reduce el stake de los ausentes hasta recuperar finalidad. Un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable (<em>weak subjectivity</em>).</li>
+        </ul>
+        <table>
+          <thead><tr><th></th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr></thead>
+          <tbody>
+            <tr><td>Estado</td><td>UTXO (sin Turing-completitud)</td><td>máquina de estados global: Estado<sub>n</sub> + Tx → Estado<sub>n+1</sub></td><td>código (programas stateless) separado de los datos (cuentas)</td></tr>
+            <tr><td>VM</td><td>scripting limitado</td><td>EVM: pila, palabras de 256 bits, ejecución <b>secuencial</b></td><td>SVM (eBPF, registros de 64 bits), <b>paralela</b>: cada tx declara las cuentas que toca</td></tr>
+            <tr><td>Consenso</td><td>Proof of Work</td><td>Proof of Stake</td><td>Proof of History + BFT</td></tr>
+            <tr><td>Costos</td><td>fee por tx</td><td><b>gas</b> por instrucción (corta bucles infinitos: <em>out of gas</em> revierte)</td><td>fee plana + renta por almacenamiento; fees locales por cuenta</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Smart contract:</b> código desplegado en la cadena que todos los nodos ejecutan determinísticamente (replicated state machine). Riesgos: <em>reentrancy</em> (The DAO, 2016), flash loans, manipulación de oráculos, front-running en la mempool.</li>
+    <li><b>Proof of History (Solana):</b> secuencia de hashes encadenados Hash<sub>n</sub> = H(Hash<sub>n−1</sub> + tx) que prueba el orden relativo sin intercambiar relojes.</li>
+        </ul>
+</section>

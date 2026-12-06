@@ -1,0 +1,31 @@
+<section class="unidad" id="e21" data-titulo="Dynamo: objetivos, anillo y replicación sin líder">
+  <h2>21. Dynamo: objetivos, anillo y replicación sin líder</h2>
+
+        <div class="def"><b>Dynamo (DeCandia et al., Amazon, 2007):</b> key-value store para el carrito, sesiones y catálogo. Objetivo: <b>siempre aceptar escrituras</b> (<em>always writable</em>) con latencia predecible (SLA: 99,9% de requests en menos de 300 ms), <b>a costa de la consistencia</b>. No confundir con DynamoDB (el servicio cloud: otra arquitectura, mismo nombre por marketing).</div>
+        <ul>
+    <li><b>Por qué no relacional:</b> en un esquema writer + readers, si cae el writer se dejan de aceptar escrituras (y no escala en escrituras). Eso era justo lo que Amazon no podía tolerar.</li>
+    <li><b>CAP:</b> la P no es negociable (las particiones ocurren). Ante una partición hay que elegir C (linealizable, una mitad deja de responder) o A (todos responden, quizás datos viejos/conflictivos). Dynamo elige <b>A</b>; Raft/ZooKeeper eligen C.</li>
+    <li><b>Tres ideas:</b> (1) consistencia eventual (no linealizable); (2) siempre acepta escrituras: <b>tolera el split-brain</b> y lo reconcilia después; (3) permite <b>escrituras conflictivas</b> sobre la misma clave.</li>
+    <li><b>Costos (NoSQL):</b> sin SQL (sólo <code>get(key)</code> / <code>put(key, context, value)</code>) y <b>sin transacciones</b> ACID (sólo durabilidad y atomicidad por clave). La complejidad pasa al programador.</li>
+    <li><b>Key-value simplifica:</b> no hay relaciones entre claves → particionar es trivial (sin joins) y alcanza un <b>orden parcial por clave</b>, no un log con orden total del sistema → mucho menos coordinación.</li>
+        </ul>
+        <h3 id="e21-particionado-consistent-hashing">Particionado: consistent hashing</h3>
+        
+          <div class="riesgo"><b>hash(k) mod N:</b> al pasar de N a N+1 nodos cambia el destino de <b>casi todas</b> las claves (≈ N/(N+1) de ellas) → hay que mover casi todo el dataset (rehash masivo). Con miles de nodos, inviable.</div>
+          <div class="def"><b>Consistent hashing:</b> el espacio del hash (MD5, 128 bits) es un <b>anillo</b>; cada nodo tiene una posición y cada clave va al <b>primer nodo en sentido horario</b>. Agregar un nodo sólo mueve las claves del tramo que pasa a cubrir (≈ 1/N del total), robadas a su sucesor.</div>
+        <ul>
+    <li><b>Nodos virtuales (tokens):</b> cada servidor físico aparece en muchos puntos del anillo (cientos). Al entrar o salir un nodo, la carga se reparte entre muchos vecinos; y se puede dar más vnodes a las máquinas más potentes (heterogeneidad).</li>
+    <li><b>Replicación:</b> la clave se guarda en los <b>N</b> (típ. 3) nodos siguientes del anillo: la <b>preference list</b> (salteando vnodes del mismo físico).</li>
+    <li><b>Sin líder:</b> cualquier nodo de la preference list puede atender un put (el <em>coordinador</em> de ese request). No hay primary fijo, ni Raft, ni Paxos, ni log.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 11/02/2026, V/F</b></p>
+            <p>"Dynamo particiona con un servidor maestro centralizado que asigna manualmente rangos de claves a cada nodo."</p>
+            <p><b>Respuesta:</b> FALSO. Dynamo es descentralizado: usa <b>consistent hashing</b> con nodos virtuales; cada nodo conoce el anillo (membresía por <em>gossip</em>) y calcula la preference list de cualquier clave. No hay master. (El que usa una tabla central de rangos es DynamoDB, con su partition metadata system.)</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 01/07/2026 y 22/07/2026, mod N vs consistent hashing</b></p>
+            <p>"Con consistent hashing, agregar un nodo obliga a recalcular la ubicación de todas las claves." → <b>FALSO</b>.</p>
+            <p><b>Respuesta:</b> Con <code>hash(k) mod N</code>, cambiar N reubica casi todas las claves. Con consistent hashing sólo se mueven las claves del arco que toma el nodo nuevo (≈ K/N); el resto queda donde estaba. Los nodos virtuales reparten ese movimiento entre muchos nodos.</p>
+          </div>
+</section>

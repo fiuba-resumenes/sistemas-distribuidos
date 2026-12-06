@@ -1,0 +1,26 @@
+<section class="unidad" id="e36" data-titulo="SQS: visibility timeout y at-least-once">
+  <h2>36. SQS: visibility timeout y at-least-once</h2>
+
+        <div class="formula">send_message(queue, body), receive_message(queue) → (id, body, ReceiptHandle), delete_message(queue, ReceiptHandle)</div>
+        <div class="def"><b>Visibility timeout:</b> cuando un consumidor recibe un mensaje, SQS <b>no lo borra</b>: lo oculta a los demás consumidores durante un tiempo (p. ej. 30-60 s). Si el consumidor lo procesa y hace <code>delete</code> antes de que venza, el mensaje desaparece. Si no (se cayó, falló), el timer vence y el mensaje <b>vuelve a ser visible</b> para que otro lo tome.</div>
+        <ul>
+    <li><b>Tolerancia a fallas del consumidor:</b> el patrón correcto es <em>receive → procesar → delete</em>. Borrar al final asegura que nada se pierda si el consumidor muere a mitad de camino: es <b>at-least-once</b>.</li>
+    <li><b>Consumidor lento:</b> si procesar tarda más que el timeout, otro lo recibe y se hace dos veces → extender el timeout mientras se trabaja (heartbeat con <code>ChangeMessageVisibility</code>), como los workers que transcodifican 40 min.</li>
+    <li><b>Duplicados por diseño:</b> las colas standard documentan <em>at-least-once delivery</em> (copias replicadas en varios servidores; una réplica que no se enteró del delete puede entregarlo otra vez). Por eso el <b>consumidor debe ser idempotente</b> (o deduplicar por id).</li>
+    <li><b>Dead-letter queue:</b> un mensaje que siempre hace fallar al worker (<em>poison pill</em>) volvería a la cola para siempre; tras <code>maxReceiveCount</code> recepciones se mueve a una DLQ para inspeccionarlo.</li>
+    <li><b>Uso típico:</b> cola de trabajo con una flota de workers que compiten (balanceo de carga elástico: se agregan workers ante un pico).</li>
+    <li><b>Cola como tabla en Postgres:</b> <code>UPDATE … SET visibility = now() + 60s WHERE id = (SELECT … WHERE visibility &lt; now() FOR UPDATE SKIP LOCKED LIMIT 1)</code>. No escala, pero permite encolar <em>en la misma transacción</em> que el cambio de datos (evita el dual write).</li>
+    <li><b>Escalar una cola:</b> sharding <em>aleatorio</em> (el orden no importa; el <code>ReceiptHandle</code> codifica el shard para poder borrar), replicación por mensaje; el visibility timeout no se replica → más duplicados.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 12/08/2026, Visibility timeout y duplicados</b></p>
+            <p><b>Qué es:</b> el tiempo durante el cual un mensaje recibido queda invisible para el resto de los consumidores sin ser borrado. <b>Cómo se usa para tolerar fallas:</b> el consumidor borra el mensaje sólo después de procesarlo; si falla antes, el timeout vence y el mensaje reaparece para otro consumidor. Nada se pierde → semántica <b>at-least-once</b>.</p>
+            <p><b>Dos situaciones de doble procesamiento:</b></p>
+            <ol>
+    <li>El consumidor tarda más que el visibility timeout (consumidor lento, GC, red): el mensaje reaparece y otro lo procesa en paralelo.</li>
+    <li>El consumidor procesó el mensaje pero se cayó (o el <code>delete</code> falló o se perdió) antes de borrarlo: al vencer el timeout lo procesa otro.</li>
+    <li>(Extra) La propia cola standard puede entregar una copia duplicada (réplica interna desactualizada).</li>
+            </ol>
+            <p><b>Respuesta:</b> Obligación: el consumidor debe ser <b>idempotente</b> (deduplicar por id de mensaje o idempotency key persistida, u operaciones que den lo mismo aplicadas dos veces).</p>
+          </div>
+</section>
