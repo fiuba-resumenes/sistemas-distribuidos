@@ -1,0 +1,15 @@
+<section class="unidad" id="e30" data-titulo="Spanner: transacciones globales">
+  <h2>30. Spanner: transacciones globales</h2>
+
+        <div class="def"><b>Spanner (Corbett et al., Google, 2012):</b> base de datos distribuida <em>globalmente</em> con transacciones (<code>BEGIN; READ x; READ y; x = x + y; COMMIT</code>). Tablas shardeadas por rango de primary key; cada shard replicado en varios data centers con <b>Paxos</b> (pensalo como Raft) → cada <b>grupo Paxos</b> es un participante tolerante a fallas.</div>
+        
+          <div class="def"><b>Read-write (≈0,3%):</b> <b>two-phase locking</b> (los reads toman locks en el líder del grupo; los writes se bufferean en el cliente) + <b>two-phase commit</b>. El cliente elige como <b>coordinador a uno de los grupos participantes</b> y le manda el commit con los writes. Cada prepare/commit se persiste en el log Paxos del grupo → <b>2PC no bloqueante ante la caída de una máquina</b>. Lento: 10-100 ms.</div>
+          <div class="idea"><b>Read-only (≈99,7%):</b> <b>sin locks</b> y leyendo de la <b>réplica local</b> (no del líder): rápidas. Logran <b>snapshot isolation</b> con <b>MVCC</b> + timestamps de TrueTime. El usuario declara el tipo de transacción al empezar.</div>
+        <div class="def"><b>External consistency:</b> si T1 commitea antes que T2 empiece (en <em>tiempo físico</em>), entonces el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
+        <h3 id="e30-mvcc-y-safe-time">MVCC y safe time</h3>
+        <ul>
+    <li><b>Timestamp ordering puro:</b> una lectura en t=11 que encuentra y escrito en 12 (su "futuro") debe abortar y reintentar.</li>
+    <li><b>MVCC (multiversion concurrency control):</b> se guarda <code>(clave, timestamp) → valor</code> con <b>varias versiones</b>. Una lectura en t lee, para cada clave, la versión más nueva con timestamp ≤ t: nunca aborta y <b>no toma locks</b>. Spanner conserva versiones bastante hacia atrás (snapshot reads en el pasado).</li>
+    <li><b>Safe time:</b> la réplica local puede estar atrasada (Paxos todavía no le llegó). Como los timestamps del log Paxos son crecientes, una réplica que ya aplicó algo con timestamp &gt; t tiene todo lo anterior a t. Una lectura en t <b>espera</b> hasta que el safe time de la réplica supere t. (Se combina con las transacciones preparadas pendientes.)</li>
+        </ul>
+</section>

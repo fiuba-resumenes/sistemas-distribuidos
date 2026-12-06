@@ -1,0 +1,64 @@
+<section class="unidad" id="e16" data-titulo="Raft: restricción de elección y sincronización de logs">
+  <h2>16. Raft: restricción de elección y sincronización de logs</h2>
+
+        <div class="def"><b>Election restriction ("más actualizado"):</b> un votante concede el voto sólo si el log del candidato está al menos tan actualizado como el suyo. Se comparan las <b>últimas entradas</b>: (1) gana el que tiene <b>mayor término en su última entrada</b>; (2) si el término es igual, el log <b>más largo</b> (o igual). <em>No</em> es "el log más largo" a secas.</div>
+        <p>Por qué: el líder impone su log a los demás. Si ganara un nodo sin una entrada commiteada, la borraría de todos (y el cliente ya recibió OK). Como lo commiteado está en una mayoría y para ganar hace falta el voto de una mayoría, alguno de los votantes tiene la entrada y rechaza al desactualizado.</p>
+        <div class="riesgo"><b>Commit sólo de entradas del término actual (figura 8):</b> un líder no da por commiteada una entrada de un término anterior sólo porque esté en mayoría: puede ser sobrescrita. Cuenta réplicas únicamente para entradas de su propio término; al commitear una así, quedan commiteadas todas las anteriores.</div>
+        <h3 id="e16-sincronizacion-appendentries-consistency">Sincronización: AppendEntries consistency check</h3>
+        <ul>
+    <li><b>Log Matching Property:</b> si dos logs tienen una entrada con el <em>mismo índice y término</em>, contienen el mismo comando y <b>todo el prefijo anterior es idéntico</b>.</li>
+    <li><code>AppendEntries</code> lleva <code>prevLogIndex</code> y <code>prevLogTerm</code> (la entrada anterior a las nuevas). El follower <b>rechaza</b> si no tiene esa entrada con ese término.</li>
+    <li>Ante un rechazo el líder <b>rebobina</b> <code>nextIndex</code> de ese follower de a uno y reintenta con más entradas, hasta encontrar el punto donde coinciden.</li>
+    <li>Ahí el follower <b>borra las entradas conflictivas</b> (y todo lo que sigue) y las <b>reemplaza por las del líder</b>. Es seguro: lo que no coincide con el líder nunca estuvo commiteado.</li>
+    <li>Rebobinar de a una es lento si el follower está muy atrasado; optimización: el follower devuelve el término conflictivo y su primer índice para saltar de a término.</li>
+    <li>Una entrada que nunca llegó a mayoría puede terminar commiteada (si gana un líder que la tiene) o borrada (si gana otro): el cliente nunca recibió respuesta, así que ambas salidas son válidas. Por eso el cliente reintenta con <b>ID único</b> y la app deduplica.</li>
+        </ul>
+        <h3 id="e16-casos-de-sincronizacion-paso-a-paso">Casos de sincronización paso a paso</h3>
+        <p>Casos de las animaciones de la cátedra (<em>Raft: Animaciones de Replicación de Log y Snapshot</em>, devlucasgabrielt.github.io/raft). Convención: cada casillero es el <b>término</b> de la entrada; se miran los índices 10 a 13; el líder (término 6) acaba de anexar un comando en el índice 13 y arranca con <code>nextIndex = 13</code>.</p>
+        <div class="examen">
+            <p><b>Caso base, sin optimización (rebobinar de a uno)</b></p>
+            <p>Líder S3: <code>[3, 3, 5, 6]</code> (índices 10-13). S1: <code>[3]</code> (sólo llega al 10). S2: <code>[3, 3, 4]</code>.</p>
+            <ol>
+    <li><b>S1</b>: AE(prevLogIndex=12) → S1 no tiene el 12, <em>log demasiado corto</em> → false. nextIndex=12, AE(prev=11, [5,6]) → tampoco → false. nextIndex=11, AE(prev=10, prevLogTerm=3, [3,5,6]) → tiene el 10 con término 3: <b>match</b>, anexa. nextIndex[S1]=14.</li>
+    <li><b>S2</b>: AE(prev=12, prevLogTerm=5) → S2 tiene término 4 en el 12: <em>mismatch de término</em> → false. nextIndex=12, AE(prev=11, prevLogTerm=3, [5,6]) → match; S2 <b>borra</b> su 4 del índice 12 (conflictivo, nunca commiteado) y anexa [5, 6]. nextIndex[S2]=14.</li>
+            </ol>
+            <p><b>Respuesta:</b> Dos motivos de rechazo distintos: log corto o término distinto en prevLogIndex. Rebobinar de a uno cuesta un RPC por entrada: con un follower muy atrasado son miles de idas y vueltas.</p>
+          </div>
+        <div class="def"><b>Fast backup (optimización, §5.3 del paper / lab del MIT):</b> al rechazar, el follower devuelve tres datos:<br><b>XTerm</b> = término de su entrada en conflicto (en prevLogIndex), <b>XIndex</b> = primer índice de su log con ese XTerm, <b>XLen</b> = longitud de su log (los que no aplican, −1).<br>El líder decide:<br>1. Si el log del follower es <b>corto</b> → <code>nextIndex = XLen</code>.<br>2. Si el líder <b>no tiene</b> XTerm → <code>nextIndex = XIndex</code> (saltea todo el término del follower).<br>3. Si el líder <b>sí tiene</b> XTerm → <code>nextIndex = (último índice de XTerm en el log del líder) + 1</code>.<br>Así se retrocede de a término y no de a entrada.</div>
+        <table>
+          <thead><tr><th>Caso</th><th>Líder (10-12) + [6] en 13</th><th>Follower</th><th>Rechazo</th><th>Salto</th><th>Resultado</th></tr></thead>
+          <tbody>
+            <tr><td><b>1, XLen</b> (log corto)</td><td>[4, 6, 6]</td><td>termina en el 10: [4] (len 11)</td><td>XLen=11</td><td>nextIndex = 11</td><td>AE(prev=10, término 4, [6,6,6]) → match y anexa</td></tr>
+            <tr><td><b>2A, XIndex</b> (líder no tiene XTerm)</td><td>[4, 6, 6]</td><td>[4, 5, 5]</td><td>XTerm=5, XIndex=11</td><td>no tiene 5 → nextIndex = 11</td><td>AE(prev=10, [6,6,6]) → match; borra 11-12 y anexa</td></tr>
+            <tr><td><b>2B, XIndex</b></td><td>[4, 4, 6]</td><td>[4, 5, 5]</td><td>XTerm=5, XIndex=11</td><td>nextIndex = 11</td><td>AE(prev=10, [4,6,6]) → borra lo divergente y anexa</td></tr>
+            <tr><td><b>3A, XTerm</b> (líder sí tiene XTerm)</td><td>[4, 6, 6]</td><td>[4, 4, 4]</td><td>XTerm=4, XIndex=10</td><td>último 4 del líder en el 10 → nextIndex = 11</td><td>AE(prev=10, [6,6,6]) → borra 11-12 y anexa</td></tr>
+            <tr><td><b>3B, XTerm</b></td><td>[4, 4, 6]</td><td>[4, 4, 4]</td><td>XTerm=4, XIndex=10</td><td>último 4 del líder en el 11 → nextIndex = 12</td><td>AE(prev=11, [6,6]) → borra el 12 y anexa</td></tr>
+          </tbody>
+        </table>
+        <div class="warn"><b>Ojo con el atajo:</b> "buscar XTerm en el log del líder y frenar en el primer término más chico" parece funcionar en el caso 2A, pero no es una regla general. Contraejemplo de la cátedra: desde el índice 10, follower <code>[2, 5, 5, 5]</code>, líder <code>[2, 3, 4, 6]</code> y llega un comando de término 6 al índice 14: resolvelo con esa regla y con la de XIndex. Buscar el término podría hacerse con búsqueda binaria (los términos son crecientes), pero no hace falta: con snapshots el log nunca es tan largo.</div>
+        <figure class="diag">
+          <img src="img/final-raft-figura7.png" alt="Figura 7 del paper de Raft: log del líder del término 8 y seis followers a hasta f con logs distintos en los índices 1 a 12">
+          <figcaption>Figura 7 del paper (tomada en el final del 16/12/2025): el líder del término 8 cae; seguidores (a)-(f).</figcaption>
+        </figure>
+        <div class="examen">
+            <p><b>Final 16/12/2025, ¿Quién puede ser el nuevo líder? (7 nodos)</b></p>
+            <p>Con 7 nodos hacen falta <b>4 votos</b> (el propio + 3); el líder caído no vota. Última entrada (término, índice) de cada uno: a (6, 9), b (4, 4), c (6, 11), d (7, 12), e (4, 7), f (3, 11).</p>
+            <table>
+              <thead><tr><th>Candidato</th><th>Lo votan</th><th>Votos</th><th>¿Líder?</th></tr></thead>
+              <tbody>
+                <tr><td>(a) 6,9</td><td>b, e, f (término menor). No c (mismo término 6 pero c es más largo) ni d (7 &gt; 6)</td><td>1+3 = 4</td><td><b>Sí</b></td></tr>
+                <tr><td>(b) 4,4</td><td>sólo f (3 &lt; 4); e no (mismo término, e más largo)</td><td>2</td><td>No</td></tr>
+                <tr><td>(c) 6,11</td><td>a, b, e, f</td><td>5</td><td><b>Sí</b></td></tr>
+                <tr><td>(d) 7,12</td><td>todos (término 7 es el mayor)</td><td>6</td><td><b>Sí</b></td></tr>
+                <tr><td>(e) 4,7</td><td>b, f</td><td>3</td><td>No</td></tr>
+                <tr><td>(f) 3,11</td><td>nadie (término 3 es el menor, aunque su log es largo)</td><td>1</td><td>No</td></tr>
+              </tbody>
+            </table>
+            <p><b>Respuesta:</b> Pueden ser elegidos a, c y d. Todos tienen las entradas commiteadas (índices 1-9 están en mayoría). Si gana d, sus dos entradas del término 7 (nunca commiteadas) se propagan; si gana a, se borran las sobrantes de c y d, y casi todo f.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 16/12/2025, V/F</b></p>
+            <p>"Si un follower tiene entradas que no coinciden con el log del líder, el líder forzará que el follower borre esas entradas y las reemplace por las suyas."</p>
+            <p><b>Respuesta:</b> VERDADERO. El chequeo de consistencia de AppendEntries (prevLogIndex/prevLogTerm) encuentra el último punto común; el follower trunca desde la primera entrada conflictiva y copia las del líder. Es seguro porque la election restriction garantiza que el líder tiene todas las entradas commiteadas: lo que se borra nunca estuvo commiteado.</p>
+          </div>
+</section>

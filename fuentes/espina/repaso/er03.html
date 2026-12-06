@@ -1,0 +1,11 @@
+<section class="unidad" id="er03" data-titulo="Replicación">
+  <h2>03. Replicación</h2>
+
+        
+          <div class="def"><b>State transfer:</b> copiar todo el estado (snapshot). Simple pero lento y queda viejo mientras copia.</div>
+          <div class="idea"><b>Replicated state machine:</b> mismas operaciones a todas. Requiere <b>mismo estado inicial</b>, <b>mismo orden</b> y <b>determinismo</b>. El orden es el problema difícil (consenso).</div>
+        <ul>
+    <li><b>Quién decide el orden:</b> log externo (Kafka), primary-backup (el primary, unilateral; asincrónico = consistencia eventual), chain replication (escribir al head, leer del tail → linealizable), Raft (líder por mayoría).</li>
+    <li><b>Split-brain:</b> ante una partición, dos partes se creen solas y avanzan por separado. Se evita con un único decisor (servicio de configuración) o con mayorías.</li>
+        </ul>
+</section>

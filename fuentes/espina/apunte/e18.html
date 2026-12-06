@@ -1,0 +1,30 @@
+<section class="unidad" id="e18" data-titulo="Consistencia eventual y linealizabilidad">
+  <h2>18. Consistencia eventual y linealizabilidad</h2>
+
+        <p>Leer de un follower de Raft es tentador porque reparte la carga de lecturas, pero el follower puede no haber aplicado todavía una escritura ya confirmada: escribo <code>x=1</code>, recibo OK, leo de un follower y obtengo <code>x=0</code>. Eso es <b>consistencia eventual</b>: <em>eventualmente</em> (segundos, en la práctica) el sistema devuelve el valor correcto. No es una feature: es la consecuencia de replicar y relajar las lecturas. Sirve donde se tolera (un posteo de Instagram).</p>
+        <div class="def"><b>Linealizabilidad (Herlihy y Wing, 1990) = consistencia fuerte.</b> Informalmente: el sistema se comporta <b>como si hubiera una sola copia</b> de los datos. Formalmente, una historia es linealizable si existe un <b>orden total</b> de las operaciones tal que:<br>1. <b>Respeta el tiempo real:</b> si una operación terminó antes de que otra empezara, va antes en el orden.<br>2. <b>Cada lectura devuelve el valor de la última escritura</b> anterior en ese orden.<br>Equivale a encontrar, para cada operación, un <b>punto de linealización</b> dentro de su intervalo [request, response].</div>
+        <ul>
+    <li><b>Historia de ejecución:</b> cada cliente es una línea; cada operación, un segmento desde que se envía el request hasta que llega la respuesta. Se analiza la historia <em>global</em> (todos los clientes): el sistema es linealizable o no.</li>
+    <li><b>Operaciones no solapadas:</b> el orden es forzado. <code>Wx1</code> termina y después <code>Rx0</code> empieza → <b>no linealizable</b>.</li>
+    <li><b>Operaciones solapadas:</b> cualquier orden entre ellas es válido. <code>Wx1</code> solapado con <code>Rx0</code> → linealizable (la lectura pudo ejecutarse antes).</li>
+    <li><b>Método:</b> recorrer el tiempo de izquierda a derecha, ubicar puntos dentro de cada segmento y verificar que la secuencia tenga sentido. Si dos lecturas exigen órdenes contradictorios de las escrituras (ciclo), no es linealizable.</li>
+        </ul>
+        
+          <div class="def"><b>Linealizabilidad:</b> sobre operaciones individuales sobre objetos; exige respetar el <b>tiempo real</b> (una operación completada es visible para todo lo que empiece después). Propiedad de recencia/consistencia de réplicas.</div>
+          <div class="idea"><b>Serializabilidad:</b> sobre <b>transacciones</b> (grupos de operaciones sobre varios objetos): el resultado equivale a <em>algún</em> orden serial, <b>no necesariamente</b> el del tiempo real. Propiedad de aislamiento (la I de ACID). Ambas juntas = strict serializability (Spanner: external consistency).</div>
+        <figure class="diag">
+          <img src="img/final-linealizabilidad-historias.png" alt="Dos historias de ejecución: en la Historia 1 cuatro clientes con escrituras Wx0, Wx1, Wx2 y lecturas cruzadas Rx1/Rx2 y Rx2/Rx1; en la Historia 2 tres clientes con Wx0, Wx1, Wx2 y lecturas Rx1 seguida de Rx2">
+          <figcaption>Final del 16/12/2025, ítem 10.</figcaption>
+        </figure>
+        <div class="examen">
+            <p><b>Final 16/12/2025, ¿Son linealizables?</b></p>
+            <p><b>Historia 1:</b> el cliente 3 lee <code>Rx1</code> y después <code>Rx2</code> (no solapadas) → en el orden total debe ir <code>Wx1</code> antes de <code>Wx2</code>. El cliente 4 lee <code>Rx2</code> y después <code>Rx1</code> → <code>Wx2</code> antes de <code>Wx1</code>. Contradicción: <b>no es linealizable</b> (una sola copia no puede mostrar los dos órdenes).</p>
+            <p><b>Historia 2:</b> sí es linealizable. Orden: <code>Wx0</code> → <code>Wx1</code> (punto al principio de su intervalo) → <code>Rx1</code> (su intervalo largo se solapa con Wx1) → <code>Wx2</code> → <code>Rx2</code>. Cada punto cae dentro de su segmento y cada lectura ve la última escritura.</p>
+            <p><b>Respuesta:</b> Justificación tipo: "existe / no existe un orden total que respete el tiempo real y en el que cada lectura devuelva la última escritura".</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 01/07/2026 y 15/07/2026, Definir y dar ejemplos</b></p>
+            <p><b>Linealizable:</b> C1 hace <code>Wx1</code>; C2 hace <code>Rx1</code> empezando después de que terminó la escritura. <b>No linealizable:</b> C1 hace <code>Wx1</code> y termina; después C2 hace <code>Rx0</code>.</p>
+            <p><b>Respuesta:</b> Sistemas estudiados NO linealizables: ZooKeeper (las lecturas se sirven localmente desde cualquier réplica y pueden estar atrasadas), Dynamo (consistencia eventual, versiones concurrentes), GFS (réplicas stale), primary-backup asincrónico con lecturas de réplicas, Memcache (lecturas de caché vieja).</p>
+          </div>
+</section>

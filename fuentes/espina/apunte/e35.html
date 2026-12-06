@@ -1,0 +1,18 @@
+<section class="unidad" id="e35" data-titulo="Mensajería: comunicación indirecta y modelos de integración">
+  <h2>35. Mensajería: comunicación indirecta y modelos de integración</h2>
+
+        <p>Ejemplo: bancos que quieren las cotizaciones del NASDAQ. Con RPC (comunicación <b>directa</b>) hacen <em>polling</em>: si preguntan seguido, saturan al NASDAQ con respuestas "no cambió"; si preguntan poco, se enteran tarde. La solución es invertir la flecha con un intermediario: <b>comunicación indirecta</b> a través de un <b>MOM</b> (message-oriented middleware): el productor publica, los interesados se suscriben.</p>
+        <table>
+          <thead><tr><th>Modelo</th><th>Semántica</th><th>Mensajes</th><th>Ejemplo</th></tr></thead>
+          <tbody>
+            <tr><td><b>Producer-consumer</b> (point-to-point, cola)</td><td>cada mensaje lo procesa <b>un</b> consumidor; los consumidores compiten (balanceo de carga)</td><td>se borran al consumirse; no necesariamente FIFO</td><td>SQS, RabbitMQ</td></tr>
+            <tr><td><b>Publisher-subscriber</b> (tópico)</td><td><b>fan-out</b>: cada suscriptor recibe una copia</td><td>efímeros: sólo se reciben los publicados después de suscribirse</td><td>SNS, Google Pub/Sub</td></tr>
+            <tr><td><b>Event streaming</b> (log particionado)</td><td>log persistente; cada consumidor lee a su ritmo desde su <em>offset</em></td><td>persisten (retención), ordenados por partición, se pueden releer</td><td>Kafka</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Desacople:</b> el productor no conoce a los consumidores (espacio), no necesitan estar vivos a la vez (tiempo: el broker persiste) y el productor no se bloquea (asincrónico).</li>
+    <li><b>Implementación:</b> sin broker (ZeroMQ: la "cola" es una abstracción sobre conexiones directas, PUSH reparte round-robin) o con <b>message broker</b> (un sistema aparte; en el fondo, un tipo de base de datos que borra lo que entrega).</li>
+    <li>Recibir puede ser bloqueante o no, por <em>pull</em> (el consumidor pide), <em>push</em> (el broker empuja) o <em>notify</em>.</li>
+        </ul>
+</section>

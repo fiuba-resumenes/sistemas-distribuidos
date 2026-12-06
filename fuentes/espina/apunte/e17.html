@@ -1,0 +1,47 @@
+<section class="unidad" id="e17" data-titulo="Raft: persistencia y snapshots">
+  <h2>17. Raft: persistencia y snapshots</h2>
+
+        <table>
+          <thead><tr><th>Estado persistente (figura 2)</th><th>Por qué</th></tr></thead>
+          <tbody>
+            <tr><td><code>currentTerm</code></td><td>al revivir hay que saber el término; no se puede inferir del log (el término pudo avanzar en elecciones sin entradas)</td></tr>
+            <tr><td><code>votedFor</code></td><td>si no, un nodo que cae y revive podría votar dos veces en el mismo término → dos líderes</td></tr>
+            <tr><td><code>log[]</code></td><td>lo que el líder contó para la mayoría tiene que seguir ahí</td></tr>
+          </tbody>
+        </table>
+        <p>commitIndex, lastApplied, nextIndex y matchIndex son volátiles: se reconstruyen con los mensajes.</p>
+        <div class="warn"><b>Primero a disco, después responder:</b> un OK a AppendEntries significa "está en mi disco"; un voto significa "mi voto está en disco". Si el follower respondiera y cayera antes de persistir, el líder habría contado una mayoría falsa. Hacer <code>fsync</code> (no sólo <code>write</code>, que queda en buffers) y agrupar escrituras en lotes por performance.</div>
+        <h3 id="e17-log-compaction-snapshots">Log compaction (snapshots)</h3>
+        <ul>
+    <li><b>Problema:</b> el log crece sin límite (se llena el disco) y un nodo que revive tendría que re-aplicar todo desde el índice 0 (lento).</li>
+    <li><b>Solución:</b> Raft le pide a la app un <b>snapshot</b> de su estado (bytes opacos), lo etiqueta con el último índice y término incluidos, y <b>descarta el prefijo del log</b>. Los índices no se renumeran. Para recuperarse: restore del snapshot + replay del resto del log.</li>
+    <li><b>Sobre qué parte:</b> sólo sobre entradas <b>commiteadas y aplicadas</b>. Aplicadas, porque el snapshot es el estado de la app y no contendría lo no aplicado. Commiteadas, porque lo no commiteado puede ser reemplazado por un líder futuro y no hay garantía de que otro nodo lo conserve.</li>
+    <li><b>Cada servidor toma sus snapshots independientemente</b>, cuando quiere (se aparta del principio de líder fuerte, pero es seguro: el consenso sobre esas entradas ya se alcanzó).</li>
+    <li><b>InstallSnapshot:</b> si un follower está tan atrasado que el líder ya descartó las entradas que le faltan, el líder le manda su snapshot. El follower descarta su log (o lo cubierto) y carga el snapshot.</li>
+        </ul>
+        <h3 id="e17-casos-con-snapshot-lastincludedindex-10">Casos con snapshot (lastIncludedIndex = 10)</h3>
+        <p>El líder compactó hasta el índice 10 (el snapshot recuerda el índice 10 y su término) y tiene en el log los índices 11-13. Regla: si para mandar desde <code>nextIndex</code> necesita un <code>prevLogIndex</code> que ya está dentro del snapshot (o <code>nextIndex ≤ 10</code>), manda <b>InstallSnapshot</b> y después sigue con AppendEntries desde el 11.</p>
+        <table>
+          <thead><tr><th>Caso</th><th>Sin optimización</th><th>Con fast backup</th></tr></thead>
+          <tbody>
+            <tr><td><b>Follower desactualizado</b> (estuvo apagado; su log llega al 8)</td><td>rechaza en prev=12, 11, 10…; para nextIndex=10 necesitaría prev=9, que está compactado → aborta y manda InstallSnapshot</td><td>rechaza con XLen=9 → nextIndex=9 ≤ 10 → InstallSnapshot directo</td></tr>
+            <tr><td><b>Conflicto en el borde del snapshot</b> (el follower tiene término 2 en el 10)</td><td>rechaza en 12, 11 y 10 (2 ≠ término del snapshot) → InstallSnapshot; el follower borra todo su log conflictivo</td><td>XTerm=2, XIndex=10; el líder no tiene término 2 → nextIndex=10 ≤ 10 → InstallSnapshot</td></tr>
+            <tr><td><b>Match contra el snapshot</b> (el follower tiene término 4 en el 10)</td><td>AE(prev=10, prevLogTerm=4 <em>tomado del snapshot</em>) → match; borra 11-12 conflictivos y anexa</td><td>XTerm=5, XIndex=11 → nextIndex=11 → AE(prev=10, [6,6,6]) → match</td></tr>
+          </tbody>
+        </table>
+        <p>Tras instalar el snapshot el follower descarta las entradas cubiertas, el líder pone <code>nextIndex = 11</code> y manda las entradas desde el 11. El índice y término del último incluido en el snapshot sirven como <code>prevLogIndex/prevLogTerm</code> para el chequeo de consistencia.</p>
+        <div class="examen">
+            <p><b>Finales 11/02/2026 y 12/08/2026, V/F</b></p>
+            <p>"Únicamente el líder puede generar snapshots y debe enviarlos obligatoriamente a todos los followers para que vacíen sus logs sincronizadamente."</p>
+            <p><b>Respuesta:</b> FALSO. Cada servidor compacta su log de forma independiente, sobre sus entradas commiteadas/aplicadas. El líder sólo usa InstallSnapshot con un follower muy atrasado, cuando ya descartó las entradas que ese follower necesita.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, ¿Para qué sirve el snapshot y sobre qué parte?</b></p>
+            <p><b>Respuesta:</b> Sirve para acotar el tamaño del log (disco) y acelerar la recuperación (restore + replay corto) y la puesta al día de followers (InstallSnapshot). Sólo sobre el prefijo commiteado y ya aplicado a la máquina de estados: eso es definitivo y está en el estado de la app; lo no commiteado todavía puede cambiar.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 16/12/2025 y 11/02/2026, V/F</b></p>
+            <p>(a) "El objetivo principal de Raft fue la máxima eficiencia en la replicación, superando a Paxos." (b) "Si un líder/candidato descubre que su término es menor que el de otro servidor, debe actualizarlo y volver a follower."</p>
+            <p><b>Respuesta:</b> (a) FALSO: el objetivo fue la <b>comprensibilidad</b> (descomposición en elección + replicación + seguridad, líder fuerte, menos estados); su performance es equivalente a Paxos. (b) VERDADERO: es la regla general de términos (§5.1); así un líder viejo detecta que hay uno nuevo y abdica.</p>
+          </div>
+</section>

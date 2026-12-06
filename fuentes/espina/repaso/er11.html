@@ -1,0 +1,11 @@
+<section class="unidad" id="er11" data-titulo="Cachés (Memcache en Facebook)">
+  <h2>11. Cachés (Memcache en Facebook)</h2>
+
+        <ul>
+    <li><b>Para qué:</b> aumentar <b>capacidad/throughput</b> (Little: λ = L/W) y proteger la base; latencia es secundaria. Hit 98% → la base ve 2% de la carga.</li>
+    <li><b>Look-aside</b> (Facebook): la <b>app</b> hace get; en miss lee la base y hace set; al escribir: base y después <b>delete</b>. <b>Look-through:</b> el caché consulta la base.</li>
+    <li><b>delete, no set:</b> dos escrituras concurrentes pueden aplicar sus sets al revés y dejar el valor viejo para siempre; delete es idempotente.</li>
+    <li><b>Thundering herd:</b> se invalida una hot key, miles de misses van a la base. <b>Leases:</b> sólo uno recibe el token y va a la base; el resto espera y reintenta. Los leases también evitan stale sets.</li>
+    <li>Cross-región: <b>mcsqueal</b> lee el log de MySQL e invalida; <b>remote marker</b> para leer del master.</li>
+        </ul>
+</section>

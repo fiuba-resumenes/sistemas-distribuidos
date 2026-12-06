@@ -1,0 +1,11 @@
+<section class="unidad" id="er04" data-titulo="GFS">
+  <h2>04. GFS</h2>
+
+        <ul>
+    <li>Chunks de <b>64 MB</b>, <b>3 réplicas</b>; master único con metadata (los datos no pasan por él); el cliente cachea ubicaciones.</li>
+    <li><b>Escritura:</b> datos empujados a todas las réplicas → write al <b>primary</b>, que asigna número de serie y aplica → secondaries aplican en ese orden → si alguna falla, error y <b>región inconsistente</b>; el cliente reintenta.</li>
+    <li><b>No es atómica:</b> record append = "al menos una vez" → duplicados y padding; el cliente usa IDs únicos + checksums.</li>
+    <li><b>Lease de 60 s:</b> el primary deja de actuar si no renueva. El master <b>espera a que venza</b> antes de nombrar otro (inalcanzable ≠ caído) → un solo primary sin hablar con el viejo. <b>Versión por chunk</b> detecta réplicas viejas.</li>
+    <li><b>Stale read:</b> cliente con ubicaciones cacheadas lee de una réplica que se perdió mutaciones.</li>
+        </ul>
+</section>

@@ -1,6 +1,22 @@
-# Apunte de Sistemas Distribuidos (75.74, FIUBA)
+# Apuntes de Sistemas Distribuidos (FIUBA)
 
 **Se lee en https://fiuba-resumenes.github.io/sistemas-distribuidos/**
+
+La materia tiene apuntes de dos cátedras. Se elige cuál leer desde la
+portada (https://fiuba-resumenes.github.io): la tarjeta de Sistemas
+Distribuidos abre las dos opciones.
+
+| cátedra | apunte | segunda página | fragmentos |
+|---|---|---|---|
+| Roca (75.74) | `/` | `resumen/` | `fuentes/sintesis/`, `fuentes/resumen/` |
+| Espina (TA050) | `espina/` | `espina/repaso/` | `fuentes/espina/apunte/`, `fuentes/espina/repaso/` |
+
+Cada página tiene su propia config en `fuentes/materia.py` (`CFG`,
+`CFG_RESUMEN`, `CFG_ESPINA`, `CFG_ESPINA_REPASO`), su propio estado en
+localStorage y su propio service worker. Las URLs de Roca no cambiaron.
+
+Lo que sigue describe el apunte de Roca. El de Espina usa el mismo motor y
+el mismo vocabulario; sus imágenes viven en `fuentes/espina/apunte/attachments/`.
 
 `index.html` es el apunte completo. `resumen/index.html` es una segunda
 presentación autocontenida, organizada por conceptos y con mayor densidad.

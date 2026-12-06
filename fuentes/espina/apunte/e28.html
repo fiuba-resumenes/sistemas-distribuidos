@@ -1,0 +1,26 @@
+<section class="unidad" id="e28" data-titulo="Transacciones en DynamoDB">
+  <h2>28. Transacciones en DynamoDB</h2>
+
+        <ul>
+    <li><b>Problema:</b> una transacción toca claves de distintos <b>grupos de replicación</b> (rangos distintos): hay que escribir en todos o en ninguno.</li>
+    <li><b>API acotada:</b> <code>TransactWriteItems</code> (puts/updates/deletes + <code>ConditionCheck</code>) y <code>TransactGetItems</code>; no se mezclan, y todas las operaciones van <em>juntas en un solo pedido</em> (sin leer y después decidir) → latencia predecible.</li>
+    <li><b>Transaction coordinator (TC):</b> el request router manda las <b>transacciones</b> a una flota de TCs; las <b>operaciones no transaccionales</b> (GetItem/PutItem) siguen yendo <b>directo al storage node</b> líder, sin pasar por el TC.</li>
+    <li><b>2PC modificado:</b> no hay fase previa de operaciones sueltas: el <em>prepare</em> lleva las operaciones. Locks <b>optimistas</b> (timestamp ordering), no 2PL.</li>
+    <li><b>Tolerancia del TC:</b> el estado (PREPARING / COMMITTING / CANCELLING, quién respondió) se guarda en un <b>ledger</b> (una tabla de DynamoDB) con <code>updated_at</code>. Un <b>recovery manager</b> escanea el ledger y, si una transacción no avanza, se la asigna a otro TC. Como prepare y commit son <b>idempotentes</b> en los storage nodes, dos TCs sobre la misma transacción no rompen nada.</li>
+        </ul>
+        <h3 id="e28-timestamp-ordering-occ">Timestamp ordering (OCC)</h3>
+        <ul>
+    <li>El TC asigna un <b>timestamp</b> (de su reloj físico) a cada transacción: ese es el orden serial, definido a priori.</li>
+    <li>Cada ítem guarda el timestamp de su última escritura. El storage node <b>acepta el prepare si el timestamp de la transacción es mayor</b>, y lo rechaza si es más viejo (con un solo rechazo, la transacción entera se cancela y se reintenta). Además no admite más de una transacción preparada sobre el mismo ítem.</li>
+    <li><b>Relojes físicos sí sirven acá:</b> no hace falta causalidad entre transacciones; cada TC elige su timestamp sin acordar con nadie y la serializabilidad se mantiene aunque los relojes no estén sincronizados. Relojes más precisos sólo dan menos rechazos y un orden más parecido al real. Un TC con el reloj muy adelantado haría rechazar al resto.</li>
+    <li><b>Escrituras no transaccionales:</b> también actualizan el timestamp del ítem.</li>
+    <li><b>Thomas write rule:</b> si llega una escritura vieja sobre un ítem que ya fue <em>pisado entero</em> por un put más nuevo, se acepta pero no se aplica (el resultado sería el mismo).</li>
+    <li><b>Deletes:</b> al borrar desaparece el timestamp del ítem; DynamoDB guarda un <b>max delete timestamp</b> por partición para rechazar escrituras anteriores al borrado (alternativa: tombstones).</li>
+    <li><b>Lecturas transaccionales (snapshot read):</b> leer x de una transacción e y de otra arma un estado que nunca existió. Con timestamps, la lectura necesitaría un <em>timestamp de lectura</em> por ítem (convierte cada read en write). DynamoDB usa <b>two-phase read</b>: lee todo, vuelve a leer y compara los LSN; si nada cambió, el snapshot es válido; si no, reintenta.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 16/12/2025, V/F</b></p>
+            <p>"La principal distinción arquitectónica es que tanto las operaciones transaccionales como las no transaccionales (GetItem, PutItem) deben pasar por el Transaction Coordinator para ser serializadas."</p>
+            <p><b>Respuesta:</b> FALSO. Sólo las transacciones pasan por el TC. GetItem/PutItem van directo del request router al storage node líder (un viaje, sin overhead). La serialización entre ambas se logra en los storage nodes con timestamps: las escrituras simples actualizan el timestamp del ítem y el prepare de una transacción se valida contra él.</p>
+          </div>
+</section>

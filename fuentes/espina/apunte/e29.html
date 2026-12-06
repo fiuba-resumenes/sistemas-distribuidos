@@ -1,0 +1,20 @@
+<section class="unidad" id="e29" data-titulo="Sagas">
+  <h2>29. Sagas</h2>
+
+        <p>2PC no escala con muchos microservicios de distintos equipos: bloquea, acopla a todos al mismo coordinador en el mismo instante, y la falla de uno traba al resto.</p>
+        <table>
+          <thead><tr><th></th><th>2PC</th><th>Saga</th></tr></thead>
+          <tbody>
+            <tr><td>Consistencia</td><td>fuerte (ACID, serializable)</td><td>eventual: cada paso commitea por su cuenta</td></tr>
+            <tr><td>¿Bloquea?</td><td>sí, todos esperan el COMMIT</td><td>no</td></tr>
+            <tr><td>Si un nodo se cae</td><td>puede quedar trabado</td><td>el resto sigue; se compensa después</td></tr>
+            <tr><td>Acoplamiento</td><td>fuerte (mismo TC)</td><td>débil (cada servicio conoce su paso)</td></tr>
+            <tr><td>Dónde encaja</td><td>pocos participantes, red confiable (core bancario)</td><td>microservicios con fallas parciales</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Saga:</b> secuencia de pasos locales; si uno falla, se ejecutan <b>compensaciones</b> de los pasos ya completados, en <b>orden inverso</b>. No hay atomicidad: los estados intermedios son visibles. Compensar es una decisión de <em>negocio</em> (reembolsar, liberar stock; ¿y un envío que ya salió?).</li>
+    <li><b>Coreografía:</b> cada servicio publica eventos y reacciona a los de otros (bus de mensajería); nadie ve el proceso entero. <b>Orquestación:</b> un orquestador (p. ej. AWS Step Functions) invoca cada paso y también las compensaciones; centraliza el cambio a costa de una pieza crítica más.</li>
+    <li><b>Error de negocio</b> (pago rechazado) → compensar (recuperación hacia atrás). <b>Error técnico</b> (timeout, 5xx) → reintentar con idempotencia (hacia adelante); un timeout no significa que el paso falló. Compensar por error técnico sólo al agotar reintentos.</li>
+        </ul>
+</section>

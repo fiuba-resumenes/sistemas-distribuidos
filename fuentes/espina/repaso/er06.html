@@ -1,0 +1,11 @@
+<section class="unidad" id="er06" data-titulo="Linealizabilidad y ZooKeeper">
+  <h2>06. Linealizabilidad y ZooKeeper</h2>
+
+        <ul>
+    <li><b>Linealizable:</b> como una sola copia; existe un orden total que <b>respeta el tiempo real</b> y donde cada lectura ve la última escritura (punto de linealización dentro de cada intervalo).</li>
+    <li><b>Serializable:</b> transacciones equivalentes a <em>algún</em> orden serial, sin exigir tiempo real.</li>
+    <li><b>Raft:</b> leer del líder no alcanza (líder viejo en partición); lectura por el log, o confirmar liderazgo con una mayoría, o lease.</li>
+    <li><b>ZooKeeper:</b> servicio de coordinación (znodes, watches, efímeros, secuenciales, versiones). <b>Escrituras → líder (Zab), linealizables. Lecturas locales en cualquier servidor, NO linealizables.</b> Garantiza <b>FIFO client order</b> (read-your-writes, monotonic reads) vía zxid; <code>sync</code> para leer lo último.</li>
+        </ul>
+        <div class="warn"><b>Trampas ZK:</b> "writes locales y después Zab" → F. "todas sus operaciones linealizables" → F. "writes linealizables + FIFO por cliente" → V.</div>
+</section>

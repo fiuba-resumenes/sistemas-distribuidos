@@ -1,0 +1,23 @@
+<section class="unidad" id="e08" data-titulo="Replicación: state transfer y máquina de estados replicada">
+  <h2>08. Replicación: state transfer y máquina de estados replicada</h2>
+
+        <div class="def"><b>Replicación:</b> el <em>mismo</em> dato en varias máquinas. Si se pierde una, quedan las otras (y pueden estar en distintos data centers). El problema deja de ser el espacio y pasa a ser <b>mantener las réplicas sincronizadas</b>.</div>
+        <h3 id="e08-que-fallas-cubre">Qué fallas cubre</h3>
+        <ul>
+    <li><b>Fail-stop</b> (las que nos ocupan): mando y no obtengo respuesta. Puede ser que la máquina se cayó (disco, luz) o una <b>partición de red</b>. Lo grave: <em>no sabemos cuál</em>, ni si el otro sigue operando.</li>
+    <li><b>Fallas bizantinas</b> (fuera de alcance salvo blockchain): nodos que no respetan el protocolo (bugs, maliciosos). Raft asume que todos implementan bien el algoritmo.</li>
+        </ul>
+        
+          <div class="def"><b>State transfer (snapshot):</b> copiar todo el estado (memoria/disco) de un nodo a otro.<br>✔ Simple (copiar archivos).<br>✘ Lento: 1 TB por una red de 1 Gb/s tarda horas.<br>✘ Mientras copia siguen llegando writes y el snapshot queda viejo.<br>→ No se usa sola: se combina con la máquina de estados (snapshot + log de lo que vino después).</div>
+          <div class="idea"><b>Replicated state machine (Lamport):</b> mandar a todas las réplicas las mismas <em>operaciones</em> y que cada una las aplique.<br><b>Requisitos:</b><br>1. <b>Mismo estado inicial</b> S₀.<br>2. <b>Mismas operaciones en el mismo orden</b>.<br>3. <b>Determinismo estricto</b>: mismo estado + misma operación → mismo estado siguiente (nada de <code>random()</code>, hora local, etc.).<br>→ Así terminan en el mismo estado.</div>
+        <figure class="diag">
+          <img src="img/clase-03_clientes-sin-orden.svg" alt="Dos clientes que mandan sus operaciones a dos máquinas y las flechas se cruzan, de modo que cada máquina recibe otro orden">
+          <figcaption>Sin precauciones, dos clientes concurrentes hacen que cada réplica reciba otro orden.</figcaption>
+        </figure>
+        <div class="warn"><b>El problema real:</b> con varios clientes, el orden <em>nunca</em> se respeta solo (la red reordena). Decidir cuál es la siguiente operación, y el orden de todas, es el <b>problema de consenso</b>: la parte difícil de toda replicación.</div>
+        <div class="examen">
+            <p><b>Finales 22/07/2026 y 12/08/2026, A desarrollar</b></p>
+            <p>Explique state transfer y replicated state machine; requisitos de la máquina de estados replicada.</p>
+            <p><b>Respuesta:</b> State transfer copia el estado completo (snapshot): simple, pero caro y se desactualiza mientras se copia. RSM replica las operaciones: exige mismo estado inicial, mismas operaciones en el mismo orden total y determinismo estricto. El orden es el problema difícil y se resuelve con un log (primary que decide, log externo, cadena o consenso tipo Raft). En la práctica se combinan: snapshot para poner al día + log para lo que sigue.</p>
+          </div>
+</section>

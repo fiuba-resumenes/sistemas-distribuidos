@@ -1,0 +1,49 @@
+<section class="unidad" id="er15" data-titulo="Machete">
+  <h2>★. Machete</h2>
+
+        <div class="formula">Mayoría = ⌊N/2⌋ + 1 &nbsp;,&nbsp; N = 2f + 1 &nbsp;,&nbsp; W + R &gt; N &nbsp;,&nbsp; L = λ, W &nbsp;,&nbsp; partición = hash(k) mod R &nbsp;,&nbsp; W<sub>global</sub> = min(W<sub>i</sub>)</div>
+        <h3 id="er15-numeros-que-hay-que-saber-de-memoria">Números que hay que saber de memoria</h3>
+        <table>
+            <thead><tr><th>Qué</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Chunk de GFS / réplicas</td><td>64 MB / 3</td></tr>
+              <tr><td>Lease del primary en GFS</td><td>60 s</td></tr>
+              <tr><td>MapReduce (paper)</td><td>M = 200.000, R = 5.000, 2.000 máquinas</td></tr>
+              <tr><td>Election timeout sugerido en Raft</td><td>150-300 ms (aleatorio)</td></tr>
+              <tr><td>Raft 3 / 5 / 7 nodos</td><td>tolera 1 / 2 / 3 fallas</td></tr>
+              <tr><td>Dynamo N, W, R</td><td>3, 2, 2</td></tr>
+              <tr><td>SLA de Dynamo</td><td>99,9% de requests &lt; 300 ms</td></tr>
+              <tr><td>Item máximo en DynamoDB</td><td>400 KB</td></tr>
+              <tr><td>Spanner read-only / 2PC</td><td>≈ 99,7% de las transacciones / 10-100 ms</td></tr>
+              <tr><td>TrueTime ε</td><td>≈ 1-7 ms (promedio ~4); sync cada 30 s; drift 200 µs/s</td></tr>
+              <tr><td>Commit wait</td><td>≈ 2ε</td></tr>
+              <tr><td>Lease de memcache</td><td>un token por clave cada 10 s</td></tr>
+              <tr><td>Hit ratio de ejemplo</td><td>98% → ×50 de capacidad</td></tr>
+              <tr><td>Bitcoin</td><td>~10 min por bloque, ajuste cada 2016 bloques</td></tr>
+              <tr><td>70B en 16 bits / KV cache por token (Llama 3 70B)</td><td>140 GB / 320 KiB (8.000 tokens ≈ 2,6 GB)</td></tr>
+              <tr><td>Bloque de vLLM / memoria útil antes de vLLM</td><td>16 tokens / 20-38%</td></tr>
+              <tr><td>Ethereum PoS</td><td>slot 12 s, época 32 slots, finalidad con ≥ 2/3 del stake</td></tr>
+            </tbody>
+          </table>
+        <h3 id="er15-trampas-v-f-mas-repetidas">Trampas V/F más repetidas</h3>
+        <table>
+            <thead><tr><th>Afirmación</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>MapReduce usa 2PC para tolerancia a fallas</td><td><b>F</b></td></tr>
+              <tr><td>GFS: escrituras completamente atómicas</td><td><b>F</b></td></tr>
+              <tr><td>GFS: lease nuevo inmediato si el primary no responde</td><td><b>F</b></td></tr>
+              <tr><td>Raft: sólo el líder hace snapshots</td><td><b>F</b></td></tr>
+              <tr><td>Raft: término mayor → follower</td><td><b>V</b></td></tr>
+              <tr><td>Raft: líder fuerza a borrar entradas conflictivas</td><td><b>V</b></td></tr>
+              <tr><td>ZooKeeper: todas las operaciones linealizables</td><td><b>F</b></td></tr>
+              <tr><td>ZooKeeper: writes linealizables + FIFO por cliente</td><td><b>V</b></td></tr>
+              <tr><td>Look-aside: el caché va a la base en un miss</td><td><b>F</b></td></tr>
+              <tr><td>Leases: uno solo va a la base</td><td><b>V</b></td></tr>
+              <tr><td>Dynamo: master central / reconciliación siempre interna</td><td><b>F</b> / <b>F</b></td></tr>
+              <tr><td>DynamoDB: anillo de consistent hashing / todo por el TC</td><td><b>F</b> / <b>F</b></td></tr>
+              <tr><td>2PC no mejora la disponibilidad</td><td><b>V</b></td></tr>
+              <tr><td>2PC: abortar en cualquier momento / responder y después persistir</td><td><b>F</b> / <b>F</b></td></tr>
+              <tr><td>Watermark global = máximo</td><td><b>F</b></td></tr>
+            </tbody>
+          </table>
+</section>

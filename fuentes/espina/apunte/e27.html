@@ -1,0 +1,67 @@
+<section class="unidad" id="e27" data-titulo="Two-phase commit (2PC)">
+  <h2>27. Two-phase commit (2PC)</h2>
+
+        <div class="def"><b>2PC:</b> protocolo de <b>atomicidad</b> (commit atómico) entre varios participantes, orquestado por un <b>transaction coordinator</b>. Fase 1 (<em>prepare/voto</em>): el coordinador pregunta a todos si pueden commitear. Fase 2 (<em>decisión</em>): si <b>todos</b> votaron OK → COMMIT a todos; si alguno votó NO (o no respondió) → ABORT a todos.</div>
+        <figure class="diag">
+<svg viewBox="0 0 560 320" role="img" aria-label="Diagrama de secuencia de two-phase commit: el coordinador manda PREPARE a dos participantes, que persisten y responden OK; el coordinador persiste la decisión y manda COMMIT; los participantes responden ACK">
+  <g font-size="13" fill="currentColor" text-anchor="middle">
+    <text x="90" y="20">Coordinador</text><text x="300" y="20">Participante 1</text><text x="480" y="20">Participante 2</text>
+  </g>
+  <g stroke="var(--linea)" stroke-dasharray="4 4">
+    <line x1="90" y1="30" x2="90" y2="310"/><line x1="300" y1="30" x2="300" y2="310"/><line x1="480" y1="30" x2="480" y2="310"/>
+  </g>
+  <g stroke="var(--acc)" stroke-width="1.6" fill="none">
+    <path d="M90 55 H294"/><path d="M288 50 L296 55 L288 60"/>
+    <path d="M90 75 H474"/><path d="M468 70 L476 75 L468 80"/>
+    <path d="M90 205 H294"/><path d="M288 200 L296 205 L288 210"/>
+    <path d="M90 225 H474"/><path d="M468 220 L476 225 L468 230"/>
+  </g>
+  <g stroke="var(--acc2)" stroke-width="1.6" fill="none" stroke-dasharray="5 3">
+    <path d="M300 135 H96"/><path d="M102 130 L94 135 L102 140"/>
+    <path d="M480 150 H96"/><path d="M102 145 L94 150 L102 155"/>
+    <path d="M300 265 H96"/><path d="M102 260 L94 265 L102 270"/>
+    <path d="M480 280 H96"/><path d="M102 275 L94 280 L102 285"/>
+  </g>
+  <g font-size="12" fill="currentColor" text-anchor="middle">
+    <text x="190" y="50">PREPARE</text>
+    <text x="390" y="105">persisten el voto y los cambios, toman locks</text>
+    <text x="190" y="130">OK</text><text x="380" y="145">OK</text>
+    <text x="90" y="182">persiste la decisión COMMIT</text>
+    <text x="190" y="200">COMMIT</text>
+    <text x="190" y="260">ACK</text><text x="380" y="275">ACK</text>
+  </g>
+</svg>
+          <figcaption>Si cualquier participante vota NO, el coordinador manda ABORT a todos.</figcaption>
+        </figure>
+        <h3 id="e27-el-punto-de-no-retorno-del-participante">El punto de no retorno del participante</h3>
+        <ul>
+    <li><b>Antes de votar OK:</b> el participante puede <b>abortar unilateralmente</b> cuando quiera (caerse, olvidar todo): votará NO o no responderá.</li>
+    <li><b>Al votar OK</b> promete que <em>puede</em> commitear pase lo que pase: tiene que <b>persistir primero</b> (disco o un grupo replicado) los cambios y el voto, y <b>después</b> responder. Si respondiera y se cayera antes de persistir, rompería la promesa.</li>
+    <li><b>Después de votar OK</b> queda en estado <b>incierto</b> (<em>prepared</em>): no puede abortar ni commitear por su cuenta; debe esperar la decisión del coordinador, <b>reteniendo los locks</b>.</li>
+        </ul>
+        <div class="riesgo"><b>Por qué 2PC puede bloquearse para siempre:</b> si el coordinador se cae después de que un participante votó OK (y no persistió la decisión o no vuelve), el participante no puede usar un timeout: si aborta, quizás el coordinador alcanzó a mandar COMMIT a otro (ticket emitido, asiento sin reservar); si commitea, quizás otro votó NO y se abortó. Ni siquiera preguntar a los demás alcanza si todos están <em>prepared</em>. Resultado: participantes bloqueados con los <b>locks tomados</b> indefinidamente, y todas las transacciones que necesiten esos datos también se traban.</div>
+        <ul>
+    <li><b>El coordinador debe ser tolerante a fallas:</b> persiste su estado (quién votó qué, decisión) antes de mandar el primer COMMIT, para que otro coordinador pueda retomar.</li>
+    <li><b>2PC no mejora la disponibilidad:</b> requiere que <b>todos</b> los participantes respondan (no una mayoría como Raft). Un solo participante caído impide commitear; un coordinador caído bloquea. Raft replica <em>lo mismo</em> para disponibilidad; 2PC coordina <em>cosas distintas</em> para atomicidad.</li>
+    <li><b>Mitigaciones en sistemas estudiados:</b> DynamoDB (estado del coordinador en un <em>ledger</em> + <em>recovery manager</em> que retoma transacciones trabadas) y Spanner (coordinador y participantes son <b>grupos Paxos replicados</b>: la caída de una máquina no bloquea).</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 11/02/2026, V/F</b></p>
+            <p>"A diferencia de Raft, 2PC no mejora la disponibilidad, ya que requiere que todos los participantes estén operativos para que una transacción progrese."</p>
+            <p><b>Respuesta:</b> VERDADERO. Raft avanza con una mayoría; 2PC necesita el voto OK de <em>todos</em> y la decisión del coordinador. Una caída (participante o coordinador) bloquea o aborta. 2PC aporta atomicidad, no disponibilidad.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, V/F</b></p>
+            <p>"En 2PC, un participante puede decidir unilateralmente abortar en cualquier momento."</p>
+            <p><b>Respuesta:</b> FALSO. Sólo <b>antes de votar OK</b> al prepare. Después de votar OK está comprometido a acatar la decisión del coordinador (commit o abort) y no puede abortar por su cuenta.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 22/07/2026, V/F</b></p>
+            <p>"Un participante que va a votar OK debe primero responderle al coordinador y después guardar su voto en almacenamiento persistente."</p>
+            <p><b>Respuesta:</b> FALSO. Al revés: primero persiste (cambios + voto prepared), después responde. Si respondiera OK y se cayera antes de guardar, al volver no recordaría su promesa y podría no poder commitear cuando el coordinador ya decidió COMMIT.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 15/07, 31/07 y 12/08/2026, Bloqueo permanente y locks</b></p>
+            <p><b>Respuesta:</b> Un participante que votó OK no puede resolver con un timeout porque no sabe la decisión: otro participante pudo haber recibido COMMIT (abortar rompería la atomicidad) o el coordinador pudo haber decidido ABORT (commitear también). Debe esperar al coordinador, y mientras tanto <b>retiene los locks</b> de los datos de la transacción: otras transacciones sobre esos datos quedan bloqueadas. Si el coordinador no vuelve, el bloqueo es permanente. Mitigación: coordinador tolerante a fallas, p. ej. DynamoDB (ledger + recovery manager que retoma la transacción) o Spanner (2PC sobre grupos Paxos).</p>
+          </div>
+</section>

@@ -1,0 +1,11 @@
+<section class="unidad" id="er14" data-titulo="LLMs: servir y entrenar">
+  <h2>14. LLMs: servir y entrenar</h2>
+
+        <ul>
+    <li><b>Generar = loop</b>: una pasada del modelo, un token. La red son decenas de ms; el tiempo se va en la GPU.</li>
+    <li><b>Prefill</b> (todo el prompt en paralelo, limitado por cómputo, define el TTFT) vs <b>decode</b> (un token por paso, limitado por <b>ancho de banda de memoria</b>: lee todos los pesos; el batching lo abarata).</li>
+    <li><b>KV cache:</b> keys y values de los tokens anteriores; 2 × capas × cabezas KV × dim × bytes (Llama 3 70B: 320 KiB/token). Limita cuántas secuencias entran al lote.</li>
+    <li><b>Orca:</b> batching por iteración (entran y salen secuencias en cada paso). <b>vLLM/PagedAttention:</b> KV cache en bloques de 16 tokens con tabla de bloques (= paginación de SO): sin reserva ni fragmentación, copy-on-write, desalojo con swap o recomputación.</li>
+    <li><b>Entrenar:</b> paralelismo de datos (all-reduce de gradientes; ring ≈ 2S por GPU), de tensores (dentro del nodo) y de pipeline (entre nodos, burbuja (p−1)/m). 16 bytes por parámetro con Adam; ZeRO los particiona. Checkpoints porque las fallas son constantes.</li>
+        </ul>
+</section>

@@ -1,0 +1,20 @@
+<section class="unidad" id="e40" data-titulo="MillWheel: modelo, escalado y exactly-once">
+  <h2>40. MillWheel: modelo, escalado y exactly-once</h2>
+
+        <ul>
+    <li><b>Modelo (como MapReduce para streams):</b> un DAG de <em>cómputos</em> unidos por streams. El usuario implementa <code>ProcessRecord(record)</code> (por cada evento: actualiza estado y pone un timer) y <code>ProcessTimer(timer)</code> (se llama cuando el watermark pasa el tiempo del timer: emite la ventana). El sistema da <code>SetTimer</code>, <code>ProduceRecord</code> y <code>MutablePersistentState</code> (estado guardado en Bigtable/Spanner, nada de variables globales).</li>
+    <li><b>Récord = (key, data, timestamp).</b> La key es obligatoria: el sistema particiona cada cómputo por <b>rangos de claves</b> (no hash mod N, porque los rangos se reparten y dividen dinámicamente) y hace el shuffle por RPC entre etapas.</li>
+    <li><b>Master replicado</b> asigna (cómputo, rango) a cada nodo con leases que se renuevan; si un nodo se satura o muere, reasigna o parte el rango.</li>
+    <li><b>Zombies y epoch:</b> un nodo viejo puede seguir vivo tras la reasignación; cada asignación incrementa un <em>epoch</em> y el store rechaza escrituras de estado con epoch viejo.</li>
+        </ul>
+        <h3 id="e40-exactly-once-effectively-once">Exactly-once (effectively-once)</h3>
+        <ol>
+    <li><b>Id único.</b> Cada récord lleva un id; el emisor reintenta hasta recibir ACK (at-least-once).</li>
+    <li><b>Dedup.</b> El receptor busca el id en el store (con un bloom filter como atajo); si ya lo vio, lo descarta.</li>
+    <li><b>Procesar en buffer.</b> <code>ProcessRecord</code> corre; cambios de estado y producciones se acumulan en memoria.</li>
+    <li><b>Commit atómico.</b> Una sola escritura atómica guarda estado + producciones + id procesado (checkpoint).</li>
+    <li><b>ACK y envío.</b> Recién ahí ACK al emisor y se envían las producciones (con reintentos).</li>
+</ol>
+        <p>At-least-once + idempotencia (dedup persistente) = <b>effectively-once</b> (Kleppmann). La función puede ejecutarse más de una vez, pero su efecto se guarda una sola vez. Es la misma idea del idempotency id de <a href="#e04">§ RPC</a>. Costo medido: más latencia por el checkpoint.</p>
+        <div class="idea"><b>Después de MillWheel:</b> Dataflow (modelo de ventanas de más alto nivel) → Apache Beam, que corre sobre Google Dataflow, Flink o Spark Streaming.</div>
+</section>

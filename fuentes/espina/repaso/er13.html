@@ -1,0 +1,10 @@
+<section class="unidad" id="er13" data-titulo="Data streams">
+  <h2>13. Data streams</h2>
+
+        <ul>
+    <li><b>Event time</b> = cuándo ocurrió; <b>processing time</b> = cuándo se procesa. Las ventanas se agrupan por event time; los eventos llegan desordenados.</li>
+    <li><b>Watermark:</b> "no llegará nada con event time menor a W" → permite <b>cerrar ventanas</b>.</li>
+    <li><b>Global = mínimo</b> de las particiones (la más lenta puede traer eventos viejos; el máximo cerraría ventanas incompletas).</li>
+    <li><b>MillWheel:</b> ProcessRecord / ProcessTimer, estado persistente, particionado por rangos de clave; exactly-once = id + dedup + commit atómico de estado y producciones (effectively-once).</li>
+        </ul>
+</section>

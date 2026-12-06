@@ -1,0 +1,23 @@
+<section class="unidad" id="e03" data-titulo="RPC (Remote Procedure Call)">
+  <h2>03. RPC (Remote Procedure Call)</h2>
+
+        <div class="def"><b>RPC:</b> capa (middleware) sobre los sockets que hace que una llamada remota se vea como una llamada a un procedimiento local: nombre + parámetros → respuesta. Es la primitiva de comunicación de toda la materia.</div>
+        <ul>
+    <li><b>Stub:</b> pieza de código <em>generada automáticamente</em> que representa a la función donde la función no está. El stub cliente serializa, manda, espera y deserializa; el stub servidor recibe, llama a la implementación real y devuelve.</li>
+    <li><b>gRPC (Google):</b> la interfaz se define en un <code>.proto</code> (servicio + mensajes); <code>protoc</code> genera los stubs ("no modificar"). Uno escribe sólo el <code>.proto</code>, el main del cliente y la implementación del servidor. Binario (Protocol Buffers) → más compacto.</li>
+    <li><b>RPC vs REST:</b> la diferencia no es la velocidad sino que REST es rígido: 4-5 verbos (<code>GET</code>, <code>POST</code>, <code>PUT</code>, <code>DELETE</code>…) sobre paths; con RPC definís tus propios métodos como funciones. REST se usa igual por conveniencia, sobre todo a través de internet.</li>
+        </ul>
+        <figure class="diag">
+          <img src="img/clase-01_rpc-stubs.svg" alt="Cliente y servicio, cada uno con su aplicación arriba y su stub abajo, comunicados por la red">
+          <figcaption>La aplicación llama al stub como si fuera local; los stubs hablan por la red.</figcaption>
+        </figure>
+        <h3 id="e03-por-que-rpc-no-puede-ser-transparente">Por qué RPC no puede ser transparente</h3>
+        <ol>
+    <li><b>Más latencia</b> que una llamada local.</li>
+    <li><b>Nuevas formas de falla:</b> el request puede no llegar, o llegar y perderse la respuesta. <b>Desde el cliente las dos se ven igual</b> (mandé y no volvió nada). Ni TCP lo resuelve: la conexión se puede romper.</li>
+        </ol>
+        <figure class="diag">
+          <img src="img/clase-01_fallas-rpc-no-response.svg" alt="Diagrama de tiempo con dos fallas: un request que no llega al servidor y una respuesta que no vuelve al cliente">
+          <figcaption>Request perdido vs. respuesta perdida: indistinguibles para el cliente.</figcaption>
+        </figure>
+</section>

@@ -1,0 +1,93 @@
+<section class="unidad" id="e12" data-titulo="GFS (Google File System)">
+  <h2>12. GFS (Google File System)</h2>
+
+        <div class="def"><b>GFS (Ghemawat, Gobioff y Leung, 2003):</b> file system distribuido de Google pensado para <b>archivos muy grandes</b> (varios GB), cargas <b>batch</b> (leer listas enteras, escribir listas nuevas: MapReduce), sobre <b>commodity hardware</b> que falla todo el tiempo. Aplica sharding (chunks) + replicación (primary-backup) con un coordinador central. Consistencia <b>deliberadamente relajada</b>.</div>
+        <h3 id="e12-arquitectura">Arquitectura</h3>
+        <ul>
+    <li><b>Chunk:</b> fragmento de tamaño fijo de <b>64 MB</b> de un archivo (= sharding). Cada chunk se replica en (típicamente) <b>3 chunkservers</b>; cada réplica es un archivo común de Linux. Se identifica con un <b>chunk handle</b> (int64 único).</li>
+    <li><b>Master (coordinador):</b> <em>una sola</em> máquina con la <b>metadata</b>: namespace (árbol de nombres), archivo → lista de chunk handles, chunk → ubicaciones, quién es primary. <b>Los datos no pasan por el master.</b></li>
+    <li><b>Chunkservers:</b> guardan los datos reales y le mandan <b>heartbeats</b> al master.</li>
+    <li><b>Cliente:</b> biblioteca con lógica (calcula el chunk index = offset / 64 MB, cachea ubicaciones, reintenta).</li>
+        </ul>
+        <figure class="diag">
+          <img src="img/clase-04_arquitectura-gfs.svg" alt="Arquitectura de GFS: la aplicación con el cliente GFS consulta al master por metadata y lee los datos directamente de los chunkservers">
+          <figcaption>Figura 1 del paper: control (metadata) con el master, datos directo con los chunkservers.</figcaption>
+        </figure>
+        <h3 id="e12-lectura">Lectura</h3>
+        <ol>
+    <li><b>Calcular.</b> (archivo, offset) → chunk index.</li>
+    <li><b>Master.</b> (archivo, chunk index) → chunk handle + ubicaciones de las réplicas. El cliente lo <b>cachea</b>.</li>
+    <li><b>Chunkserver.</b> Lee directo de la réplica más cercana (cualquiera sirve, si son iguales).</li>
+</ol>
+        <h3 id="e12-escritura-figura-2-del-paper">Escritura (figura 2 del paper)</h3>
+        <p>Si cada cliente escribiera a todas las réplicas, el orden llegaría distinto a cada una. Por eso GFS usa <b>primary-backup por chunk</b>: el master designa (con un lease) a una réplica como <b>primary</b> y las otras son <b>secondaries</b>. El master cumple tres funciones: servicio de nombres, elección del primary y detección de fallas (heartbeats).</p>
+        <figure class="diag">
+          <img src="img/clase-04_flujo-de-escritura.svg" alt="Flujo de escritura de GFS con los pasos numerados entre cliente, master, primary y secondaries">
+          <figcaption>Flujo de escritura: datos por un lado, control por el otro.</figcaption>
+        </figure>
+        <ol>
+    <li><b>Master.</b> El cliente pregunta quién es el primary y dónde están las réplicas.</li>
+    <li><b>Datos.</b> El cliente <b>empuja los datos</b> a una réplica y se propagan en cadena; cada una los guarda en un buffer LRU, <em>sin aplicarlos</em> (separar flujo de datos y de control).</li>
+    <li><b>Write al primary.</b> El primary asigna un <b>número de serie</b> (orden único para todas las mutaciones concurrentes) y aplica localmente.</li>
+    <li><b>Secondaries.</b> Aplican en el mismo orden de serie y le responden al primary.</li>
+    <li><b>Respuesta.</b> Si todas OK → OK al cliente. Si alguna falla → <b>error</b>: la región queda inconsistente y el cliente debe reintentar.</li>
+</ol>
+
+        <h3 id="e12-consistencia-relajada">Consistencia relajada</h3>
+        <div class="riesgo"><b>GFS no tiene escrituras atómicas entre réplicas.</b> El primary aplica primero y después propaga: si un secondary falla, la mutación quedó aplicada en algunas réplicas y en otras no. Las réplicas de un chunk <b>no son necesariamente idénticas</b>.</div>
+        <ul>
+    <li><b>Record append:</b> la operación importante. El <em>offset lo elige el primary</em> (al final del archivo), no el cliente; varios clientes pueden hacer append concurrente. Garantía: el registro queda escrito <b>al menos una vez</b> en un offset que GFS elige.</li>
+    <li><b>Ejemplo:</b> append(A) OK; append(B) falla en una réplica; append(C) concurrente va después; el cliente reintenta B → réplicas con <code>A B C B</code> y otra con <code>A [padding] C B</code>. <b>Duplicados y huecos.</b></li>
+    <li><b>Lo resuelve el cliente</b> (lector): <b>IDs únicos</b> por registro para descartar duplicados y <b>checksums</b> para detectar padding o basura.</li>
+        </ul>
+
+        <h3 id="e12-master-estado-leases-y-split-brain">Master: estado, leases y split-brain</h3>
+        <ul>
+    <li><b>Todo en memoria</b> (rápido) + <b>log de operaciones</b> en disco con checkpoints, replicado a un backup.</li>
+    <li><b>Persistente:</b> namespace y archivo → chunks (no se puede reconstruir). <b>No persistente:</b> chunk → ubicaciones (se reconstruye preguntándole a los chunkservers al arrancar; ellos son la autoridad de lo que tienen).</li>
+    <li><b>Número de versión por chunk:</b> se incrementa cada vez que el master otorga un nuevo lease. Detecta réplicas <b>stale</b> (un chunkserver que estuvo caído y vuelve con versión vieja); lo usan el master, las réplicas y los clientes.</li>
+        </ul>
+        <div class="def"><b>Lease:</b> permiso <em>temporal</em> (60 s, renovable vía heartbeats) para actuar de primary. El primary se compromete a <b>dejar de aceptar escrituras</b> si no lo renueva a tiempo.</div>
+        <figure class="diag">
+          <img src="img/clase-04_split-brain.svg" alt="Una partición de red deja al primary viejo de un lado y un primary nuevo del otro, ambos aceptando escrituras">
+          <figcaption>Lo que el lease evita: dos primaries a la vez a los dos lados de un corte.</figcaption>
+        </figure>
+        <div class="warn"><b>Por qué el master no puede dar un lease nuevo enseguida:</b> desde el master, "el primary murió" y "se cortó mi conexión con el primary" se ven igual. Si el primary sigue vivo y atendiendo clientes del otro lado, nombrar otro ya daría <b>dos primaries (split-brain)</b>. Solución: <b>esperar a que venza el lease</b>. Pasado ese tiempo, el viejo se autodescalificó sin que nadie le avise, y el master puede designar otro <em>sin comunicarse con el primary viejo</em>. El costo es un rato sin escrituras para ese chunk.</div>
+        <h3 id="e12-limitaciones">Limitaciones</h3>
+        <ul>
+    <li><b>Master centralizado:</b> punto único de falla, mitigado con log + checkpoints y un <em>backup fijo en standby</em> (shadow masters de sólo lectura).</li>
+    <li><b>Memoria del master:</b> toda la metadata en RAM → límite de escala (muchos archivos chicos).</li>
+    <li><b>Consistencia débil:</b> sin write atómico, sirve para batch pero no para construir encima algo más estricto.</li>
+    <li><b>Stale secondaries:</b> lecturas viejas de réplicas desactualizadas. Fue reemplazado por <b>Colossus</b>. Raft resuelve estos problemas (writes atómicos, lecturas consistentes).</li>
+        </ul>
+        <div class="examen">
+            <p><b>Finales 16/12/2025 y 31/07/2026, V/F</b></p>
+            <p>"En GFS la escritura de datos es completamente atómica y garantiza que no haya inconsistencias, incluso ante fallos de red o de disco."</p>
+            <p><b>Respuesta:</b> FALSO. El primary aplica localmente y después propaga; si un secondary falla, el cliente recibe error y la región queda <em>inconsistente</em> (réplicas distintas). Record append garantiza "al menos una vez": puede dejar duplicados y padding, y el cliente se defiende con IDs únicos y checksums.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 11/02/2026 y 12/08/2026, V/F</b></p>
+            <p>"Si el master detecta que el primary falló o es inalcanzable, puede otorgar inmediatamente un nuevo lease a otra réplica."</p>
+            <p><b>Respuesta:</b> FALSO. Inalcanzable no implica caído: el primary viejo podría seguir aceptando escrituras de clientes del otro lado de una partición. El master debe <b>esperar a que expire el lease</b> (60 s); recién entonces es seguro designar otro primary e incrementar el número de versión.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 01/07/2026 y 22/07/2026, Un solo primary</b></p>
+            <p>¿Qué es split-brain y cómo garantizan los leases de 60 s un único primary sin que el master hable con el primary viejo?</p>
+            <p><b>Respuesta:</b> Split-brain: una partición hace que el sistema se divida en dos partes que se creen solas y evolucionan independientemente (dos primaries). El lease es un permiso con vencimiento; el primary se compromete a dejar de actuar como tal si no lo renueva. Entonces el master sólo tiene que esperar el vencimiento: no hace falta un mensaje al viejo, porque el tiempo asegura que ya no es primary. Los números de versión permiten además detectar réplicas viejas.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 11/02/2026, Leer datos viejos (stale)</b></p>
+            <p>Describa una secuencia que haga que un cliente lea stale data en GFS.</p>
+            <ol>
+    <li>El cliente C1 pide al master las ubicaciones del chunk X y las <b>cachea</b> (réplicas R1, R2, R3).</li>
+    <li>R3 queda aislada por una partición (o se cae y vuelve) y se pierde mutaciones; el master la descarta o le incrementa la versión a las otras.</li>
+    <li>Otro cliente escribe en X vía el primary; R1 y R2 aplican la mutación, R3 no.</li>
+    <li>C1, con su caché vigente, lee de R3 (la "más cercana") y obtiene el valor viejo.</li>
+            </ol>
+            <p><b>Respuesta:</b> Ocurre porque las lecturas van directo a cualquier réplica sin pasar por el master ni por consenso; la ventana se cierra cuando vence el caché del cliente o la versión delata a la réplica. Raft evita esto con lecturas que pasan por el líder.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 15/07/2026, Escritura paso a paso</b></p>
+            <p><b>Respuesta:</b> Pasos 1-6 de arriba. Si una réplica falla antes de responder, el primary reintenta y finalmente responde error; la mutación quedó aplicada en el primary y en algunas réplicas → región inconsistente. El cliente reintenta (posibles duplicados). <b>GFS no garantiza consistencia fuerte</b>: garantiza que un append exitoso quedó "al menos una vez" en todas las réplicas, en el mismo offset.</p>
+          </div>
+</section>

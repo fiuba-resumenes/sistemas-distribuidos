@@ -1,0 +1,22 @@
+<section class="unidad" id="e22" data-titulo="Tiempo, happens-before y relojes de Lamport">
+  <h2>22. Tiempo, happens-before y relojes de Lamport</h2>
+
+        <ul>
+    <li><b>Por qué el reloj físico no sirve para ordenar:</b> cada máquina tiene su reloj y están desincronizadas (<b>clock skew</b> ε). ε no se puede medir con exactitud: en un <code>get_time</code> de ida y vuelta no se sabe cuánto tardó cada mitad (colas, rutas asimétricas). NTP sólo aproxima. Un evento causado por otro puede tener un timestamp <em>menor</em> → un tercero los ordena al revés.</li>
+    <li><b>Secuenciador centralizado:</b> una máquina reparte números de secuencia (como el primary de GFS). Funciona, pero es punto único de falla y cuello de botella.</li>
+    <li><b>Lamport (1978), "Time, Clocks and the Ordering of Events":</b> lo que importa no es el tiempo real sino <b>qué ocurrió antes de qué</b>.</li>
+        </ul>
+        <div class="def"><b>Happens-before (a → b):</b><br>1. a y b en el mismo proceso y a ocurre antes que b.<br>2. a es el envío de un mensaje y b su recepción.<br>3. Transitividad: a → b y b → c ⇒ a → c.<br>Si ni a → b ni b → a, son <b>concurrentes</b> (a ∥ b): no "simultáneos", sino <em>sin relación causal posible</em>. Si a → b, b <em>pudo</em> haber sido influido por a. Happens-before es un <b>orden parcial</b>.</div>
+        <h3 id="e22-relojes-logicos-de-lamport">Relojes lógicos de Lamport</h3>
+        <ol>
+    <li><b>Evento local.</b> C := C + 1</li>
+    <li><b>Enviar.</b> C := C + 1 y se adjunta C al mensaje.</li>
+    <li><b>Recibir (t).</b> C := max(C, t) + 1</li>
+</ol>
+        <div class="formula">Clock condition: a → b ⇒ C(a) &lt; C(b) &nbsp;&nbsp;(sólo en ese sentido)</div>
+        <div class="warn"><b>Limitación:</b> la recíproca <b>no</b> vale. C(a) &lt; C(b) puede significar a → b <em>o</em> que son concurrentes. Con relojes de Lamport no se puede detectar concurrencia.</div>
+        <ul>
+    <li><b>Orden total:</b> ordenar todos los eventos por (C, id de proceso) desempatando arbitrariamente (pero de forma determinística). Es un orden total que <b>respeta</b> happens-before.</li>
+    <li><b>Ejemplo: chat distribuido.</b> Cada mensaje lleva (reloj, proceso). Si cada participante inserta los mensajes en su historial ordenados por ese par, todos ven el mismo chat y la respuesta "Yo voy" nunca aparece antes de "¿Quién viene a comer?" (hay cadena causal). Lamport lo usa en el paper para exclusión mutua.</li>
+        </ul>
+</section>

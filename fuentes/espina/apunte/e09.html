@@ -1,0 +1,11 @@
+<section class="unidad" id="e09" data-titulo="El log">
+  <h2>09. El log</h2>
+
+        <div class="def"><b>Log (Kreps, "The Log"):</b> estructura <em>append-only</em> de operaciones con un <b>orden total</b>. No es el log de depuración: relaciona operaciones + orden. Si tenemos un log y se lo aplicamos a una máquina de estados replicada, <b>la replicación está resuelta</b>.</div>
+        <ul>
+    <li><b>WAL de una base (Postgres):</b> además de las páginas (árboles B+), el <em>write-ahead log</em> registra cada operación (con BEGIN/COMMIT) <em>antes</em> de tocar las páginas. Al reiniciar se rehacen las transacciones commiteadas y se deshacen las incompletas (cada entrada guarda estado inicial y final).</li>
+    <li><b>Log en Raft:</b> la app escribe; Raft agrega la operación al log, la sincroniza con los demás nodos y recién después le avisa a la app para que la aplique.</li>
+    <li><b>Versionado:</b> como la máquina es determinística, el <em>índice</em> del log identifica el estado de una réplica: "estoy en el 11" vs "estoy en el 10" dice quién está más adelantado.</li>
+    <li><b>Log ≅ base de datos</b> ("dual"): con el log se puede reconstruir la base.</li>
+        </ul>
+</section>

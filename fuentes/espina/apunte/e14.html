@@ -1,0 +1,45 @@
+<section class="unidad" id="e14" data-titulo="Raft: funcionamiento normal">
+  <h2>14. Raft: funcionamiento normal</h2>
+
+        <div class="def"><b>Raft (Ongaro y Ousterhout, 2014):</b> algoritmo de consenso para <b>replicar un log</b> (máquina de estados replicada) tolerando fallas fail-stop de una minoría. Su objetivo de diseño explícito fue la <b>comprensibilidad</b>, no la eficiencia: Paxos (1989) es correcto pero muy difícil de entender y decide un valor por vez. Raft separa el problema en <b>elección de líder</b> + <b>replicación del log</b> (+ seguridad), con un <em>líder fuerte</em>.</div>
+        <ul>
+    <li><b>Arquitectura:</b> Raft es una biblioteca debajo de la aplicación (p. ej. un key-value determinístico). El comando es <em>opaco</em> para Raft (bytes). Cada servidor tiene la app arriba y el log abajo.</li>
+    <li><b>Flujo:</b> cliente → líder; la app le pasa el comando a Raft (<code>Start</code>); el líder lo agrega a su log y manda <code>AppendEntries</code> a todos <em>en paralelo</em>; cada follower lo persiste y responde OK.</li>
+    <li><b>Commit:</b> cuando el líder tiene la entrada en una <b>mayoría</b>, está <b>commiteada</b>: recién ahí se la pasa a la app (<em>apply</em>) y le responde al cliente. Así, si el líder muere, la entrada sobrevive en otra máquina.</li>
+    <li><b>leaderCommit:</b> el líder avisa hasta dónde está commiteado en los siguientes AppendEntries; los followers aplican hasta ahí. Una entrada no commiteada nunca se aplica.</li>
+    <li><b>Sólo dos RPCs:</b> <code>AppendEntries</code> (replica entradas, y vacío sirve de <b>heartbeat</b>; lleva el aviso de commit) y <code>RequestVote</code> (elecciones). Más <code>InstallSnapshot</code> para la compactación.</li>
+    <li><b>Garantía al recibir OK:</b> la operación está persistida en una mayoría y aplicada en el líder; sólo se pierde si falla una mayoría.</li>
+        </ul>
+        <figure class="diag">
+<svg viewBox="0 0 560 300" role="img" aria-label="Diagrama de secuencia de Raft: el cliente manda put al líder, el líder replica con AppendEntries a dos followers, con la respuesta de uno ya tiene mayoría, commitea y responde OK al cliente">
+  <g font-size="13" fill="currentColor" text-anchor="middle">
+    <text x="60" y="20">Cliente</text><text x="220" y="20">Líder</text>
+    <text x="380" y="20">Follower 1</text><text x="510" y="20">Follower 2</text>
+  </g>
+  <g stroke="var(--linea)" stroke-dasharray="4 4">
+    <line x1="60" y1="30" x2="60" y2="290"/><line x1="220" y1="30" x2="220" y2="290"/>
+    <line x1="380" y1="30" x2="380" y2="290"/><line x1="510" y1="30" x2="510" y2="290"/>
+  </g>
+  <g stroke="var(--acc)" stroke-width="1.6" fill="none">
+    <path d="M60 55 H214"/><path d="M208 50 L216 55 L208 60"/>
+    <path d="M220 100 H374"/><path d="M368 95 L376 100 L368 105"/>
+    <path d="M220 120 H504"/><path d="M498 115 L506 120 L498 125"/>
+  </g>
+  <g stroke="var(--acc2)" stroke-width="1.6" fill="none" stroke-dasharray="5 3">
+    <path d="M380 160 H226"/><path d="M232 155 L224 160 L232 165"/>
+    <path d="M220 230 H66"/><path d="M72 225 L64 230 L72 235"/>
+  </g>
+  <g font-size="12" fill="currentColor" text-anchor="middle">
+    <text x="137" y="48">put(k, v)</text>
+    <text x="220" y="82">agrega al log</text>
+    <text x="300" y="94">AppendEntries</text>
+    <text x="440" y="114">AppendEntries</text>
+    <text x="300" y="154">OK (persistido)</text>
+    <text x="220" y="196">mayoría 2 de 3: commit y apply</text>
+    <text x="137" y="224">OK</text>
+    <text x="365" y="270">el commit le llega a los followers en el próximo AppendEntries</text>
+  </g>
+</svg>
+          <figcaption>Caso feliz: el líder responde al cliente apenas una mayoría (contándose) tiene la entrada.</figcaption>
+        </figure>
+</section>

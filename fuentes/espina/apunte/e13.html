@@ -1,0 +1,28 @@
+<section class="unidad" id="e13" data-titulo="Consenso: mayorías y quórums">
+  <h2>13. Consenso: mayorías y quórums</h2>
+
+        <p>GFS dejó dos problemas: <b>no hay escrituras atómicas</b> (réplicas permanentemente distintas) ni <b>consistencia fuerte</b> (linealizabilidad), y el <b>master es un punto único de falla</b>. Replicar el master sin cuidado lleva a <b>split-brain</b>: ante una partición, cada lado acepta escrituras (x=15 de un lado, x=20 del otro) y no hay forma de reconciliar. Teorema CAP: particionada la red, la mitad que no avanza o devuelve error (pierde disponibilidad) o devuelve datos viejos (pierde consistencia).</p>
+        <div class="def"><b>Mayoría:</b> M = ⌊N/2⌋ + 1. Con <b>N impar</b>, cualquier partición deja <em>exactamente una</em> mitad con mayoría: esa asimetría permite que cada nodo decida solo si puede avanzar, sin hablar con el otro lado. N es un parámetro de configuración: no cambia cuando se caen nodos.</div>
+        <table>
+          <thead><tr><th>N</th><th>Mayoría (quórum)</th><th>Fallas toleradas</th><th>Partición 50/50</th></tr></thead>
+          <tbody>
+            <tr><td>3</td><td>2</td><td>1</td><td>imposible</td></tr>
+            <tr><td><b>4</b></td><td><b>3</b></td><td><b>1</b> (igual que 3)</td><td><b>2-2: ningún lado tiene mayoría → nadie avanza</b></td></tr>
+            <tr><td>5</td><td>3</td><td>2</td><td>imposible</td></tr>
+            <tr><td>7</td><td>4</td><td>3</td><td>imposible</td></tr>
+          </tbody>
+        </table>
+        <div class="formula">N = 2f + 1 &nbsp;⇒&nbsp; tolera f fallas &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; quórums: W + R &gt; N</div>
+        <ul>
+    <li><b>Intersección de quórums:</b> dos mayorías siempre comparten al menos un nodo. Si la escritura se confirmó en una mayoría, <b>toda mayoría contiene al menos un nodo actualizado</b>.</li>
+    <li><b>Quorum systems (Gifford):</b> W + R &gt; N garantiza que toda lectura toca un nodo con la última escritura (p. ej. N=5: W=3/R=3, W=4/R=2, W=5/R=1). Raft usa W = R = mayoría.</li>
+    <li><b>Mayoría en dos lugares:</b> para elegir líder y para commitear escrituras. Combinadas: el lado con mayoría puede elegir líder <em>y</em> tiene al menos una copia de todo lo commiteado.</li>
+    <li><b>Modelo de fallas:</b> fail-stop (nodo caído o red cortada, indistinguibles). <b>No</b> bizantinas: Raft asume que todos implementan bien el protocolo (por eso no sirve para Bitcoin).</li>
+    <li>En la práctica: N = 3, a veces 5; 7 casi nunca (más máquinas y más latencia por escritura).</li>
+        </ul>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 31/07/2026, ¿Agregar un 4º nodo a un Raft de 3?</b></p>
+            <p><b>N=3:</b> quórum 2, tolera 1 falla. <b>N=4:</b> quórum 3, tolera 1 falla. <b>No mejora la tolerancia</b>, y la empeora en la práctica: cada commit necesita 3 respuestas en vez de 2 (más latencia), hay más máquinas que pueden fallar, y una partición 2-2 deja a <b>ambos</b> lados sin mayoría: nadie puede elegir líder ni commitear (con 3 nodos cualquier partición deja un lado con mayoría).</p>
+            <p><b>Respuesta:</b> No es buena idea. Para tolerar 2 fallas hay que ir a 5 nodos (quórum 3).</p>
+          </div>
+</section>

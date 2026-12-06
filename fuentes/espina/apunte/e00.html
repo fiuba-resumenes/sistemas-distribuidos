@@ -1,0 +1,10 @@
+<section class="unidad" id="e00" data-titulo="Cómo es el coloquio">
+  <h2>00. Cómo es el coloquio</h2>
+
+        <ul>
+    <li><b>10 ítems de 1 punto.</b> Mezcla de <em>Verdadero/Falso</em> y preguntas a desarrollar, uno o dos por tema: RPC, MapReduce, replicación, GFS, Raft, linealizabilidad/ZooKeeper, cachés (Memcache), Dynamo/DynamoDB, relojes lógicos, transacciones (2PC), Spanner, mensajería (SQS/Kafka), data streams.</li>
+    <li><b>Todo V/F se justifica</b>, también los verdaderos. Un "Falso" sin el mecanismo correcto no suma.</li>
+    <li><b>Las preguntas se repiten</b> casi textuales entre fechas (2PC bloqueante, Spanner TrueTime, event time vs processing time, snapshots de Raft, leases de GFS, thundering herd, relojes vectoriales [2,0,0]/[0,2,0]/[2,2,1]). Ver <a href="#e46">§ Finales resueltos</a>.</li>
+        </ul>
+        <div class="warn"><b>Patrón de las trampas V/F:</b> el enunciado mezcla una parte cierta con una palabra absoluta falsa: "completamente atómica", "inmediatamente", "obligatoriamente", "todas sus operaciones", "siempre dentro del sistema", "cualquier operación". Buscá esa palabra y explicá el mecanismo real.</div>
+</section>

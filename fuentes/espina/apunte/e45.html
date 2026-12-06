@@ -1,0 +1,19 @@
+<section class="unidad" id="e45" data-titulo="LLMs III: clúster, flota de modelos y planificación de GPUs">
+  <h2>45. LLMs III: clúster, flota de modelos y planificación de GPUs</h2>
+
+        <p>Panorama del resto de la serie (clases 19-22). Lo central es reconocer las técnicas de la materia aplicadas a GPUs.</p>
+        <table>
+          <thead><tr><th>Tema</th><th>Idea</th><th>Ya lo vimos como</th></tr></thead>
+          <tbody>
+            <tr><td><b>Caché de prefijos</b> (Mooncake)</td><td>no tirar el KV cache al terminar: guardarlo en HBM, DRAM del clúster (RDMA) o SSD, indexado por hash encadenado de bloques. DeepSeek: 56% de los tokens de entrada salieron del caché en disco.</td><td>jerarquía de caché, hit ratio</td></tr>
+            <tr><td><b>Router consciente del prefijo</b></td><td>mandar cada pedido a la réplica que ya tiene su prefijo sin sobrecargarla. En ronda y menor carga ignoran el caché; sticky por sesión es hash mod N (si cae una réplica, casi todas las sesiones se mudan).</td><td>consistent hashing, load balancing</td></tr>
+            <tr><td><b>Prefill / decode desagregados</b></td><td>tienen necesidades opuestas: separarlos en tiempo (prefill en pedazos) o en espacio (pools distintos que se pasan el KV cache).</td><td>dimensionar subsistemas en serie (Little)</td></tr>
+            <tr><td><b>Arranque en frío</b> (ServerlessLLM)</td><td>cargar decenas de GB de pesos: checkpoints en DRAM/SSD locales, formato por GPU leído de corrido, arrancar donde está el checkpoint, migración en vivo o desalojo.</td><td>llevar el cómputo a los datos (MapReduce)</td></tr>
+            <tr><td><b>Keep-alive</b></td><td>cuánto mantener cargado un modelo ocioso.</td><td>TTL de un caché</td></tr>
+            <tr><td><b>S-LoRA</b></td><td>miles de fine-tunes como adaptadores chicos (W + A,B) sobre un modelo base, en un mismo lote.</td><td>multi-tenant</td></tr>
+            <tr><td><b>Planificar GPUs</b> (Philly, Tiresias)</td><td>un trabajo distribuido necesita todas sus GPUs a la vez (<em>gang scheduling</em>; sin él, deadlock), localidad vs fragmentación, prioridad sin conocer duraciones (2D-LAS).</td><td>deadlock, SRTF, fragmentación</td></tr>
+            <tr><td><b>Bucle de RL</b> (HybridFlow)</td><td>generar (decode) → puntuar → entrenar, una y otra vez; la respuesta más larga frena el paso; RL asincrónico con <em>staleness</em> acotada.</td><td>barreras, parameter server con SSP</td></tr>
+          </tbody>
+        </table>
+        <div class="idea"><b>Sobre el examen:</b> ninguno de los 7 finales disponibles tiene preguntas de LLMs (la clase es nueva). Si aparece algo, lo probable es prefill vs decode, el KV cache, batching continuo y PagedAttention como paginación.</div>
+</section>

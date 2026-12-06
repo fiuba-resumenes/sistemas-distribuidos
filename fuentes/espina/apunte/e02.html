@@ -1,0 +1,15 @@
+<section class="unidad" id="e02" data-titulo="Cliente-servicio, HTTP y load balancers">
+  <h2>02. Cliente-servicio, HTTP y load balancers</h2>
+
+        <ul>
+    <li><b>Cliente-servicio:</b> asimetría semántica: el cliente pide (<b>request</b>) y el servicio responde (<b>response</b>). Contrasta con <b>peer to peer</b>, donde todos los nodos corren el mismo código y a lo sumo toman roles temporales (p. ej. Raft).</li>
+    <li><b>Marshalling / serialización:</b> convertir una estructura del lenguaje a bytes para mandarla (y al revés). Cada interacción repite la terna <em>mandar → esperar respuesta → convertir</em>.</li>
+    <li><b>Aplicación web real:</b> muchos servidores HTTP idénticos detrás de un <b>load balancer</b> (un nodo especial que sólo redirige tráfico, el socket del cliente es con él). La base de datos queda como punto único de falla.</li>
+    <li><b>Escalar la base:</b> master-slave (escrituras al master, réplicas de lectura detrás de otro balanceador), o el cliente recibe la lista de réplicas y elige.</li>
+        </ul>
+        <div class="def"><b>Lo que hay que retener:</b> balancear carga es fácil sobre nodos <b>stateless</b> (todos idénticos, cualquiera responde). Sobre nodos con <b>estado</b> es el problema difícil de toda la materia: replicación, consistencia, consenso.</div>
+        <figure class="diag">
+          <img src="img/clase-01_load-balancer.svg" alt="Cliente conectado a un load balancer que reparte a varios servidores HTTP, que a su vez consultan una base de datos">
+          <figcaption>Cliente → load balancer → servidores HTTP stateless → base de datos.</figcaption>
+        </figure>
+</section>

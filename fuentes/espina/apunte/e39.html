@@ -1,0 +1,27 @@
+<section class="unidad" id="e39" data-titulo="Watermarks">
+  <h2>39. Watermarks</h2>
+
+        <div class="def"><b>Watermark (low watermark):</b> una marca de <b>event time</b> W con la garantía (o estimación) de que <b>no van a llegar más eventos con event time menor a W</b>. Cuando el watermark pasa el borde de una ventana, la ventana se puede <b>cerrar y emitir</b>. Va avanzando con el tiempo.</div>
+        <ul>
+    <li><b>Delay fijo</b> (idea 1): W = ahora − 10 min. Arbitrario: si es chico se pierden eventos; si es grande, se espera de más.</li>
+    <li><b>Lo informa la fuente</b> (idea 2, la del paper).</li>
+    <li><b>Exacto vs heurístico:</b> exacto si sale de garantías del sistema (p. ej. Kafka con timestamps de append monótonos por partición); heurístico si se estima.</li>
+    <li><b>Gráfico event time vs processing time:</b> la diagonal es el procesamiento perfecto; los eventos reales quedan atrasados respecto de ella y el watermark es una curva por debajo que marca hasta dónde ya está todo.</li>
+        </ul>
+        <div class="formula">W<sub>global</sub> = min( W<sub>partición 1</sub>, …, W<sub>partición n</sub> ) &nbsp;&nbsp;&nbsp; W<sub>partición</sub> = timestamp del último evento visto (monótono)</div>
+        <div class="riesgo"><b>Por qué el mínimo y no el máximo:</b> cada partición es monótona, así que en <em>esa</em> partición no llegará nada anterior a su último timestamp. Pero la partición más lenta todavía puede traer eventos viejos. Si el watermark global fuera el <b>máximo</b>, se cerrarían ventanas para las que la partición lenta todavía tiene eventos pendientes: se perderían o llegarían tarde (resultados incorrectos). El <b>mínimo</b> es el único valor que vale para todas a la vez (el de la fuente más lenta).</div>
+        <ul>
+    <li><b>Propagación por el grafo:</b> el watermark de un cómputo es el mínimo entre su trabajo pendiente más viejo y los watermarks de sus fuentes → W(A) ≥ W(B) ≥ W(C) a lo largo del pipeline; cada etapa le suma su atraso.</li>
+    <li><b>Autoridad de watermarks:</b> en MillWheel, los nodos reportan su watermark por rango de claves a un servicio central, que calcula el mínimo por cómputo y se lo informa a los suscriptos (Flink, en cambio, lo manda junto con los datos).</li>
+    <li><b>Métrica:</b> el atraso del watermark de cada etapa respecto del tiempo real muestra qué etapa es lenta.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Final 01/07/2026, V/F</b></p>
+            <p>"Con un stream de varias particiones, el watermark global es el máximo de los watermarks de cada partición."</p>
+            <p><b>Respuesta:</b> FALSO. Es el <b>mínimo</b>. Un watermark garantiza que no llegará nada más viejo; sólo el mínimo cumple eso para todas las particiones. Con el máximo, la partición más atrasada podría traer eventos anteriores a ventanas ya cerradas.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 22/07/2026, ¿Qué es un watermark y por qué el mínimo?</b></p>
+            <p><b>Respuesta:</b> Es una cota en event time que indica que ya no llegarán eventos con timestamp menor (completitud del input hasta ese punto). Resuelve el problema concreto de <b>cuándo cerrar una ventana</b> en un stream desordenado e infinito sin esperar de más ni cerrar antes de tiempo. El global es el mínimo porque cada partición avanza a su ritmo: la más lenta todavía puede entregar eventos viejos, y tomar el máximo haría cerrar ventanas incompletas.</p>
+          </div>
+</section>

@@ -1,0 +1,20 @@
+<section class="unidad" id="e37" data-titulo="SNS y Kafka">
+  <h2>37. SNS y Kafka</h2>
+
+        <h3 id="e37-sns-publisher-subscriber">SNS (publisher-subscriber)</h3>
+        <ul>
+    <li><code>subscribe(topic, protocol, endpoint)</code> (sqs, lambda, http, email, sms) y <code>publish(topic, msg)</code> → <b>fan-out</b> a todos los suscriptores, por <b>push</b>. Resuelve el caso que una cola no puede: varios sistemas con lógicas distintas que deben procesar el mismo evento.</li>
+    <li><b>Problema del push:</b> suscriptores caídos o lentos → reintentos / cola de retry.</li>
+    <li><b>Patrón fan-out + buffer:</b> SNS → una <b>cola SQS por suscriptor</b> → los workers del suscriptor consumen a su ritmo (y se reparten la carga).</li>
+    <li>Por dentro podría armarse con piezas conocidas: frontend + cola interna + flota de notifiers + base de suscripciones.</li>
+        </ul>
+        <h3 id="e37-kafka-log-particionado">Kafka (log particionado)</h3>
+        <div class="def"><b>Kafka (Kreps, Narkhede y Rao, LinkedIn, 2011):</b> los mensajes <b>no se borran al consumirse</b>: se agregan a un log persistente (con retención, p. ej. una semana). Cada consumidor guarda su <b>offset</b> y puede releer. El fan-out es trivial: muchos consumidores sobre el mismo log.</div>
+        <ul>
+    <li><b>Topic</b> = log, dividido en <b>particiones</b> repartidas entre brokers (escalabilidad). <code>send(topic, key, payload)</code>: la partición sale de <code>hash(key) mod #particiones</code>.</li>
+    <li><b>Orden sólo dentro de una partición</b>, nunca global en el topic. Elegir la key del negocio (p. ej. user id) para que los eventos de una entidad queden ordenados. Cambiar la cantidad de particiones reubica claves (por eso se fija al crear el topic).</li>
+    <li><b>Consumer group:</b> una aplicación; sus consumidores se reparten las particiones. Una partición la lee <b>un solo</b> consumidor del grupo (si no, leerían lo mismo); conviene tener más particiones que consumidores. Un <b>coordinador</b> asigna particiones y rebalancea si entra o sale un consumidor (antes con ZooKeeper; hoy integrado en Kafka).</li>
+    <li><b>Tolerancia a fallas:</b> primary-backup por partición (líder + followers); el líder commitea cuando todas las réplicas en sincronía confirmaron (sin quórum de mayoría); el consumidor sólo ve hasta el <em>high-watermark</em>.</li>
+        </ul>
+        <div class="idea"><b>Moraleja:</b> los sistemas de mensajería son casos especiales de storage: guardan mensajes en una cola, un tópico o un log, con distintas reglas de borrado y orden.</div>
+</section>

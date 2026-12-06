@@ -1,0 +1,23 @@
+<section class="unidad" id="e31" data-titulo="Spanner: TrueTime, start rule y commit wait">
+  <h2>31. Spanner: TrueTime, start rule y commit wait</h2>
+
+        <div class="riesgo"><b>Problema de los relojes físicos:</b> no se pueden sincronizar exactamente (clock skew no medible, ver <a href="#e22">§ relojes</a>). Con MVCC, un <b>lector con reloj atrasado</b> elige un timestamp en el pasado y no ve una escritura que ya se confirmó (escribo x=1 en 0, x=2 en 10, leo con reloj en 5 → obtengo 1): rompe la linealizabilidad. Un lector adelantado sólo espera más (safe time).</div>
+        <div class="def"><b>TrueTime:</b> el tiempo deja de ser un escalar y pasa a ser un <b>intervalo</b>. <code>TT.now()</code> devuelve <code>[earliest, latest]</code> con la garantía de que el tiempo real absoluto está adentro. También <code>TT.after(t)</code> (t ya pasó seguro) y <code>TT.before(t)</code>. La incertidumbre ε se mantiene chica (≈ 1-7 ms, en promedio ~4 ms) con <b>time masters</b> con GPS y relojes atómicos en cada data center: los servidores sincronizan cada 30 s y el intervalo se ensancha por el drift del cuarzo (200 µs/s) entre sincronizaciones.</div>
+        <table>
+          <thead><tr><th>Regla</th><th>Qué hace</th><th>Por qué</th></tr></thead>
+          <tbody>
+            <tr><td><b>Lecturas</b></td><td>timestamp = <code>TT.now().latest</code></td><td>garantizado en el futuro del tiempo real → ve todo lo commiteado antes (con earliest podría quedar antes de una escritura ya confirmada)</td></tr>
+            <tr><td><b>Start rule</b> (escrituras)</td><td>al empezar el commit, el coordinador elige s = <code>TT.now().latest</code> (y mayor que cualquier timestamp que ya asignó)</td><td>s no puede ser del pasado (reescribiría lo que un snapshot read ya vio)</td></tr>
+            <tr><td><b>Commit wait</b></td><td>esperar hasta que <code>TT.after(s)</code> sea verdadero (earliest &gt; s) y recién ahí hacer visible el commit y responder al cliente</td><td>garantiza que s ya pasó en tiempo real: cualquier transacción que empiece después tendrá un timestamp mayor y verá la escritura</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Costos:</b> dos esperas: el <em>commit wait</em> en escrituras (≈ 2ε, unos milisegundos) y el <em>safe time</em> en lecturas. Por eso importa achicar ε: los relojes atómicos/GPS no son conceptualmente necesarios (con relojes comunes y ε grande funcionaría), pero hacen las esperas cortas.</li>
+    <li><b>Resultado:</b> read-only sin locks, desde la réplica local, con snapshot isolation y linealizables; read-write serializables con external consistency, en un sistema distribuido globalmente.</li>
+        </ul>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 31/07/2026, Relojes físicos y TrueTime</b></p>
+            <p><b>Problema:</b> los relojes de distintas máquinas nunca están exactamente sincronizados y el desvío no se puede medir con exactitud (la latencia de red es variable y asimétrica). Si se ordena por timestamps físicos, un evento posterior puede recibir un timestamp menor: una lectura con reloj atrasado no ve una escritura ya confirmada (no linealizable), o se invierte el orden causal.</p>
+            <p><b>Respuesta:</b> Spanner propone <b>TrueTime</b>: <code>TT.now()</code> devuelve un intervalo [earliest, latest] que contiene con garantía el tiempo real, con incertidumbre de pocos ms gracias a GPS y relojes atómicos. Las lecturas usan <code>latest</code>; las escrituras toman s = <code>latest</code> al empezar el commit (start rule) y esperan hasta que <code>TT.after(s)</code> (commit wait) antes de hacerlas visibles. Así, si T1 commitea antes que T2 empiece, s1 &lt; s2: <b>external consistency</b>. El costo es esperar ≈ 2ε por commit.</p>
+          </div>
+</section>

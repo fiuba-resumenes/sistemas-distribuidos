@@ -1,0 +1,19 @@
+<section class="unidad" id="er05" data-titulo="Raft">
+  <h2>05. Raft</h2>
+
+        <ul>
+    <li><b>Objetivo: comprensibilidad</b> (no eficiencia). Líder fuerte; RPCs: AppendEntries (también heartbeat) y RequestVote.</li>
+    <li><b>Commit:</b> entrada en una <b>mayoría</b> → commiteada → se aplica y se responde. Sólo se cuentan réplicas de entradas del término actual.</li>
+    <li><b>Elección:</b> vence el timeout → candidato, término+1, se vota, RequestVote. Un voto por término (persistido). <b>Término mayor visto → actualizar y volver a follower.</b></li>
+    <li><b>Split vote:</b> varios candidatos a la vez, nadie llega a mayoría → <b>timeouts aleatorios</b>.</li>
+    <li><b>Election restriction:</b> votar sólo si el candidato tiene <b>último término mayor</b>, o igual término y log al menos igual de largo.</li>
+    <li><b>Sincronización:</b> prevLogIndex/prevLogTerm; si no coincide, rebobinar; el follower <b>borra lo conflictivo y copia lo del líder</b> (nunca era commiteado).</li>
+    <li><b>Fast backup:</b> el follower rechaza con XTerm (término en conflicto), XIndex (primer índice de ese término) y XLen (largo de su log). Log corto → nextIndex = XLen; el líder no tiene XTerm → nextIndex = XIndex; lo tiene → último índice de XTerm en el líder + 1. Si el nextIndex cae dentro del snapshot → InstallSnapshot.</li>
+    <li><b>Persistir</b> currentTerm, votedFor y log <b>antes</b> de responder.</li>
+    <li><b>Snapshots:</b> <b>cada servidor</b> compacta por su cuenta el prefijo <b>commiteado y aplicado</b>; InstallSnapshot sólo para followers muy atrasados.</li>
+        </ul>
+        <table>
+          <thead><tr><th>N</th><th>Quórum</th><th>Tolera</th></tr></thead>
+          <tbody><tr><td>3</td><td>2</td><td>1</td></tr><tr><td>4</td><td>3</td><td>1 (y 2-2 bloquea)</td></tr><tr><td>5</td><td>3</td><td>2</td></tr></tbody>
+        </table>
+</section>

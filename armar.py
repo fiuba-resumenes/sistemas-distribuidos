@@ -15,7 +15,7 @@ sys.path.insert(0, str(RAIZ / "fuentes"))
 from motor_apuntes.armar import construir
 import armar_autoevaluacion
 import armar_glosario
-from materia import CFG, CFG_RESUMEN
+from materia import CFG, CFG_RESUMEN, CFG_ESPINA, CFG_ESPINA_REPASO
 
 if __name__ == "__main__":
     rc = armar_autoevaluacion.main()
@@ -23,4 +23,8 @@ if __name__ == "__main__":
     rc = max(rc, construir(CFG, frag_dir=RAIZ / "fuentes" / "sintesis", out_dir=RAIZ))
     rc = max(rc, construir(CFG_RESUMEN, frag_dir=RAIZ / "fuentes" / "resumen",
                             out_dir=RAIZ / "resumen"))
+    rc = max(rc, construir(CFG_ESPINA, frag_dir=RAIZ / "fuentes" / "espina" / "apunte",
+                            out_dir=RAIZ / "espina"))
+    rc = max(rc, construir(CFG_ESPINA_REPASO, frag_dir=RAIZ / "fuentes" / "espina" / "repaso",
+                            out_dir=RAIZ / "espina" / "repaso"))
     sys.exit(rc)

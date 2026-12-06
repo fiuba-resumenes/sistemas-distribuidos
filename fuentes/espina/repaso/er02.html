@@ -1,0 +1,11 @@
+<section class="unidad" id="er02" data-titulo="MapReduce">
+  <h2>02. MapReduce</h2>
+
+        <ul>
+    <li><b>map(k1,v1) → list(k2,v2)</b>; <b>reduce(k2, list(v2))</b>. Se agrupa por la clave intermedia.</li>
+    <li><b>Shuffle:</b> cada mapper aplica <code>hash(k2) mod R</code> (determinístico, sin coordinarse) → misma clave, mismo reducer. Reducer: sort/merge y reduce por clave.</li>
+    <li><b>Reduce empieza cuando terminaron todos los maps</b> (cualquiera puede emitir otra ocurrencia de la clave).</li>
+    <li><b>Fallas:</b> el coordinador re-ejecuta las tareas del worker caído (maps completados incluidos: su output estaba en disco local). Requiere <b>map y reduce determinísticos</b> y sin efectos laterales. Outputs atómicos (una versión por map, rename en GFS). <b>No hay 2PC.</b></li>
+    <li><b>Backup tasks:</b> al final se duplican las tareas lentas (stragglers). Localidad: maps donde está el chunk de GFS.</li>
+        </ul>
+</section>

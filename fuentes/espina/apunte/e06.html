@@ -1,0 +1,66 @@
+<section class="unidad" id="e06" data-titulo="MapReduce">
+  <h2>06. MapReduce</h2>
+
+        <div class="def"><b>MapReduce (Dean y Ghemawat, Google, 2004):</b> modelo de programación donde el programador escribe sólo una función <b>map</b> (transformación) y una <b>reduce</b> (agregación), y el sistema se encarga automáticamente de distribuir, paralelizar y tolerar fallas sobre un clúster de commodity hardware. Nació para reconstruir el pipeline de indexación de la web.</div>
+        <div class="formula">map(k1, v1) → list(k2, v2) &nbsp;&nbsp;&nbsp; reduce(k2, list(v2)) → list(v2)</div>
+        <ul>
+    <li><b>Clave intermedia (k2):</b> el primer valor del par que emite map. Es lo que MapReduce usa para <b>agrupar</b>: todas las ocurrencias de una misma k2 van a la misma invocación de reduce. La clave de entrada (k1) casi no se usa.</li>
+    <li><b>Ejemplo canónico:</b> contar palabras. map emite <code>(palabra, 1)</code> por cada ocurrencia; reduce suma los unos de cada palabra.</li>
+    <li><b>Jobs lógicos vs nodos físicos:</b> M mappers (uno por input/split de 16-64 MB), R reducers y N nodos son independientes. Típicamente M ≫ N (paper: M = 200.000, R = 5.000, 2.000 máquinas). Muchas tareas chicas por worker → mejor balanceo dinámico y recuperación más rápida. El mismo clúster primero mapea y después reduce.</li>
+        </ul>
+        <figure class="diag">
+          <img src="img/clase-02_flujo-map-reduce.svg" alt="Tres inputs entran a tres funciones map, los pares se agrupan por clave intermedia y cada grupo entra a una función reduce">
+          <figcaption>Map emite pares; se agrupan por clave intermedia; cada grupo va a un reduce.</figcaption>
+        </figure>
+
+        <h3 id="e06-shuffle-como-todos-los-mappers-mandan-la">Shuffle: cómo todos los mappers mandan la misma clave al mismo reducer</h3>
+        <div class="formula">reducer(k) = hash(k) mod R</div>
+        <ul>
+    <li><b>Shuffle ("el reparto"):</b> fase entre map y reduce donde cada mapper reparte sus pares entre los R reducers. De cada mapper salen claves para todos los reducers.</li>
+    <li><b>Quién decide:</b> los mappers, <b>sin coordinarse</b>: todos aplican la <em>misma función de partición determinística</em> (hash, p. ej. MD5, + módulo R, como una hash table). Misma clave → mismo hash → mismo bucket → mismo reducer. El usuario puede dar su propia función (p. ej. <code>hash(Hostname(url)) mod R</code>).</li>
+    <li><b>Mapper por dentro:</b> input → map → hash mod R → R archivos en disco local (<code>M1_R1</code>, <code>M1_R2</code>…), cada uno ordenado por clave. Hay <b>M×R</b> archivos intermedios (como mínimo).</li>
+    <li><b>Reducer por dentro:</b> recibe un archivo de cada mapper, hace <b>sort</b> (o merge, si ya venían ordenados) para que queden contiguas todas las instancias de cada clave, y llama a reduce una vez por clave con un <em>iterador</em> (por si la lista no entra en memoria).</li>
+    <li><b>Desacople:</b> el mapper sólo conoce R (cantidad), no dónde están los reducers. El <b>coordinador</b> es "el conducto" por el que se propaga la ubicación de los archivos intermedios.</li>
+        </ul>
+        <figure class="diag">
+          <img src="img/clase-02_shuffle-mappers-reducers.svg" alt="Tres mappers, cada uno enviando pares a los dos reducers">
+          <figcaption>Shuffle: cada mapper le manda a cada reducer su partición.</figcaption>
+        </figure>
+        <div class="warn"><b>Reduce no puede empezar antes de que terminen todos los maps:</b> un reducer tiene que agregar <em>todas</em> las apariciones de cada clave, y cualquier mapper que todavía no terminó puede emitir otra más. La copia de archivos puede adelantarse, pero aplicar <code>reduce</code> sobre una clave no.</div>
+
+        <h3 id="e06-arquitectura-y-localidad">Arquitectura y localidad</h3>
+        <ul>
+    <li><b>Coordinador (master)</b> + muchos <b>workers</b> genéricos. El coordinador arma el plan (fase map, después fase reduce), asigna tareas, y sigue a los workers con <b>heartbeats</b> (paper: el master hace ping periódico).</li>
+    <li><b>Localidad de datos:</b> el mayor costo es la red. Los workers corren en los mismos nodos que los <b>chunk servers de GFS</b>; el coordinador asigna cada map a una máquina que ya tiene una réplica de ese chunk (GFS guarda 3 copias) → el input se lee del disco local. Es <em>best effort</em>. El output de reduce también se escribe en GFS. El shuffle sí cruza la red (inevitable).</li>
+        </ul>
+
+        <h3 id="e06-tolerancia-a-fallas-re-ejecutar">Tolerancia a fallas: re-ejecutar</h3>
+        <div class="def"><b>Estrategia:</b> si un worker deja de responder, el coordinador <b>reasigna sus tareas</b> a otro. Funciona porque cada tarea se puede ejecutar más de una vez sin cambiar el resultado. <b>No hay two-phase commit</b>: la garantía sale del determinismo + commits atómicos de los outputs.</div>
+        <ul>
+    <li><b>Requisito:</b> map y reduce deben ser <b>funciones determinísticas</b> de su input: sin números aleatorios, sin E/S externa (red, consola), sin estado. Así, con funciones determinísticas, la ejecución distribuida produce <em>la misma salida que una ejecución secuencial sin fallas</em>.</li>
+    <li><b>Asimetría:</b> si cae un worker, sus maps <em>ya completados</em> se re-ejecutan (su output estaba en el disco local de la máquina caída); sus reduces completados no (el output ya está en GFS).</li>
+    <li><b>Outputs atómicos:</b> el coordinador toma <b>una sola versión</b> de cada map (ignora el aviso de un duplicado). El reducer escribe a un archivo temporal en GFS y al final hace <b>rename atómico</b>; si dos copias terminan, el rename deja una sola.</li>
+    <li><b>Backup tasks (ejecución especulativa):</b> cerca del final, el coordinador lanza copias de las tareas que siguen en curso (<em>stragglers</em>, p. ej. disco degradado de 30 a 1 MB/s) y se queda con la primera que termine.</li>
+    <li><b>Falla del coordinador:</b> se aborta y se reinicia el job entero. Mitigable con checkpoints periódicos del estado del master, pero no lo implementaron (es un solo master, falla poco).</li>
+        </ul>
+        <div class="examen">
+            <p><b>Finales 16/12/2025 y 12/08/2026, V/F</b></p>
+            <p>"La estrategia principal de tolerancia a fallas de MapReduce para obtener el mismo resultado que una ejecución secuencial es un two-phase commit sobre las salidas de map y reduce."</p>
+            <p><b>Respuesta:</b> FALSO. Es la re-ejecución de tareas, que funciona porque map y reduce son determinísticas, más commits atómicos de los outputs: el master acepta una sola finalización por map y el reducer hace rename atómico del archivo temporal en GFS. No hay 2PC.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 11/02/2026, V/F</b></p>
+            <p>"MapReduce particiona las claves intermedias en R piezas de forma completamente aleatoria, sin usar el valor de la clave."</p>
+            <p><b>Respuesta:</b> FALSO. La partición es una función determinística <em>de la clave</em> (por defecto <code>hash(key) mod R</code>). Si fuera aleatoria, las ocurrencias de una misma clave terminarían en reducers distintos y nadie podría agregarlas. El balance sale de que el hash dispersa bien, no de aleatoriedad.</p>
+          </div>
+        <div class="examen">
+            <p><b>Finales 15/07/2026 y 31/07/2026, V/F</b></p>
+            <p>"Los reducers pueden empezar a aplicar reduce sobre las claves ya recibidas aunque queden mappers ejecutando."</p>
+            <p><b>Respuesta:</b> FALSO. Un mapper que todavía no terminó puede emitir más valores para esa clave; reduce tiene que ver la lista completa. La fase de reduce empieza cuando terminaron todos los maps.</p>
+          </div>
+        <div class="examen">
+            <p><b>Final 01/07/2026, Fallas de workers</b></p>
+            <p>¿Cómo maneja MapReduce las fallas de los workers y qué deben cumplir map y reduce?</p>
+            <p><b>Respuesta:</b> El coordinador detecta la falla por heartbeat/ping y reasigna sus tareas (maps completados incluidos, porque su output estaba en disco local). Map y reduce deben ser determinísticas, sin efectos laterales ni estado, para que re-ejecutarlas dé el mismo resultado; los outputs se publican atómicamente (una versión por map, rename en GFS para reduce).</p>
+          </div>
+</section>
