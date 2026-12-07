@@ -16,7 +16,11 @@
               <tr><td>Item máximo en DynamoDB</td><td>400 KB</td></tr>
               <tr><td>Spanner read-only / 2PC</td><td>≈ 99,7% de las transacciones / 10-100 ms</td></tr>
               <tr><td>TrueTime ε</td><td>≈ 1-7 ms (promedio ~4); sync cada 30 s; drift 200 µs/s</td></tr>
-              <tr><td>Commit wait</td><td>≈ 2ε</td></tr>
+              <tr><td>Commit wait</td><td>≈ 2ε (≈ 5 ms medidos)</td></tr>
+              <tr><td>Spanner: read-only / commit F1 un sitio / multisitio</td><td>1,4 ms / 72,3 ms / 103 ms</td></tr>
+              <tr><td>Transacción DynamoDB sobre 3 grupos</td><td>12 mensajes + ledger (un put suelto: 1 ida y vuelta)</td></tr>
+              <tr><td>Merkle tree, 1 millón de filas / gossip, 1.024 nodos</td><td>~40 hashes (≈ 1 KB) / 10 rondas</td></tr>
+              <tr><td>SLA 99,99%</td><td>53 min de caída por año</td></tr>
               <tr><td>Lease de memcache</td><td>un token por clave cada 10 s</td></tr>
               <tr><td>Hit ratio de ejemplo</td><td>98% → ×50 de capacidad</td></tr>
               <tr><td>Bitcoin</td><td>~10 min por bloque, ajuste cada 2016 bloques</td></tr>

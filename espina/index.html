@@ -2235,8 +2235,10 @@
     <li><b>Sloppy quorum:</b> si nodos de la preference list no responden, se usan los <em>siguientes sanos del anillo</em> en vez de fallar. Mantiene la disponibilidad de escritura, pero dos quórums ya no tienen por qué solaparse → lecturas viejas o conflictos (contrato aceptado).</li>
     <li><b>Hinted handoff:</b> la réplica que debía ir a S3 (caído) se escribe en S4 con una <em>pista</em> ("esto es de S3"). S4 la guarda aparte y se la entrega cuando S3 vuelve. Hipótesis de diseño: <b>la mayoría de las fallas son temporales</b> (router saturado, no disco quemado).</li>
     <li><b>Anti-entropy con Merkle trees:</b> para fallas permanentes, las réplicas comparan sus datos con un árbol de hashes (hojas = hash de cada clave; cada nodo interno = hash de sus hijos). Si las raíces coinciden, son iguales; si no, se baja sólo por las ramas distintas → se encuentran las claves que difieren transfiriendo O(log n) hashes, no toda la tabla.</li>
+    <li><b>Escala de la ganancia:</b> para comparar dos tablas de un millón de filas, la fuerza bruta transfiere 2 millones de filas; con Merkle trees, unos 40 hashes (≈ 1 KB) en log₂ 10⁶ ≈ 20 niveles.</li>
     <li><b>Gossip (membresía):</b> cada T segundos un nodo elige un peer al azar e intercambian su visión del anillo (miembros y tokens), incluida la información que les llegó de otros (push-pull). Se propaga como una epidemia: converge en O(log n) rondas, sin servicio central. Alternativa: un servicio de configuración (ZooKeeper). Un nodo nuevo conocido sólo por algunos es como una falla temporal: lo absorben los mecanismos anteriores.</li>
-    <li><b>Descendientes:</b> Cassandra (Facebook) y la implementación de LinkedIn (Voldemort); Cassandra sigue usando gossip.</li>
+    <li><b>Escala del gossip</b> (Demers, 1987): cada ronda duplica los informados (1 → 2 → 4 → 8): 1.024 nodos convergen en 10 rondas (10 s con T = 1 s) y un millón en 20.</li>
+    <li><b>Descendientes:</b> Cassandra (Facebook: la arquitectura de Dynamo con el modelo de datos de BigTable, y sigue usando gossip), Riak (la implementación más fiel al paper) y la de LinkedIn.</li>
         </ul>
 
     </section>
@@ -2249,6 +2251,7 @@
 
         <ul class="study-list">
     <li><b>Servicio cloud:</b> <em>fully managed</em> (el proveedor opera, escala, parchea y repara), <em>multi-tenant</em> (todos los clientes comparten el sistema, aislados), API con <b>SLA</b> (disponibilidad y latencia, con devolución de dinero), escala "ilimitada"/elástica, cobro por uso (storage + requests) → metering y billing.</li>
+    <li><b>Costos del modelo:</b> en multi-tenant aparece el <em>noisy neighbor</em> (un cliente que degrada a los demás). La disponibilidad se mide en nueves: 99,99% del año deja 53 minutos de caída tolerada; si no se cumple, se devuelve un porcentaje de lo facturado.</li>
     <li><b>Modelo:</b> tablas con items y atributos; la <b>partition key</b> se hashea para shardear (opcional sort key).</li>
     <li><b>Sin anillo ni consistent hashing:</b> el espacio del hash (0 a 2¹²⁸−1) se divide en <b>rangos</b>; el <b>partition metadata system</b> (una base aparte) guarda rango → grupo de storage nodes.</li>
     <li><b>Request router:</b> autentica, consulta la metadata (cacheada) y reenvía al grupo.</li>
@@ -2258,6 +2261,17 @@
     <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
     <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
         </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>Dynamo (paper, 2007)</th><th>DynamoDB (servicio cloud)</th></tr></thead>
+          <tbody>
+            <tr><td>Ubicación de las claves</td><td>anillo con consistent hashing</td><td>rangos de hash en el partition metadata system</td></tr>
+            <tr><td>Réplicas</td><td>preference list (las siguientes del anillo)</td><td>grupo de replicación fijo de 3 storage nodes</td></tr>
+            <tr><td>Escrituras</td><td>sin líder, sloppy quorum</td><td>líder con Multi-Paxos</td></tr>
+            <tr><td>Versiones</td><td>relojes vectoriales, versiones concurrentes</td><td>un orden único por partición (el log)</td></tr>
+            <tr><td>Membresía</td><td>gossip</td><td>centralizada (partition metadata + auto-admin)</td></tr>
+            <tr><td>Operación</td><td>la de cada equipo que lo despliega</td><td>servicio cloud multi-tenant</td></tr>
+          </tbody>
+        </table></div>
         <div class="callout exam">
             <p><b>Final 31/07/2026, V/F</b></p>
             <p>"DynamoDB hereda de Dynamo el anillo de consistent hashing y el request router recorre el anillo para encontrar la partición."</p>
@@ -2286,6 +2300,16 @@
         
           <div class="callout"><b>Pesimista: two-phase locking (2PL, Gray 1976).</b> Antes de leer/escribir un dato se toma su lock. <em>Growing</em>: sólo se adquieren; <em>shrinking</em>: sólo se liberan. <b>Strict/riguroso:</b> se liberan <b>después del commit</b> → serializable. Los clientes esperan; puede haber <b>deadlock</b>. En distribuido, cada participante guarda los locks de sus datos.</div>
           <div class="callout blue"><b>Optimista (OCC):</b> no hay locks ni espera (no hay deadlock): se asume que no habrá conflicto y se <b>valida antes de escribir</b>; si hubo conflicto, se aborta y <b>reintenta</b>. Ej.: versión en ZooKeeper, <em>timestamp ordering</em> en DynamoDB. Conviene cuando hay poca contención.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>Pesimista</th><th>Optimista</th></tr></thead>
+          <tbody>
+            <tr><td>Mecanismo</td><td>locks: 2PL (Gray, 1976)</td><td>sin locks (Kung y Robinson, 1981)</td></tr>
+            <tr><td>Ante un conflicto</td><td>se espera</td><td>abort y retry</td></tr>
+            <tr><td>Chequeo</td><td>al pedir el lock</td><td>antes de escribir</td></tr>
+            <tr><td>Deadlock</td><td>posible</td><td>imposible: nadie espera</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Locks en un sistema distribuido:</b> el lock vive en el servidor que tiene el dato; cada participante guarda sus locks y quién los tomó, con granularidad por registro (se bloquea la fila, no la tabla). Un servicio central de locks es menos común. Spanner usa este esquema.</p>
 
     </section>
 
@@ -2336,6 +2360,7 @@
         <div class="callout danger"><b>Por qué 2PC puede bloquearse para siempre:</b> si el coordinador se cae después de que un participante votó OK (y no persistió la decisión o no vuelve), el participante no puede usar un timeout: si aborta, quizás el coordinador alcanzó a mandar COMMIT a otro (ticket emitido, asiento sin reservar); si commitea, quizás otro votó NO y se abortó. Ni siquiera preguntar a los demás alcanza si todos están <em>prepared</em>. Resultado: participantes bloqueados con los <b>locks tomados</b> indefinidamente, y todas las transacciones que necesiten esos datos también se traban.</div>
         <ul class="study-list">
     <li><b>El coordinador debe ser tolerante a fallas:</b> persiste su estado (quién votó qué, decisión) antes de mandar el primer COMMIT, para que otro coordinador pueda retomar.</li>
+    <li><b>Reintentar es seguro, contradecirse no:</b> mandar dos veces el mismo COMMIT es inofensivo; lo que rompe la atomicidad es que unos participantes reciban COMMIT y otros ABORT (p. ej. un coordinador que perdió su estado y "decide" de nuevo).</li>
     <li><b>2PC no mejora la disponibilidad:</b> requiere que <b>todos</b> los participantes respondan (no una mayoría como Raft). Un solo participante caído impide commitear; un coordinador caído bloquea. Raft replica <em>lo mismo</em> para disponibilidad; 2PC coordina <em>cosas distintas</em> para atomicidad.</li>
     <li><b>Mitigaciones en sistemas estudiados:</b> DynamoDB (estado del coordinador en un <em>ledger</em> + <em>recovery manager</em> que retoma transacciones trabadas) y Spanner (coordinador y participantes son <b>grupos Paxos replicados</b>: la caída de una máquina no bloquea).</li>
         </ul>
@@ -2371,18 +2396,20 @@
     <li><b>Problema:</b> una transacción toca claves de distintos <b>grupos de replicación</b> (rangos distintos): hay que escribir en todos o en ninguno.</li>
     <li><b>API acotada:</b> <code>TransactWriteItems</code> (puts/updates/deletes + <code>ConditionCheck</code>) y <code>TransactGetItems</code>; no se mezclan, y todas las operaciones van <em>juntas en un solo pedido</em> (sin leer y después decidir) → latencia predecible.</li>
     <li><b>Transaction coordinator (TC):</b> el request router manda las <b>transacciones</b> a una flota de TCs; las <b>operaciones no transaccionales</b> (GetItem/PutItem) siguen yendo <b>directo al storage node</b> líder, sin pasar por el TC.</li>
+    <li><b>Costo de coordinar:</b> un put suelto es un viaje de ida y vuelta a un grupo de replicación; una transacción sobre 3 grupos son <b>12 mensajes</b> (3 prepares, 3 respuestas, 3 commits, 3 respuestas) más las escrituras al ledger entre fases. Por eso lo no transaccional no pasa por el TC. Las APIs nativas existen desde noviembre de 2018; antes había una biblioteca del lado del cliente (awslabs/dynamodb-transactions, archivada en 2024).</li>
     <li><b>2PC modificado:</b> no hay fase previa de operaciones sueltas: el <em>prepare</em> lleva las operaciones. Locks <b>optimistas</b> (timestamp ordering), no 2PL.</li>
     <li><b>Tolerancia del TC:</b> el estado (PREPARING / COMMITTING / CANCELLING, quién respondió) se guarda en un <b>ledger</b> (una tabla de DynamoDB) con <code>updated_at</code>. Un <b>recovery manager</b> escanea el ledger y, si una transacción no avanza, se la asigna a otro TC. Como prepare y commit son <b>idempotentes</b> en los storage nodes, dos TCs sobre la misma transacción no rompen nada.</li>
         </ul>
         <h3 id="e28-timestamp-ordering-occ">Timestamp ordering (OCC)</h3>
         <ul>
     <li>El TC asigna un <b>timestamp</b> (de su reloj físico) a cada transacción: ese es el orden serial, definido a priori.</li>
-    <li>Cada ítem guarda el timestamp de su última escritura. El storage node <b>acepta el prepare si el timestamp de la transacción es mayor</b>, y lo rechaza si es más viejo (con un solo rechazo, la transacción entera se cancela y se reintenta). Además no admite más de una transacción preparada sobre el mismo ítem.</li>
-    <li><b>Relojes físicos sí sirven acá:</b> no hace falta causalidad entre transacciones; cada TC elige su timestamp sin acordar con nadie y la serializabilidad se mantiene aunque los relojes no estén sincronizados. Relojes más precisos sólo dan menos rechazos y un orden más parecido al real. Un TC con el reloj muy adelantado haría rechazar al resto.</li>
+    <li>Cada ítem guarda el timestamp de su última escritura. El storage node <b>acepta el prepare si el timestamp de la transacción es mayor</b>, y lo rechaza si es más viejo (con un solo rechazo, la transacción entera se cancela y se reintenta).</li>
+    <li><b>Reglas del prepare:</b> el storage node acepta si, para cada ítem local, (1) se cumplen sus precondiciones, (2) escribirlo no viola restricciones del sistema (p. ej. tamaño máximo), (3) el timestamp de la transacción es mayor que el de la última escritura del ítem y (4) no hay otra transacción ya aceptada sobre el mismo ítem. El paper admite que las dos últimas son "correctas pero demasiado restrictivas".</li>
+    <li><b>Relojes físicos sí sirven acá:</b> no hace falta causalidad entre transacciones; cada TC elige su timestamp sin acordar con nadie y la serializabilidad se mantiene aunque los relojes no estén sincronizados. Relojes más precisos sólo dan menos rechazos y un orden más parecido al real. Un TC con el reloj una hora adelantado hace que sus ítems rechacen escrituras durante una hora: por eso igual se mantienen sincronizados (AWS Time Sync).</li>
     <li><b>Escrituras no transaccionales:</b> también actualizan el timestamp del ítem.</li>
     <li><b>Thomas write rule:</b> si llega una escritura vieja sobre un ítem que ya fue <em>pisado entero</em> por un put más nuevo, se acepta pero no se aplica (el resultado sería el mismo).</li>
-    <li><b>Deletes:</b> al borrar desaparece el timestamp del ítem; DynamoDB guarda un <b>max delete timestamp</b> por partición para rechazar escrituras anteriores al borrado (alternativa: tombstones).</li>
-    <li><b>Lecturas transaccionales (snapshot read):</b> leer x de una transacción e y de otra arma un estado que nunca existió. Con timestamps, la lectura necesitaría un <em>timestamp de lectura</em> por ítem (convierte cada read en write). DynamoDB usa <b>two-phase read</b>: lee todo, vuelve a leer y compara los LSN; si nada cambió, el snapshot es válido; si no, reintenta.</li>
+    <li><b>Deletes:</b> al borrar desaparece el timestamp del ítem; DynamoDB guarda un <b>max delete timestamp</b> por partición para rechazar escrituras anteriores al borrado: una clave inexistente se compara contra ese máximo. Puede dar falsos positivos (rechazar algo válido), y es aceptable. La alternativa, tombstones, cuesta almacenamiento y garbage collection.</li>
+    <li><b>Lecturas transaccionales (snapshot read):</b> leer x de una transacción e y de otra arma un estado que nunca existió. Con timestamps, la lectura necesitaría un <em>timestamp de lectura</em> por ítem (convierte cada read en write). DynamoDB usa <b>two-phase read</b>: lee todo, vuelve a leer y compara los LSN; si nada cambió, el snapshot es válido; si no, reintenta. Costo: el doble de lecturas, a cambio de no convertir cada lectura en una escritura.</li>
         </ul>
         <div class="callout exam">
             <p><b>Final 16/12/2025, V/F</b></p>
@@ -2427,6 +2454,12 @@
         
           <div class="callout"><b>Read-write (≈0,3%):</b> <b>two-phase locking</b> (los reads toman locks en el líder del grupo; los writes se bufferean en el cliente) + <b>two-phase commit</b>. El cliente elige como <b>coordinador a uno de los grupos participantes</b> y le manda el commit con los writes. Cada prepare/commit se persiste en el log Paxos del grupo → <b>2PC no bloqueante ante la caída de una máquina</b>. Lento: 10-100 ms.</div>
           <div class="callout blue"><b>Read-only (≈99,7%):</b> <b>sin locks</b> y leyendo de la <b>réplica local</b> (no del líder): rápidas. Logran <b>snapshot isolation</b> con <b>MVCC</b> + timestamps de TrueTime. El usuario declara el tipo de transacción al empezar.</div>
+        <ul class="study-list">
+    <li><b>Read locks no replicados:</b> los read locks se guardan sólo en el líder del grupo, sin pasar por Paxos. Si el líder cae antes del commit, la transacción se aborta.</li>
+    <li><b>Por qué primero todas las lecturas:</b> con el read lock tomado nadie modifica esos valores; el cliente calcula y guarda los valores finales en un buffer, y los writes viajan con el commit. Minimiza los mensajes entre data centers.</li>
+    <li><b>Deadlock:</b> el write lock es exclusivo; dos transacciones con read lock sobre el mismo dato que después quieren escribirlo se bloquean mutuamente.</li>
+    <li><b>Sharding por rango, no por hash:</b> la primary key es obligatoria (aunque el estándar SQL no la exija) y cada rango forma su grupo Paxos.</li>
+        </ul>
         <div class="callout"><b>External consistency:</b> si T1 commitea antes que T2 empiece (en <em>tiempo físico</em>), entonces el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
         <h3 id="e30-mvcc-y-safe-time">MVCC y safe time</h3>
         <ul class="study-list">
@@ -2453,10 +2486,30 @@
             <tr><td><b>Commit wait</b></td><td>esperar hasta que <code>TT.after(s)</code> sea verdadero (earliest &gt; s) y recién ahí hacer visible el commit y responder al cliente</td><td>garantiza que s ya pasó en tiempo real: cualquier transacción que empiece después tendrá un timestamp mayor y verá la escritura</td></tr>
           </tbody>
         </table></div>
+        <div class="callout exam">
+            <p><b>Por qué la escritura no puede tomar el earliest</b></p>
+            <ol>
+    <li>Un snapshot read en el timestamp 10 no ve la escritura (todavía no ocurrió).</li>
+    <li>La escritura se registra con su earliest, un timestamp anterior al 10.</li>
+    <li>El mismo snapshot read en 10, repetido, ahora ve un valor distinto.</li>
+            </ol>
+            <p><b>Respuesta:</b> La misma lectura del pasado da dos resultados: se reescribió la historia. Por eso la escritura toma el latest (start rule) y espera a que quede en el pasado (commit wait).</p>
+          </div>
         <ul class="study-list">
     <li><b>Costos:</b> dos esperas: el <em>commit wait</em> en escrituras (≈ 2ε, unos milisegundos) y el <em>safe time</em> en lecturas. Por eso importa achicar ε: los relojes atómicos/GPS no son conceptualmente necesarios (con relojes comunes y ε grande funcionaría), pero hacen las esperas cortas.</li>
     <li><b>Resultado:</b> read-only sin locks, desde la réplica local, con snapshot isolation y linealizables; read-write serializables con external consistency, en un sistema distribuido globalmente.</li>
         </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Medición del paper (Corbett et al., 2013)</th><th>Latencia media</th></tr></thead>
+          <tbody>
+            <tr><td>Escritura, 1 réplica, sin commit wait</td><td>9,4 ms</td></tr>
+            <tr><td>Escritura, 1 réplica</td><td>14,4 ms</td></tr>
+            <tr><td>Read-only / snapshot read</td><td>1,4 ms / 1,3 ms</td></tr>
+            <tr><td>F1 en producción (24 h): lecturas (21.500 millones)</td><td>8,7 ms</td></tr>
+            <tr><td>F1: commit en un sitio / multisitio</td><td>72,3 ms / 103,0 ms</td></tr>
+          </tbody>
+        </table></div>
+        <p>Las réplicas de un grupo están en data centers distantes: las lecturas se resuelven en el local y las escrituras pagan la distancia. DynamoDB tiene tablas globales, pero su Paxos queda dentro de una región.</p>
         <div class="callout exam">
             <p><b>Finales 15/07/2026 y 31/07/2026, Relojes físicos y TrueTime</b></p>
             <p><b>Problema:</b> los relojes de distintas máquinas nunca están exactamente sincronizados y el desvío no se puede medir con exactitud (la latencia de red es variable y asimétrica). Si se ordena por timestamps físicos, un evento posterior puede recibir un timestamp menor: una lectura con reloj atrasado no ve una escritura ya confirmada (no linealizable), o se invierte el orden causal.</p>
