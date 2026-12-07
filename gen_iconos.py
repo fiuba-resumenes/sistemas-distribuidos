@@ -11,5 +11,5 @@ from motor_apuntes.gen_iconos import generar
 from materia import CFG, CFG_RESUMEN
 
 if __name__ == "__main__":
-    generar(CFG, RAIZ)
-    generar(CFG_RESUMEN, RAIZ / "resumen")
+    generar(CFG, RAIZ / "roca")
+    generar(CFG_RESUMEN, RAIZ / "roca" / "resumen")

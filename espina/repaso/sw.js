@@ -2,7 +2,7 @@
 // Precachea el apunte completo. La version del cache sale del hash del
 // contenido: el archivo solo cambia cuando cambia algo, y ahi el navegador
 // reinstala el service worker y renueva el cache en la visita siguiente.
-const CACHE = 'espina-distribuidos-repaso-3071f559a0f6';
+const CACHE = 'espina-repaso-3071f559a0f6';
 const ARCHIVOS = [
   "./",
   "./index.html",
@@ -24,7 +24,7 @@ self.addEventListener('activate', (e) => {
   // viejos de ESTA materia, sin pisar los de los otros apuntes.
   e.waitUntil(caches.keys()
     .then((claves) => Promise.all(claves
-      .filter((k) => k.startsWith('espina-distribuidos-repaso-') && k !== CACHE)
+      .filter((k) => k.startsWith('espina-repaso-') && k !== CACHE)
       .map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });

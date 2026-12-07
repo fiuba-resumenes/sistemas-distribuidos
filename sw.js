@@ -1,36 +1,19 @@
-// Generado por armar.py: no editar a mano.
-// Precachea el apunte completo. La version del cache sale del hash del
-// contenido: el archivo solo cambia cuando cambia algo, y ahi el navegador
-// reinstala el service worker y renueva el cache en la visita siguiente.
-const CACHE = 'distribuidos-d5cbfee6a53c';
-const ARCHIVOS = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./apple-touch-icon.png"
-];
-
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE)
-    .then((c) => c.addAll(ARCHIVOS))
-    .then(() => self.skipWaiting()));
-});
+// Service worker de reemplazo de la raiz: no lo arma el motor, no editar.
+//
+// Hasta diciembre de 2026 el apunte de Roca vivia en la raiz, con un service
+// worker que servia todo desde su cache. El apunte se mudo a roca/ y la raiz
+// paso a ser el selector de catedra. Este archivo reemplaza a aquel service
+// worker: el navegador lo detecta en la proxima visita, borra los caches
+// viejos ("distribuidos-*"), se desregistra y recarga las pestanas abiertas,
+// que ya cargan la pagina nueva desde la red. No cachea nada.
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (e) => {
-  // El CacheStorage es por origen, no por scope: se borran solo los caches
-  // viejos de ESTA materia, sin pisar los de los otros apuntes.
   e.waitUntil(caches.keys()
     .then((claves) => Promise.all(claves
-      .filter((k) => k.startsWith('distribuidos-') && k !== CACHE)
+      .filter((k) => k.startsWith('distribuidos-'))
       .map((k) => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
-
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true })
-    .then((r) => r || fetch(e.request)));
+    .then(() => self.registration.unregister())
+    .then(() => self.clients.matchAll({ type: 'window' }))
+    .then((pestanas) => pestanas.forEach((p) => p.navigate(p.url))));
 });

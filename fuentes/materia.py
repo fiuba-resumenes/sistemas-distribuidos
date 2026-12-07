@@ -69,7 +69,10 @@ PALETA_DARK = """html[data-theme="dark"] {
     }"""
 
 CFG = {
-    "clave": "distribuidos",
+    # Las claves no empiezan con "distribuidos-": el sw.js de la raiz (la
+    # version vieja, servida antes en /) borra los caches con ese prefijo.
+    # Y ninguna es prefijo de otra: cada SW borra los caches "<clave>-*".
+    "clave": "roca-apunte",
     "codigo": "TA050",
     "catedra": "Roca",
     "autores": ["flopeztancredi"],
@@ -123,7 +126,7 @@ CFG = {
 }
 
 CFG_RESUMEN = {
-    "clave": "distribuidos-resumen",
+    "clave": "roca-resumen",
     "autores": ["flopeztancredi"],
     "prefijo_ls": "sd-resumen",
     "titulo_tab": "Resumen conceptual | Sistemas Distribuidos (75.74)",
@@ -173,8 +176,8 @@ CFG_RESUMEN = {
 # Kafka, MillWheel). Vive en espina/ (apunte) y espina/repaso/ (repaso final),
 # con su propio estado en localStorage y su propio service worker. Comparte la
 # paleta: es la misma materia, el selector de cátedra distingue los apuntes.
-# La clave no empieza con "distribuidos": el SW borra los caches que empiezan
-# con "<clave>-", y "distribuidos-espina-..." caería en el de Roca.
+# Las claves ("espina-distribuidos", "espina-repaso") no son prefijo una de
+# otra: cada SW borra los caches que empiezan con "<clave>-".
 
 CFG_ESPINA = {
     "clave": "espina-distribuidos",
@@ -267,7 +270,7 @@ CFG_ESPINA = {
 }
 
 CFG_ESPINA_REPASO = {
-    "clave": "espina-distribuidos-repaso",
+    "clave": "espina-repaso",
     "autores": ["echepereza"],
     "prefijo_ls": "sde-repaso",
     "titulo_tab": "Repaso final | Sistemas Distribuidos I (TA050, Espina)",

@@ -8,17 +8,27 @@ Distribuidos abre las dos opciones.
 
 | cátedra | apunte | segunda página | fragmentos |
 |---|---|---|---|
-| Roca (75.74) | `/` | `resumen/` | `fuentes/sintesis/`, `fuentes/resumen/` |
+| Roca (75.74) | `roca/` | `roca/resumen/` | `fuentes/sintesis/`, `fuentes/resumen/` |
 | Espina (TA050) | `espina/` | `espina/repaso/` | `fuentes/espina/apunte/`, `fuentes/espina/repaso/` |
 
 Cada página tiene su propia config en `fuentes/materia.py` (`CFG`,
 `CFG_RESUMEN`, `CFG_ESPINA`, `CFG_ESPINA_REPASO`), su propio estado en
-localStorage y su propio service worker. Las URLs de Roca no cambiaron.
+localStorage y su propio service worker.
+
+La raíz no la arma el motor: `index.html` es el selector de cátedra (el mismo
+que abre la tarjeta de la portada) y las rutas viejas de Roca siguen
+funcionando. `/sistemas-distribuidos/#capitulo` (y `?buscar=`) redirige a
+`roca/` conservando el ancla, y `resumen/` redirige a `roca/resumen/`. El
+`sw.js` de la raíz y el de `resumen/` reemplazan a los service workers viejos
+del apunte de Roca: borran sus caches (`distribuidos-*`), se desregistran y
+recargan la pestaña, para que quien tenía la PWA instalada no quede pegado a
+la versión vieja. Las notas y los resaltados no se pierden: viven en
+localStorage del dominio, con el mismo prefijo (`sd`, `sd-resumen`).
 
 Lo que sigue describe el apunte de Roca. El de Espina usa el mismo motor y
 el mismo vocabulario; sus imágenes viven en `fuentes/espina/apunte/attachments/`.
 
-`index.html` es el apunte completo. `resumen/index.html` es una segunda
+`roca/index.html` es el apunte completo. `roca/resumen/index.html` es una segunda
 presentación autocontenida, organizada por conceptos y con mayor densidad.
 Los dos son instalables (PWA, funcionan offline) y también se abren con
 doble clic.
@@ -31,7 +41,7 @@ depende una versión fija (ver `requirements.txt`).
 ## Cómo se construye
 
 El contenido vive partido en fragmentos, uno por unidad. Nunca se edita
-`index.html` ni `resumen/index.html` a mano: se edita el fragmento y se
+`roca/index.html` ni `roca/resumen/index.html` a mano: se edita el fragmento y se
 reconstruye.
 
 ```
