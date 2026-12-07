@@ -20,9 +20,10 @@ que abre la tarjeta de la portada) y las rutas viejas de Roca siguen
 funcionando. `/sistemas-distribuidos/#capitulo` (y `?buscar=`) redirige a
 `roca/` conservando el ancla, y `resumen/` redirige a `roca/resumen/`. El
 `sw.js` de la raíz y el de `resumen/` reemplazan a los service workers viejos
-del apunte de Roca: borran sus caches (`distribuidos-*`), se desregistran y
-recargan la pestaña, para que quien tenía la PWA instalada no quede pegado a
-la versión vieja. Las notas y los resaltados no se pierden: viven en
+del apunte de Roca: borran sus caches (`distribuidos-*`) y se desregistran,
+para que quien tenía la PWA instalada no quede pegado a la versión vieja. No
+recargan las pestañas: eso pisaba la navegación que el usuario ya había
+empezado. Las notas y los resaltados no se pierden: viven en
 localStorage del dominio, con el mismo prefijo (`sd`, `sd-resumen`).
 
 Lo que sigue describe el apunte de Roca. El de Espina usa el mismo motor y

@@ -17,12 +17,8 @@
     location.replace('roca/' + location.search + location.hash);
   }
   // El service worker viejo de la raiz se reemplaza por sw.js, que se borra
-  // solo; registrarlo aca acelera la limpieza en quien todavia lo tiene.
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.getRegistration('./').then(function (r) {
-      if (r) navigator.serviceWorker.register('sw.js');
-    });
-  }
+  // solo: el navegador lo actualiza en esta visita sin que haga falta
+  // registrarlo (registrarlo de nuevo lo resucitaria despues de borrarse).
 </script>
 <style>
   :root {
