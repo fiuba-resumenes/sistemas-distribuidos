@@ -5,6 +5,12 @@
         
           <div class="def"><b>Read-write (≈0,3%):</b> <b>two-phase locking</b> (los reads toman locks en el líder del grupo; los writes se bufferean en el cliente) + <b>two-phase commit</b>. El cliente elige como <b>coordinador a uno de los grupos participantes</b> y le manda el commit con los writes. Cada prepare/commit se persiste en el log Paxos del grupo → <b>2PC no bloqueante ante la caída de una máquina</b>. Lento: 10-100 ms.</div>
           <div class="idea"><b>Read-only (≈99,7%):</b> <b>sin locks</b> y leyendo de la <b>réplica local</b> (no del líder): rápidas. Logran <b>snapshot isolation</b> con <b>MVCC</b> + timestamps de TrueTime. El usuario declara el tipo de transacción al empezar.</div>
+        <ul>
+    <li><b>Read locks no replicados:</b> los read locks se guardan sólo en el líder del grupo, sin pasar por Paxos. Si el líder cae antes del commit, la transacción se aborta.</li>
+    <li><b>Por qué primero todas las lecturas:</b> con el read lock tomado nadie modifica esos valores; el cliente calcula y guarda los valores finales en un buffer, y los writes viajan con el commit. Minimiza los mensajes entre data centers.</li>
+    <li><b>Deadlock:</b> el write lock es exclusivo; dos transacciones con read lock sobre el mismo dato que después quieren escribirlo se bloquean mutuamente.</li>
+    <li><b>Sharding por rango, no por hash:</b> la primary key es obligatoria (aunque el estándar SQL no la exija) y cada rango forma su grupo Paxos.</li>
+        </ul>
         <div class="def"><b>External consistency:</b> si T1 commitea antes que T2 empiece (en <em>tiempo físico</em>), entonces el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
         <h3 id="e30-mvcc-y-safe-time">MVCC y safe time</h3>
         <ul>

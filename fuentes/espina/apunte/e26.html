@@ -15,4 +15,14 @@
         
           <div class="def"><b>Pesimista: two-phase locking (2PL, Gray 1976).</b> Antes de leer/escribir un dato se toma su lock. <em>Growing</em>: sólo se adquieren; <em>shrinking</em>: sólo se liberan. <b>Strict/riguroso:</b> se liberan <b>después del commit</b> → serializable. Los clientes esperan; puede haber <b>deadlock</b>. En distribuido, cada participante guarda los locks de sus datos.</div>
           <div class="idea"><b>Optimista (OCC):</b> no hay locks ni espera (no hay deadlock): se asume que no habrá conflicto y se <b>valida antes de escribir</b>; si hubo conflicto, se aborta y <b>reintenta</b>. Ej.: versión en ZooKeeper, <em>timestamp ordering</em> en DynamoDB. Conviene cuando hay poca contención.</div>
+        <table>
+          <thead><tr><th></th><th>Pesimista</th><th>Optimista</th></tr></thead>
+          <tbody>
+            <tr><td>Mecanismo</td><td>locks: 2PL (Gray, 1976)</td><td>sin locks (Kung y Robinson, 1981)</td></tr>
+            <tr><td>Ante un conflicto</td><td>se espera</td><td>abort y retry</td></tr>
+            <tr><td>Chequeo</td><td>al pedir el lock</td><td>antes de escribir</td></tr>
+            <tr><td>Deadlock</td><td>posible</td><td>imposible: nadie espera</td></tr>
+          </tbody>
+        </table>
+        <p><b>Locks en un sistema distribuido:</b> el lock vive en el servidor que tiene el dato; cada participante guarda sus locks y quién los tomó, con granularidad por registro (se bloquea la fila, no la tabla). Un servicio central de locks es menos común. Spanner usa este esquema.</p>
 </section>

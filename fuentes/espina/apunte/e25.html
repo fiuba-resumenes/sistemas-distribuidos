@@ -3,6 +3,7 @@
 
         <ul>
     <li><b>Servicio cloud:</b> <em>fully managed</em> (el proveedor opera, escala, parchea y repara), <em>multi-tenant</em> (todos los clientes comparten el sistema, aislados), API con <b>SLA</b> (disponibilidad y latencia, con devolución de dinero), escala "ilimitada"/elástica, cobro por uso (storage + requests) → metering y billing.</li>
+    <li><b>Costos del modelo:</b> en multi-tenant aparece el <em>noisy neighbor</em> (un cliente que degrada a los demás). La disponibilidad se mide en nueves: 99,99% del año deja 53 minutos de caída tolerada; si no se cumple, se devuelve un porcentaje de lo facturado.</li>
     <li><b>Modelo:</b> tablas con items y atributos; la <b>partition key</b> se hashea para shardear (opcional sort key).</li>
     <li><b>Sin anillo ni consistent hashing:</b> el espacio del hash (0 a 2¹²⁸−1) se divide en <b>rangos</b>; el <b>partition metadata system</b> (una base aparte) guarda rango → grupo de storage nodes.</li>
     <li><b>Request router:</b> autentica, consulta la metadata (cacheada) y reenvía al grupo.</li>
@@ -12,6 +13,17 @@
     <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
     <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
         </ul>
+        <table>
+          <thead><tr><th></th><th>Dynamo (paper, 2007)</th><th>DynamoDB (servicio cloud)</th></tr></thead>
+          <tbody>
+            <tr><td>Ubicación de las claves</td><td>anillo con consistent hashing</td><td>rangos de hash en el partition metadata system</td></tr>
+            <tr><td>Réplicas</td><td>preference list (las siguientes del anillo)</td><td>grupo de replicación fijo de 3 storage nodes</td></tr>
+            <tr><td>Escrituras</td><td>sin líder, sloppy quorum</td><td>líder con Multi-Paxos</td></tr>
+            <tr><td>Versiones</td><td>relojes vectoriales, versiones concurrentes</td><td>un orden único por partición (el log)</td></tr>
+            <tr><td>Membresía</td><td>gossip</td><td>centralizada (partition metadata + auto-admin)</td></tr>
+            <tr><td>Operación</td><td>la de cada equipo que lo despliega</td><td>servicio cloud multi-tenant</td></tr>
+          </tbody>
+        </table>
         <div class="examen">
             <p><b>Final 31/07/2026, V/F</b></p>
             <p>"DynamoDB hereda de Dynamo el anillo de consistent hashing y el request router recorre el anillo para encontrar la partición."</p>
