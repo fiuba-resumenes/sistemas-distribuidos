@@ -26,7 +26,7 @@ jobs:
       - run: python3 armar.py
       - name: output al dia
         run: |
-          if ! git diff --exit-code -- index.html resumen/index.html manifest.webmanifest icon.svg sw.js resumen/manifest.webmanifest resumen/icon.svg resumen/sw.js espina/index.html espina/manifest.webmanifest espina/icon.svg espina/sw.js espina/img espina/repaso/index.html espina/repaso/manifest.webmanifest espina/repaso/icon.svg espina/repaso/sw.js; then
+          if ! git diff --exit-code -- roca/index.html roca/manifest.webmanifest roca/icon.svg roca/sw.js roca/resumen/index.html roca/resumen/manifest.webmanifest roca/resumen/icon.svg roca/resumen/sw.js espina/index.html espina/manifest.webmanifest espina/icon.svg espina/sw.js espina/img espina/repaso/index.html espina/repaso/manifest.webmanifest espina/repaso/icon.svg espina/repaso/sw.js; then
             echo "::error::el output commiteado no coincide con lo que arma armar.py. Correr python3 armar.py y commitear de nuevo."
             exit 1
           fi
