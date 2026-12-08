@@ -80,11 +80,11 @@
             <p>Describa una secuencia que haga que un cliente lea stale data en GFS.</p>
             <ol>
     <li>El cliente C1 pide al master las ubicaciones del chunk X y las <b>cachea</b> (réplicas R1, R2, R3).</li>
-    <li>R3 queda aislada por una partición (o se cae y vuelve) y se pierde mutaciones; el master la descarta o le incrementa la versión a las otras.</li>
+    <li>R3 queda aislada por una partición (o se cae) y deja de recibir mutaciones; el master todavía no se enteró, o C1 no le vuelve a preguntar.</li>
     <li>Otro cliente escribe en X vía el primary; R1 y R2 aplican la mutación, R3 no.</li>
     <li>C1, con su caché vigente, lee de R3 (la "más cercana") y obtiene el valor viejo.</li>
             </ol>
-            <p><b>Respuesta:</b> Ocurre porque las lecturas van directo a cualquier réplica sin pasar por el master ni por consenso; la ventana se cierra cuando vence el caché del cliente o la versión delata a la réplica. Raft evita esto con lecturas que pasan por el líder.</p>
+            <p><b>Respuesta:</b> Ocurre porque el master solo da ubicaciones (y el cliente las cachea): los datos se leen directo de una réplica y nadie verifica en ese momento que esté al día. La ventana se cierra cuando vence el caché del cliente o la versión delata a la réplica. Raft lo evita porque las lecturas pasan por el líder.</p>
           </div>
         <div class="examen">
             <p><b>Final 15/07/2026, Escritura paso a paso</b></p>
