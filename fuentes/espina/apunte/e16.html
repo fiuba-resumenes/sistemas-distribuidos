@@ -42,6 +42,148 @@
         </ul>
         <h3 id="e16-casos-de-sincronizacion-paso-a-paso">Casos de sincronización paso a paso</h3>
         <p>Casos de las animaciones de la cátedra (<em>Raft: Animaciones de Replicación de Log y Snapshot</em>, devlucasgabrielt.github.io/raft). Convención: cada casillero es el <b>término</b> de la entrada; se miran los índices 10 a 13; el líder (término 6) acaba de anexar un comando en el índice 13 y arranca con <code>nextIndex = 13</code>.</p>
+        <p>Las animaciones originales, paso a paso y con los mensajes viajando, están publicadas en <b>devlucasgabrielt.github.io/raft</b> (AppendEntries, Fast Backup, Snapshots y un generador de casos). Código y enlace en el <a href="https://github.com/devlucasgabrielt/raft">repo de las animaciones</a>.</p>
+        <figure class="diag">
+<svg viewBox="-4 0 388 1146" role="img" aria-label="Cuadro a cuadro: AppendEntries sin optimización. El líder S3 tiene 3, 3, 5, 6 en los índices 10 a 13. S1 sólo tiene el 10 y S2 tiene 3, 3, 4. Rebobinando de a uno, S1 coincide en el 10 y S2 en el 11.">
+<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">1. Estado inicial</text>
+<text x="98.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="71.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="54" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="105.0" font-size="12" fill="currentColor">S1</text>
+<rect x="80" y="88" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="105.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="88" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<rect x="160" y="88" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<rect x="200" y="88" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="139.0" font-size="12" fill="currentColor">S2</text>
+<rect x="80" y="122" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="122" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="122" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="200" y="122" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<path d="M213.0 29 L223.0 29 L218.0 35" fill="var(--acc)"/>
+<text x="227.0" y="34" font-size="11" fill="var(--acc)">nextIndex = 13</text>
+<text x="0" y="168" font-size="12.5" fill="currentColor">S3 es líder en el término 6, anexa un comando en el</text>
+<text x="0" y="185" font-size="12.5" fill="currentColor">13 y arranca con nextIndex = 13 para los dos.</text>
+<line x1="0" y1="201" x2="380" y2="201" stroke="var(--grid)"/>
+<text x="0" y="222" font-size="13" font-weight="700" fill="currentColor">2. S1, prevLogIndex = 12</text>
+<text x="380" y="222" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc4)">rechaza</text>
+<text x="98.0" y="256" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="256" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="256" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="256" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="279.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="262" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="279.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="262" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="279.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="262" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="178.0" y="279.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="262" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="279.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="313.0" font-size="12" fill="currentColor">S1</text>
+<rect x="80" y="296" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="313.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="296" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<rect x="160" y="296" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)" stroke-dasharray="3 3"/><text x="178.0" y="313.0" font-size="12" text-anchor="middle" fill="var(--acc4)">falta</text>
+<rect x="200" y="296" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<path d="M213.0 237 L223.0 237 L218.0 243" fill="var(--acc)"/>
+<text x="227.0" y="242" font-size="11" fill="var(--acc)">nextIndex = 13</text>
+<text x="0" y="342" font-size="12.5" fill="currentColor">AE(prev = 12, prevLogTerm = 5, [6]). S1 no tiene el</text>
+<text x="0" y="359" font-size="12.5" fill="currentColor">índice 12: log demasiado corto.</text>
+<line x1="0" y1="375" x2="380" y2="375" stroke="var(--grid)"/>
+<text x="0" y="396" font-size="13" font-weight="700" fill="currentColor">3. S1, prevLogIndex = 11</text>
+<text x="380" y="396" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc4)">rechaza</text>
+<text x="98.0" y="430" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="430" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="430" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="430" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="453.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="436" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="453.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="436" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="453.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="436" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="453.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="436" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="453.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="487.0" font-size="12" fill="currentColor">S1</text>
+<rect x="80" y="470" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="487.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="470" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)" stroke-dasharray="3 3"/><text x="138.0" y="487.0" font-size="12" text-anchor="middle" fill="var(--acc4)">falta</text>
+<rect x="160" y="470" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<rect x="200" y="470" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<path d="M173.0 411 L183.0 411 L178.0 417" fill="var(--acc)"/>
+<text x="187.0" y="416" font-size="11" fill="var(--acc)">nextIndex = 12</text>
+<text x="0" y="516" font-size="12.5" fill="currentColor">El líder baja nextIndex a 12. AE(prev = 11,</text>
+<text x="0" y="533" font-size="12.5" fill="currentColor">prevLogTerm = 3, [5, 6]). Tampoco lo tiene.</text>
+<line x1="0" y1="549" x2="380" y2="549" stroke="var(--grid)"/>
+<text x="0" y="570" font-size="13" font-weight="700" fill="currentColor">4. S1, prevLogIndex = 10</text>
+<text x="380" y="570" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">match</text>
+<text x="98.0" y="604" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="604" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="604" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="604" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="627.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="610" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="627.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="610" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="627.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="610" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="627.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="610" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="627.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="661.0" font-size="12" fill="currentColor">S1 después</text>
+<rect x="80" y="644" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="661.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="644" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="138.0" y="661.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="644" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="661.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="644" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="661.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M133.0 585 L143.0 585 L138.0 591" fill="var(--acc)"/>
+<text x="147.0" y="590" font-size="11" fill="var(--acc)">nextIndex = 11</text>
+<text x="0" y="690" font-size="12.5" fill="currentColor">nextIndex = 11. AE(prev = 10, prevLogTerm = 3, [3,</text>
+<text x="0" y="707" font-size="12.5" fill="currentColor">5, 6]). S1 tiene término 3 en el 10: anexa.</text>
+<text x="0" y="724" font-size="12.5" fill="currentColor">nextIndex[S1] = 14.</text>
+<line x1="0" y1="740" x2="380" y2="740" stroke="var(--grid)"/>
+<text x="0" y="761" font-size="13" font-weight="700" fill="currentColor">5. S2, prevLogIndex = 12</text>
+<text x="380" y="761" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc4)">rechaza</text>
+<text x="98.0" y="795" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="795" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="795" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="795" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="818.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="801" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="818.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="801" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="818.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="801" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="178.0" y="818.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="801" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="818.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="852.0" font-size="12" fill="currentColor">S2</text>
+<rect x="80" y="835" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="852.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="835" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="852.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="835" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="2.6"/><text x="178.0" y="852.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">4</text>
+<rect x="200" y="835" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<path d="M213.0 776 L223.0 776 L218.0 782" fill="var(--acc)"/>
+<text x="227.0" y="781" font-size="11" fill="var(--acc)">nextIndex = 13</text>
+<text x="0" y="881" font-size="12.5" fill="currentColor">AE(prev = 12, prevLogTerm = 5, [6]). S2 tiene</text>
+<text x="0" y="898" font-size="12.5" fill="currentColor">término 4 en el 12: el término no coincide.</text>
+<line x1="0" y1="914" x2="380" y2="914" stroke="var(--grid)"/>
+<text x="0" y="935" font-size="13" font-weight="700" fill="currentColor">6. S2, prevLogIndex = 11</text>
+<text x="380" y="935" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">match</text>
+<text x="98.0" y="969" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="969" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="969" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="969" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="992.0" font-size="12" fill="currentColor">Líder S3</text>
+<rect x="80" y="975" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="992.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="975" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="992.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="975" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="992.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="975" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="992.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="1026.0" font-size="12" fill="currentColor">S2 antes</text>
+<rect x="80" y="1009" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="1026.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="1009" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="1026.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="1009" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="178.0" y="1026.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">4</text><path d="M166 1029 L190 1015" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="200" y="1009" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="1060.0" font-size="12" fill="currentColor">S2 después</text>
+<rect x="80" y="1043" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="1060.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="120" y="1043" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="1060.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">3</text>
+<rect x="160" y="1043" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="1060.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">5</text>
+<rect x="200" y="1043" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="1060.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M173.0 950 L183.0 950 L178.0 956" fill="var(--acc)"/>
+<text x="187.0" y="955" font-size="11" fill="var(--acc)">nextIndex = 12</text>
+<text x="0" y="1089" font-size="12.5" fill="currentColor">nextIndex = 12. AE(prev = 11, prevLogTerm = 3, [5,</text>
+<text x="0" y="1106" font-size="12.5" fill="currentColor">6]). Coincide en el 11: S2 borra su 4 del índice 12</text>
+<text x="0" y="1123" font-size="12.5" fill="currentColor">(nunca commiteado) y anexa 5, 6.</text>
+</svg>
+<figcaption>Caso base, cuadro a cuadro: dos motivos de rechazo (log corto o término distinto) y un RPC por cada paso hacia atrás. Cada casillero es el término de la entrada; arriba, el índice. Borde grueso: el <code>prevLogIndex</code> que se chequea. Rojo: lo que falla o se borra. Relleno de color: lo que se anexa.</figcaption>
+</figure>
         <div class="examen">
             <p><b>Caso base, sin optimización (rebobinar de a uno)</b></p>
             <p>Líder S3: <code>[3, 3, 5, 6]</code> (índices 10-13). S1: <code>[3]</code> (sólo llega al 10). S2: <code>[3, 3, 4]</code>.</p>
@@ -62,6 +204,146 @@
             <tr><td><b>3B, XTerm</b></td><td>[4, 4, 6]</td><td>[4, 4, 4]</td><td>XTerm=4, XIndex=10</td><td>último 4 del líder en el 11 → nextIndex = 12</td><td>AE(prev=11, [6,6]) → borra el 12 y anexa</td></tr>
           </tbody>
         </table>
+        <figure class="diag">
+<svg viewBox="-4 0 388 1142" role="img" aria-label="Cuadro a cuadro: Fast backup en cinco casos. El follower rechaza en el índice 12 y devuelve XLen, o XTerm y XIndex; el líder salta nextIndex en un solo paso y el follower borra lo divergente y anexa.">
+<text x="0" y="14" font-size="13" font-weight="700" fill="currentColor">Caso 1: XLen (log corto)</text>
+<text x="380" y="14" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">sincronizado</text>
+<text x="98.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="48" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="71.0" font-size="12" fill="currentColor">Líder</text>
+<rect x="80" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="54" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="71.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="105.0" font-size="12" fill="currentColor">F antes</text>
+<rect x="80" y="88" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="105.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="88" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<rect x="160" y="88" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)" stroke-dasharray="3 3"/><text x="178.0" y="105.0" font-size="12" text-anchor="middle" fill="var(--acc4)">falta</text>
+<rect x="200" y="88" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="139.0" font-size="12" fill="currentColor">F después</text>
+<rect x="80" y="122" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="122" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="138.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="122" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="122" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="139.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M133.0 29 L143.0 29 L138.0 35" fill="var(--acc)"/>
+<text x="147.0" y="34" font-size="11" fill="var(--acc)">nextIndex = 11</text>
+<text x="0" y="168" font-size="12.5" fill="currentColor">Rechaza en prev = 12 con XLen = 11 (su log llega al</text>
+<text x="0" y="185" font-size="12.5" fill="currentColor">10). El líder salta a nextIndex = 11, AE(prev = 10,</text>
+<text x="0" y="202" font-size="12.5" fill="currentColor">[6, 6, 6]): match y anexa.</text>
+<line x1="0" y1="218" x2="380" y2="218" stroke="var(--grid)"/>
+<text x="0" y="239" font-size="13" font-weight="700" fill="currentColor">Caso 2A: el líder no tiene XTerm</text>
+<text x="380" y="239" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">sincronizado</text>
+<text x="98.0" y="273" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="273" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="273" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="273" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="296.0" font-size="12" fill="currentColor">Líder</text>
+<rect x="80" y="279" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="296.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="279" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="296.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="279" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="296.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="279" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="296.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="330.0" font-size="12" fill="currentColor">F antes</text>
+<rect x="80" y="313" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="330.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="313" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="138.0" y="330.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">5</text><path d="M126 333 L150 319" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="160" y="313" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="178.0" y="330.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">5</text><path d="M166 333 L190 319" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="200" y="313" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="364.0" font-size="12" fill="currentColor">F después</text>
+<rect x="80" y="347" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="364.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="347" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="138.0" y="364.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="347" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="364.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="347" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="364.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M133.0 254 L143.0 254 L138.0 260" fill="var(--acc)"/>
+<text x="147.0" y="259" font-size="11" fill="var(--acc)">nextIndex = 11</text>
+<text x="0" y="393" font-size="12.5" fill="currentColor">Rechaza con XTerm = 5, XIndex = 11. El líder no</text>
+<text x="0" y="410" font-size="12.5" fill="currentColor">tiene término 5: nextIndex = XIndex = 11. AE(prev =</text>
+<text x="0" y="427" font-size="12.5" fill="currentColor">10, [6, 6, 6]): match, borra 11 y 12, anexa.</text>
+<line x1="0" y1="443" x2="380" y2="443" stroke="var(--grid)"/>
+<text x="0" y="464" font-size="13" font-weight="700" fill="currentColor">Caso 2B: el líder no tiene XTerm</text>
+<text x="380" y="464" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">sincronizado</text>
+<text x="98.0" y="498" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="498" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="498" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="498" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="521.0" font-size="12" fill="currentColor">Líder</text>
+<rect x="80" y="504" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="521.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="504" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="521.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="160" y="504" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="521.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="504" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="521.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="555.0" font-size="12" fill="currentColor">F antes</text>
+<rect x="80" y="538" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="555.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="538" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="138.0" y="555.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">5</text><path d="M126 558 L150 544" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="160" y="538" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="178.0" y="555.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">5</text><path d="M166 558 L190 544" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="200" y="538" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="589.0" font-size="12" fill="currentColor">F después</text>
+<rect x="80" y="572" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="589.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="572" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="138.0" y="589.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="160" y="572" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="589.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="572" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="589.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M133.0 479 L143.0 479 L138.0 485" fill="var(--acc)"/>
+<text x="147.0" y="484" font-size="11" fill="var(--acc)">nextIndex = 11</text>
+<text x="0" y="618" font-size="12.5" fill="currentColor">Igual que 2A: XTerm = 5, XIndex = 11, el líder no</text>
+<text x="0" y="635" font-size="12.5" fill="currentColor">tiene término 5, nextIndex = 11. AE(prev = 10, [4,</text>
+<text x="0" y="652" font-size="12.5" fill="currentColor">6, 6]): borra lo divergente y anexa.</text>
+<line x1="0" y1="668" x2="380" y2="668" stroke="var(--grid)"/>
+<text x="0" y="689" font-size="13" font-weight="700" fill="currentColor">Caso 3A: el líder sí tiene XTerm</text>
+<text x="380" y="689" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">sincronizado</text>
+<text x="98.0" y="723" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="723" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="723" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="723" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="746.0" font-size="12" fill="currentColor">Líder</text>
+<rect x="80" y="729" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="746.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="729" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="138.0" y="746.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="729" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="746.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="729" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="746.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="780.0" font-size="12" fill="currentColor">F antes</text>
+<rect x="80" y="763" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="780.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="763" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="138.0" y="780.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">4</text><path d="M126 783 L150 769" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="160" y="763" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="178.0" y="780.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">4</text><path d="M166 783 L190 769" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="200" y="763" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="814.0" font-size="12" fill="currentColor">F después</text>
+<rect x="80" y="797" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="98.0" y="814.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="797" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="138.0" y="814.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="160" y="797" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="814.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="797" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="814.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M133.0 704 L143.0 704 L138.0 710" fill="var(--acc)"/>
+<text x="147.0" y="709" font-size="11" fill="var(--acc)">nextIndex = 11</text>
+<text x="0" y="843" font-size="12.5" fill="currentColor">Rechaza con XTerm = 4, XIndex = 10. La última</text>
+<text x="0" y="860" font-size="12.5" fill="currentColor">entrada de término 4 del líder está en el 10:</text>
+<text x="0" y="877" font-size="12.5" fill="currentColor">nextIndex = 11. AE(prev = 10, [6, 6, 6]): borra 11 y</text>
+<text x="0" y="894" font-size="12.5" fill="currentColor">12, anexa.</text>
+<line x1="0" y1="910" x2="380" y2="910" stroke="var(--grid)"/>
+<text x="0" y="931" font-size="13" font-weight="700" fill="currentColor">Caso 3B: el líder sí tiene XTerm</text>
+<text x="380" y="931" font-size="12" font-weight="700" text-anchor="end" fill="var(--acc)">sincronizado</text>
+<text x="98.0" y="965" font-size="11" text-anchor="middle" fill="var(--linea)">10</text>
+<text x="138.0" y="965" font-size="11" text-anchor="middle" fill="var(--linea)">11</text>
+<text x="178.0" y="965" font-size="11" text-anchor="middle" fill="var(--linea)">12</text>
+<text x="218.0" y="965" font-size="11" text-anchor="middle" fill="var(--linea)">13</text>
+<text x="0" y="988.0" font-size="12" fill="currentColor">Líder</text>
+<rect x="80" y="971" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="988.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="971" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="988.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="160" y="971" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="178.0" y="988.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="971" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="218.0" y="988.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<text x="0" y="1022.0" font-size="12" fill="currentColor">F antes</text>
+<rect x="80" y="1005" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="1022.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="1005" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="1022.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="160" y="1005" width="36" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1"/><text x="178.0" y="1022.5" font-size="13" font-weight="600" text-anchor="middle" fill="var(--acc4)">4</text><path d="M166 1025 L190 1011" stroke="var(--acc4)" stroke-width="1.6"/>
+<rect x="200" y="1005" width="36" height="26" rx="4" fill="none" stroke="var(--grid)" stroke-dasharray="3 3"/>
+<text x="0" y="1056.0" font-size="12" fill="currentColor">F después</text>
+<rect x="80" y="1039" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--linea)" stroke-width="1"/><text x="98.0" y="1056.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="120" y="1039" width="36" height="26" rx="4" fill="none" fill-opacity="0" stroke="var(--acc)" stroke-width="2.6"/><text x="138.0" y="1056.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">4</text>
+<rect x="160" y="1039" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="178.0" y="1056.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<rect x="200" y="1039" width="36" height="26" rx="4" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1"/><text x="218.0" y="1056.5" font-size="13" font-weight="600" text-anchor="middle" fill="currentColor">6</text>
+<path d="M173.0 946 L183.0 946 L178.0 952" fill="var(--acc)"/>
+<text x="187.0" y="951" font-size="11" fill="var(--acc)">nextIndex = 12</text>
+<text x="0" y="1085" font-size="12.5" fill="currentColor">XTerm = 4, XIndex = 10. El último 4 del líder está</text>
+<text x="0" y="1102" font-size="12.5" fill="currentColor">en el 11: nextIndex = 12. AE(prev = 11, [6, 6]):</text>
+<text x="0" y="1119" font-size="12.5" fill="currentColor">sólo borra el 12 y anexa.</text>
+</svg>
+<figcaption>Fast backup, cuadro a cuadro. Cada cuadro muestra el log del follower antes y después; nextIndex es el valor al que salta el líder y el borde grueso, el prevLogIndex con el que coincide. Colores como en la figura anterior.</figcaption>
+</figure>
         <div class="warn"><b>Ojo con el atajo:</b> "buscar XTerm en el log del líder y frenar en el primer término más chico" parece funcionar en el caso 2A, pero no es una regla general. Contraejemplo de la cátedra: desde el índice 10, follower <code>[2, 5, 5, 5]</code>, líder <code>[2, 3, 4, 6]</code> y llega un comando de término 6 al índice 14: resolvelo con esa regla y con la de XIndex. Buscar el término podría hacerse con búsqueda binaria (los términos son crecientes), pero no hace falta: con snapshots el log nunca es tan largo.</div>
         <figure class="diag">
           <img src="img/final-raft-figura7.png" alt="Figura 7 del paper de Raft: log del líder del término 8 y seis followers a hasta f con logs distintos en los índices 1 a 12">
