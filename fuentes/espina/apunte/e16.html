@@ -2,8 +2,35 @@
   <h2>16. Raft: restricción de elección y sincronización de logs</h2>
 
         <div class="def"><b>Election restriction ("más actualizado"):</b> un votante concede el voto sólo si el log del candidato está al menos tan actualizado como el suyo. Se comparan las <b>últimas entradas</b>: (1) gana el que tiene <b>mayor término en su última entrada</b>; (2) si el término es igual, el log <b>más largo</b> (o igual). <em>No</em> es "el log más largo" a secas.</div>
-        <p>Por qué: el líder impone su log a los demás. Si ganara un nodo sin una entrada commiteada, la borraría de todos (y el cliente ya recibió OK). Como lo commiteado está en una mayoría y para ganar hace falta el voto de una mayoría, alguno de los votantes tiene la entrada y rechaza al desactualizado.</p>
-        <div class="riesgo"><b>Commit sólo de entradas del término actual (figura 8):</b> un líder no da por commiteada una entrada de un término anterior sólo porque esté en mayoría: puede ser sobrescrita. Cuenta réplicas únicamente para entradas de su propio término; al commitear una así, quedan commiteadas todas las anteriores.</div>
+        <p>Notación: el log como la lista de los términos de sus entradas. <code>[1,1,2]</code> son 3 entradas, de los términos 1, 1 y 2.</p>
+        <table>
+          <thead><tr><th>Votante</th><th>Candidato</th><th>¿Lo vota?</th><th>Por qué</th></tr></thead>
+          <tbody>
+            <tr><td><code>[1,1,1,1]</code></td><td><code>[1,2]</code></td><td><b>Sí</b></td><td>último término 2 &gt; 1, aunque su log sea más corto</td></tr>
+            <tr><td><code>[1,2]</code></td><td><code>[1,1,1,1]</code></td><td><b>No</b></td><td>último término 1 &lt; 2</td></tr>
+            <tr><td><code>[1,2,2]</code></td><td><code>[1,2]</code></td><td><b>No</b></td><td>mismo último término y el del candidato es más corto</td></tr>
+            <tr><td><code>[1,2]</code></td><td><code>[1,2,2]</code></td><td><b>Sí</b></td><td>mismo último término y el del candidato es igual o más largo</td></tr>
+          </tbody>
+        </table>
+        <p><b>Intuición:</b> el último término dice <em>de qué líder escuchaste por última vez</em>. Quien recibió algo del líder del término 2 está más al día que quien sólo tiene entradas del término 1, aunque tenga más: esas entradas extra pueden ser basura que nunca se commiteó. Con el mismo último término, los dos escucharon al mismo líder, y el más largo recibió más.</p>
+        <h3 id="e16-por-que-protege-lo-commiteado">Por qué protege lo commiteado</h3>
+        <p>El líder <b>impone su log</b>: a los followers que no coinciden les pisa las entradas. Si ganara un nodo sin una entrada commiteada, la borraría de todos (y el cliente ya recibió OK).</p>
+        <p>Ejemplo con 5 nodos: X está commiteada, o sea en una mayoría (S1, S2 y S3). S5 no la tiene y se candidatea. Necesita 3 votos: el suyo, quizás el de S4 (que tampoco tiene X), y uno más que tiene que salir de S1, S2 o S3. Esos tienen X, ven que S5 está atrasado y <b>lo rechazan</b>. Es la <b>intersección de mayorías</b>: la que guarda X y la que vota al ganador comparten al menos un nodo, que hace de guardián.</p>
+        <h3 id="e16-figura-8-estar-en-mayoria-no-alcanza">Figura 8: estar en mayoría no alcanza</h3>
+        <p>El guardián compara <em>sólo el último término</em>. Si la entrada está en mayoría pero es de un término viejo, los guardianes pueden quedar "menos actualizados" que un rival y votarlo. Con 5 nodos, mirando el índice 2 del log:</p>
+        <table>
+          <thead><tr><th>Paso</th><th>Qué pasa</th><th>Índice 2</th></tr></thead>
+          <tbody>
+            <tr><td>a</td><td><b>Término 2</b>, líder S1. Escribe <code>A</code> (término 2), que llega sólo a S2. S1 se cae.</td><td>S1, S2: <code>A₂</code></td></tr>
+            <tr><td>b</td><td><b>Término 3</b>, líder S5 (lo votan S3, S4 y S5). Escribe <code>B</code> (término 3) sólo en su log. Se cae.</td><td>S5: <code>B₃</code></td></tr>
+            <tr><td>c</td><td><b>Término 4</b>, S1 vuelve y gana. Replica <code>A₂</code> a S3: <b>ahora está en mayoría</b>. ¿Ya está commiteada?</td><td>S1, S2, S3: <code>A₂</code></td></tr>
+            <tr><td>d</td><td>S1 se cae. <b>Término 5</b>: S5 se candidatea con último término <b>3</b>. S2, S3 y S4 tienen último término 2 o menos, lo ven más actualizado y <b>lo votan</b>.</td><td></td></tr>
+            <tr><td>e</td><td>S5, líder, impone su log y <b>pisa <code>A₂</code> con <code>B₃</code></b> en todos.</td><td>todos: <code>B₃</code></td></tr>
+          </tbody>
+        </table>
+        <p>Si en el paso c S1 hubiera dado <code>A₂</code> por commiteada y respondido OK, en el paso e se pierde un dato confirmado.</p>
+        <div class="riesgo"><b>Commit sólo de entradas del término actual (figura 8):</b> un líder no da por commiteada una entrada de un término anterior sólo porque esté en mayoría. Cuenta réplicas únicamente para entradas de su propio término. En el ejemplo, S1 espera a que una entrada suya, <code>C₄</code> en el índice 3, llegue a la mayoría: entonces S1, S2 y S3 tienen último término <b>4</b> y rechazan a S5 (último término 3), que ya no puede ganar. Al commitear <code>C₄</code> quedan commiteadas <b>todas las anteriores</b>, incluida <code>A₂</code>, por Log Matching.</div>
+        <p><b>En una frase:</b> una entrada del término actual en mayoría sube el "último término" de esa mayoría, y eso la protege; una entrada vieja en mayoría no sube nada, así que no la protege.</p>
         <h3 id="e16-sincronizacion-appendentries-consistency">Sincronización: AppendEntries consistency check</h3>
         <ul>
     <li><b>Log Matching Property:</b> si dos logs tienen una entrada con el <em>mismo índice y término</em>, contienen el mismo comando y <b>todo el prefijo anterior es idéntico</b>.</li>
