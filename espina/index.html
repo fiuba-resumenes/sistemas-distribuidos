@@ -1584,17 +1584,17 @@
 
     </section>
 
-    <section class="chapter" id="e08" data-title="replicacion state transfer maquina estados replicada que fallas cubre">
+    <section class="chapter" id="e08" data-title="replicacion state transfer maquina estados replicada modelos falla">
       <div class="chapter-head">
         <div class="chapter-number">08</div>
         <div><h2>Replicación: state transfer y máquina de estados replicada</h2></div>
       </div>
 
         <div class="callout"><b>Replicación:</b> el <em>mismo</em> dato en varias máquinas. Si se pierde una, quedan las otras (y pueden estar en distintos data centers). El problema deja de ser el espacio y pasa a ser <b>mantener las réplicas sincronizadas</b>.</div>
-        <h3 id="e08-que-fallas-cubre">Qué fallas cubre</h3>
+        <h3 id="e08-modelos-de-falla">Modelos de falla</h3>
         <ul class="study-list">
     <li><b>Fail-stop</b> (las que nos ocupan): mando y no obtengo respuesta. Puede ser que la máquina se cayó (disco, luz) o una <b>partición de red</b>. Lo grave: <em>no sabemos cuál</em>, ni si el otro sigue operando.</li>
-    <li><b>Fallas bizantinas</b> (fuera de alcance salvo blockchain): nodos que no respetan el protocolo (bugs, maliciosos). Raft asume que todos implementan bien el algoritmo.</li>
+    <li><b>Fallas bizantinas: no las cubre.</b> Son nodos que no respetan el protocolo (bugs, maliciosos). Raft y la replicación de la materia asumen nodos que siguen el algoritmo. Para tolerarlas hace falta consenso bizantino (3f+1 nodos), que se ve en blockchain.</li>
         </ul>
         
           <div class="callout"><b>State transfer (snapshot):</b> copiar todo el estado (memoria/disco) de un nodo a otro.<br>✔ Simple (copiar archivos).<br>✘ Lento: 1 TB por una red de 1 Gb/s tarda horas.<br>✘ Mientras copia siguen llegando writes y el snapshot queda viejo.<br>→ No se usa sola: se combina con la máquina de estados (snapshot + log de lo que vino después).</div>
