@@ -2887,7 +2887,7 @@ unlock():
 
     </section>
 
-    <section class="chapter" id="e24" data-title="dynamo quorums hinted handoff merkle trees gossip">
+    <section class="chapter" id="e24" data-title="dynamo quorums hinted handoff merkle trees gossip consistencia fuerte anti entropy con">
       <div class="chapter-head">
         <div class="chapter-number">24</div>
         <div><h2>Dynamo: quórums, hinted handoff, Merkle trees y gossip</h2></div>
@@ -2895,14 +2895,81 @@ unlock():
 
         <div class="formula">N = 3, &nbsp;W = 2, &nbsp;R = 2 &nbsp;&nbsp;→&nbsp;&nbsp; R + W &gt; N (Gifford, 1979)</div>
         <ul class="study-list">
-    <li><b>Quórum:</b> el coordinador escribe en N nodos y responde con W confirmaciones; lee de N y responde con R. Si R + W &gt; N, lectura y última escritura se solapan en al menos un nodo (palomar), y con los relojes vectoriales se elige la versión más nueva. Sin fallas, es una consistencia eventual bastante buena (mejor que leer de un follower de Raft).</li>
+    <li><b>Quórum:</b> el coordinador escribe en N nodos y responde con W confirmaciones; lee de N y responde con R. Si R + W &gt; N, lectura y última escritura se solapan en al menos un nodo (palomar), y con los relojes vectoriales se elige la versión más nueva. Sin fallas, es una consistencia eventual bastante buena (mejor que leer de un follower de Raft), pero <b>no es consistencia fuerte</b> (ver abajo).</li>
     <li><b>Sloppy quorum:</b> si nodos de la preference list no responden, se usan los <em>siguientes sanos del anillo</em> en vez de fallar. Mantiene la disponibilidad de escritura, pero dos quórums ya no tienen por qué solaparse → lecturas viejas o conflictos (contrato aceptado).</li>
     <li><b>Hinted handoff:</b> la réplica que debía ir a S3 (caído) se escribe en S4 con una <em>pista</em> ("esto es de S3"). S4 la guarda aparte y se la entrega cuando S3 vuelve. Hipótesis de diseño: <b>la mayoría de las fallas son temporales</b> (router saturado, no disco quemado).</li>
-    <li><b>Anti-entropy con Merkle trees:</b> para fallas permanentes, las réplicas comparan sus datos con un árbol de hashes (hojas = hash de cada clave; cada nodo interno = hash de sus hijos). Si las raíces coinciden, son iguales; si no, se baja sólo por las ramas distintas → se encuentran las claves que difieren transfiriendo O(log n) hashes, no toda la tabla.</li>
-    <li><b>Escala de la ganancia:</b> para comparar dos tablas de un millón de filas, la fuerza bruta transfiere 2 millones de filas; con Merkle trees, unos 40 hashes (≈ 1 KB) en log₂ 10⁶ ≈ 20 niveles.</li>
     <li><b>Gossip (membresía):</b> cada T segundos un nodo elige un peer al azar e intercambian su visión del anillo (miembros y tokens), incluida la información que les llegó de otros (push-pull). Se propaga como una epidemia: converge en O(log n) rondas, sin servicio central. Alternativa: un servicio de configuración (ZooKeeper). Un nodo nuevo conocido sólo por algunos es como una falla temporal: lo absorben los mecanismos anteriores.</li>
     <li><b>Escala del gossip</b> (Demers, 1987): cada ronda duplica los informados (1 → 2 → 4 → 8): 1.024 nodos convergen en 10 rondas (10 s con T = 1 s) y un millón en 20.</li>
     <li><b>Descendientes:</b> Cassandra (Facebook: la arquitectura de Dynamo con el modelo de datos de BigTable, y sigue usando gossip), Riak (la implementación más fiel al paper) y la de LinkedIn.</li>
+        </ul>
+        <h3 id="e24-r-w-gt-n-da-consistencia-fuerte-no">¿R + W &gt; N da consistencia fuerte? No</h3>
+        <p>El quórum garantiza que una lectura <em>se cruce</em> con la última escritura <b>completada</b> en al menos un nodo. Eso es necesario para leer lo último, pero no suficiente para que el sistema sea linealizable. En Dynamo se rompe de cuatro maneras:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Caso</th><th>Ejemplo (N = 3, W = 2, R = 2, clave en A, B y C)</th><th>Por qué no es una sola copia</th></tr></thead>
+          <tbody>
+            <tr><td><b>Sloppy quorum</b></td><td>Con B y C inalcanzables, <code>x=1</code> se guarda en A y en D (suplente). Después una lectura va a B y C, que ya volvieron: devuelve el valor viejo.</td><td>El palomar sólo vale si los dos quórums salen de los <em>mismos</em> N nodos; con suplentes pueden no cruzarse.</td></tr>
+            <tr><td><b>Escrituras concurrentes</b></td><td>Dos puts sobre la misma versión quedan como <code>[1,1,0]</code> y <code>[0,1,1]</code>. La lectura devuelve <b>las dos</b>.</td><td>Los relojes vectoriales detectan la concurrencia, pero no deciden un orden: hay orden parcial, no total.</td></tr>
+            <tr><td><b>Escritura que falla a medias</b></td><td>El put llega sólo a A y el coordinador se cae: el cliente recibe error, pero A tiene el valor. Las lecturas que incluyen a A lo ven; las que van a B y C, no.</td><td>Un valor "no escrito" aparece y desaparece según qué nodos respondan: no hay rollback.</td></tr>
+            <tr><td><b>Lectura durante una escritura</b></td><td><code>x=1</code> llegó a A pero todavía no a B ni a C. El cliente 1 lee de {A, B} y ve 1; después el cliente 2 lee de {B, C} y ve 0.</td><td>El segundo empezó después de que terminó el primero y vio algo más viejo: se viola el tiempo real. Pasa aun sin fallas.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="callout blue"><b>Para el examen:</b> "Dynamo con R + W &gt; N es linealizable" es <b>falso</b>. El solapamiento de quórums es necesario pero no suficiente: el sloppy quorum rompe la intersección y las escrituras concurrentes quedan como versiones hermanas que reconcilia el cliente. R + W &gt; N sólo hace <em>más probable</em> leer lo último: Dynamo es AP, con consistencia eventual.</div>
+        <h3 id="e24-anti-entropy-con-merkle-trees">Anti-entropy con Merkle trees</h3>
+        <p>Además del hinted handoff, las réplicas que comparten un rango de claves se <b>comparan entre sí periódicamente</b> para detectar y corregir diferencias (por un quórum que falló, una falla permanente o cualquier otra cosa). No es un sistema aparte: son dos réplicas hablando directamente. Cada una sabe qué claves le corresponden, así que comparan sólo esas.</p>
+        <p><b>El problema es el costo.</b> La forma obvia, preguntar clave por clave, con un millón de filas manda dos millones de filas por la red. Y casi siempre para descubrir que no había ninguna diferencia, porque lo normal es que las réplicas estén iguales o difieran en un par de valores.</p>
+        <p><b>La idea:</b> comparar <em>hashes</em> en vez de datos, como el checksum MD5 que se usa para verificar una descarga. Con un solo hash de toda la tabla se sabe si son iguales, pero no <em>qué</em> fila difiere. El Merkle tree resuelve las dos cosas:</p>
+        <ol class="study-list">
+    <li><b>Armar el árbol.</b> Cada réplica calcula el hash de cada fila (hojas). Después une los hashes de a pares, h12 = hash(h1, h2), y sigue nivel por nivel hasta que queda una sola <b>raíz</b>. Si una fila cambia, cambia su hoja y todos los hashes del camino hasta la raíz. Si queda una fila impar, sube sola.</li>
+    <li><b>Comparar raíces.</b> Las dos réplicas intercambian la raíz. Si coinciden, las tablas enteras son iguales y se terminó: un solo hash para el caso común.</li>
+    <li><b>Bajar sólo por lo distinto.</b> Si difieren, se comparan los hijos. Una mitad que coincide se <b>descarta entera</b>; se baja sólo por la rama distinta, nivel por nivel, hasta llegar a las hojas, que dicen exactamente qué filas difieren.</li>
+    <li><b>Reparar.</b> Se transfieren sólo esas filas, y con los relojes vectoriales se decide qué versión es la más nueva (o si son concurrentes).</li>
+</ol>
+        <figure class="diag">
+          <svg viewBox="0 0 560 244" role="img" aria-label="Dos Merkle trees, de S1 y S2, con cuatro filas cada uno. Las raíces difieren; en el segundo nivel h12 coincide y esa mitad se descarta, h34 difiere; en las hojas h4 coincide y h3 difiere, lo que señala que la fila k3 es distinta.">
+            <g font-size="13" font-weight="700" fill="currentColor" text-anchor="middle"><text x="135" y="16">S1</text><text x="425" y="16">S2</text></g>
+            <g stroke="var(--linea)" stroke-width="1">
+              <path d="M135 52 L67 82 M135 52 L202 82 M67 108 L33 138 M67 108 L101 138 M202 108 L169 138 M202 108 L237 138 M33 164 V184 M101 164 V184 M169 164 V184 M237 164 V184"/>
+              <path d="M425 52 L357 82 M425 52 L492 82 M357 108 L323 138 M357 108 L391 138 M492 108 L459 138 M492 108 L527 138 M323 164 V184 M391 164 V184 M459 164 V184 M527 164 V184"/>
+            </g>
+            <g fill="var(--acc4)" fill-opacity="0.15" stroke="var(--acc4)" stroke-width="1.6">
+              <rect x="95" y="26" width="80" height="26" rx="5"/><rect x="385" y="26" width="80" height="26" rx="5"/>
+              <rect x="167" y="82" width="70" height="26" rx="5"/><rect x="457" y="82" width="70" height="26" rx="5"/>
+              <rect x="143" y="138" width="52" height="26" rx="5"/><rect x="433" y="138" width="52" height="26" rx="5"/>
+              <rect x="143" y="184" width="52" height="28" rx="5"/><rect x="433" y="184" width="52" height="28" rx="5"/>
+            </g>
+            <g fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)" stroke-width="1.4">
+              <rect x="32" y="82" width="70" height="26" rx="5"/><rect x="322" y="82" width="70" height="26" rx="5"/>
+              <rect x="211" y="138" width="52" height="26" rx="5"/><rect x="501" y="138" width="52" height="26" rx="5"/>
+            </g>
+            <g fill="none" stroke="var(--grid)" stroke-dasharray="3 3">
+              <rect x="7" y="138" width="52" height="26" rx="5"/><rect x="75" y="138" width="52" height="26" rx="5"/>
+              <rect x="297" y="138" width="52" height="26" rx="5"/><rect x="365" y="138" width="52" height="26" rx="5"/>
+            </g>
+            <g fill="none" stroke="var(--linea)">
+              <rect x="7" y="184" width="52" height="28" rx="5"/><rect x="75" y="184" width="52" height="28" rx="5"/><rect x="211" y="184" width="52" height="28" rx="5"/>
+              <rect x="297" y="184" width="52" height="28" rx="5"/><rect x="365" y="184" width="52" height="28" rx="5"/><rect x="501" y="184" width="52" height="28" rx="5"/>
+            </g>
+            <g font-size="12" fill="currentColor" text-anchor="middle">
+              <text x="135" y="44">raíz</text><text x="425" y="44">raíz</text>
+              <text x="67" y="100">h12</text><text x="202" y="100">h34</text><text x="357" y="100">h12</text><text x="492" y="100">h34</text>
+              <text x="33" y="156">h1</text><text x="101" y="156">h2</text><text x="169" y="156">h3</text><text x="237" y="156">h4</text>
+              <text x="323" y="156">h1</text><text x="391" y="156">h2</text><text x="459" y="156">h3</text><text x="527" y="156">h4</text>
+              <text x="33" y="203">k1: a</text><text x="101" y="203">k2: b</text><text x="169" y="203">k3: c</text><text x="237" y="203">k4: d</text>
+              <text x="323" y="203">k1: a</text><text x="391" y="203">k2: b</text><text x="459" y="203">k3: z</text><text x="527" y="203">k4: d</text>
+            </g>
+            <g font-size="11" text-anchor="middle">
+              <text x="280" y="44" fill="var(--acc4)">raíces distintas</text>
+              <text x="280" y="236" fill="var(--acc4)">la fila k3 difiere</text>
+            </g>
+            <g fill="none" stroke="currentColor"><circle cx="280" cy="22" r="8"/><circle cx="280" cy="95" r="8"/><circle cx="280" cy="151" r="8"/></g>
+            <g font-size="11" font-weight="700" fill="currentColor" text-anchor="middle"><text x="280" y="26">1</text><text x="280" y="99">2</text><text x="280" y="155">3</text></g>
+          </svg>
+          <figcaption>Las raíces difieren (1). En el segundo nivel, h12 coincide: las filas k1 y k2 son iguales y ni se miran (punteado); h34 difiere y se baja por ahí (2). En las hojas, h4 coincide y h3 no: la diferencia está en k3 (3). Con 4 filas la ventaja no se nota; con muchas, sí: cada nivel donde un hash coincide descarta la mitad del problema.</figcaption>
+        </figure>
+        <ul class="study-list">
+    <li><b>Escala de la ganancia:</b> con un millón de filas, la fuerza bruta transfiere 2 millones de filas. Con Merkle trees se bajan log₂ 10⁶ ≈ 20 niveles comparando un par de hashes en cada uno: unos 40 hashes, poco más de 1 KB, para responder la misma pregunta.</li>
+    <li><b>Se hace constantemente</b>, en segundo plano: por eso se llama anti-entropy (combate el desorden que se acumula entre réplicas).</li>
+    <li><b>No es exclusivo de Dynamo:</b> la misma idea de identificar datos por el hash de su contenido aparece en Git (que arma un grafo de hashes, no un árbol binario) y en Bitcoin y Ethereum.</li>
         </ul>
 
     </section>
