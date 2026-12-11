@@ -2461,39 +2461,257 @@
 
     </section>
 
-    <section class="chapter" id="e20" data-title="zookeeper garantias consistencia recetas sobre api">
+    <section class="chapter" id="e20" data-title="zookeeper problema consenso como biblioteca servicio para que sirve coordinacion arquitectura modelo datos znodes api objetivo diseno dominado por lecturas garantias consistencia implementa zxid receta configuracion con ready contador optimistic locking lock distribuido eleccion lider membresia grupo">
       <div class="chapter-head">
         <div class="chapter-number">20</div>
         <div><h2>ZooKeeper</h2></div>
       </div>
 
-        <div class="callout"><b>ZooKeeper (Yahoo, 2010):</b> el consenso encapsulado como <b>servicio de coordinación</b> (no como biblioteca). Las apps hablan por RPC con un ensemble de servidores replicados con <b>ZAB</b> (Zookeeper Atomic Broadcast, parecido a Raft). Equivalentes: Chubby (Google, Paxos), etcd (Kubernetes, Raft).</div>
-        <ul class="study-list">
-    <li><b>Para qué:</b> locks distribuidos, elección de líder, membresía de grupo, configuración (p. ej. el master de GFS podría guardar su estado ahí).</li>
-    <li><b>Modelo de datos:</b> árbol jerárquico de <b>znodes</b> (paths como un file system), cada uno con datos y un <b>número de versión</b>.</li>
-    <li><b>API (wait-free, sin "crear lock"):</b> <code>create(path, data, flags)</code>, <code>delete(path, version)</code>, <code>exists(path, watch)</code>, <code>getData(path, watch)</code>, <code>setData(path, data, version)</code>, <code>getChildren(path, watch)</code>, <code>sync(path)</code>.</li>
-    <li><b>Flags:</b> <em>efímero</em> (se borra solo si se cae la sesión del cliente que lo creó) y <em>secuencial</em> (ZooKeeper agrega un contador creciente al nombre).</li>
-    <li><b>Watches:</b> notificación de una sola vez cuando cambia el znode observado; evita hacer polling.</li>
-    <li><b>Objetivo de diseño:</b> carga <b>dominada por lecturas</b> → performance relajando la linealizabilidad: <b>las escrituras van al líder</b> (ZAB las ordena y replica por mayoría); <b>las lecturas se sirven localmente</b> en el servidor al que está conectado el cliente (los followers también). El throughput de lecturas escala con la cantidad de servidores.</li>
-        </ul>
-        <h3 id="e20-garantias-de-consistencia">Garantías de consistencia</h3>
+        <div class="callout"><b>ZooKeeper (Yahoo, 2010):</b> el consenso encapsulado como <b>servicio de coordinación</b>. Las aplicaciones no implementan Raft: le hablan por la red (RPC) a un grupo de servidores que ya lo resuelve por dentro con <b>ZAB</b> (ZooKeeper Atomic Broadcast, muy parecido a Raft y con las mismas garantías). Equivalentes: Chubby (Google, Paxos), etcd (Kubernetes, Raft).</div>
+        <h3 id="e20-el-problema-consenso-como-biblioteca-o-c">El problema: consenso como biblioteca o como servicio</h3>
+        <p>Implementar Paxos o Raft es difícil, y siempre lo va a ser. La pregunta de ingeniería es cómo hace una empresa para <em>usar</em> consenso sin implementarlo desde cero. Hay dos opciones:</p>
         
-          <div class="callout"><b>1. Escrituras linealizables</b> (A-linearizability): todas las escrituras pasan por el líder y se aplican en el mismo orden en todas las réplicas. Las escrituras condicionales (con versión) son un read-modify-write atómico.</div>
-          <div class="callout blue"><b>2. FIFO client order:</b> las operaciones de un cliente se ejecutan en el orden en que las envió. Implica <b>read-your-writes</b> (leo lo que yo escribí) y <b>monotonic reads</b> (no leo algo más viejo que lo que ya leí). Términos de Bayou (1994).</div>
-        <div class="callout warning"><b>Las lecturas NO son linealizables:</b> otro cliente conectado a un follower atrasado puede leer un valor viejo. Si hace falta lo último, <code>sync</code> antes de leer (el follower se pone al día con el líder).</div>
+          <div class="callout"><b>Biblioteca:</b> se descarga, se configura y se integra al propio sistema, que pasa a correr Raft adentro. Es lo que se hace en el TP3: el Raft del TP2 como biblioteca, con una key-value store encima.</div>
+          <div class="callout blue"><b>Servicio:</b> el consenso vive en un sistema aparte, detrás de una API. La app le habla por RPC como a un servidor web y nunca toca el algoritmo. Ojo: esa "caja" es un <em>sistema</em> de varias máquinas (típicamente 3 o 5), no una sola.</div>
+        <p>Varias empresas llegaron a lo mismo por su cuenta. <b>Google</b> necesitaba locks distribuidos tolerantes a fallas y armó <b>Chubby</b> (Paxos, especializado en locks); de ahí viene la idea de presentar los datos como un <b>árbol tipo file system</b> en vez de key-value o tablas. <b>Amazon</b> hizo uno interno (ALF), sin publicar. <b>Yahoo</b> hizo <b>ZooKeeper</b>, con ZAB. ZAB es anterior a Raft, pero para la materia se lo trata como Raft: todo lo que vale para Raft vale acá.</p>
+        <h3 id="e20-para-que-sirve-coordinacion">Para qué sirve: coordinación</h3>
         <ul class="study-list">
-    <li><b>zxid:</b> el índice del log donde quedó commiteada una escritura, <em>expuesto al cliente</em>. El cliente manda su último zxid al leer; un follower que no llegó a ese zxid espera hasta alcanzarlo. Así se cumplen read-your-writes y monotonic reads incluso cambiando de servidor.</li>
+    <li><b>Locks distribuidos:</b> en una sola máquina hay memoria compartida y un mutex alcanza; en un sistema distribuido el lock tiene que sobrevivir a caídas, y eso es justo lo difícil.</li>
+    <li><b>Elección de líder:</b> parece simple, pero implementarla bien es la parte más delicada de Raft. Con ZooKeeper se resuelve desde afuera, con unas pocas llamadas.</li>
+    <li><b>Membresía de grupo:</b> qué máquinas forman el cluster y cuáles se cayeron. Por ejemplo, en el anillo de Dynamo todos tienen que saber quiénes están.</li>
+    <li><b>Configuración:</b> datos que todos leen y pocos escriben (direcciones, parámetros, quién es el primario).</li>
         </ul>
-        <h3 id="e20-recetas-sobre-la-api">Recetas sobre la API</h3>
+        <p><b>Ejemplo:</b> el master de GFS era un único punto de falla. Se puede reemplazar por un mini sistema distribuido con consenso adentro (ZooKeeper, Chubby), y algo así hizo Google en Colossus. En general, todo sistema tolerante a fallas tiene consenso <em>en algún lado</em>, aunque no se vea: "elijo líder escribiendo primero en una tabla de DynamoDB" funciona porque esa tabla está replicada en 3 nodos con Paxos por debajo. La gracia es que no todos los participantes corran Raft entre sí, sino que deleguen en un servicio chico y aislado.</p>
+        <h3 id="e20-arquitectura">Arquitectura</h3>
+        <p>Cada servidor tiene dos capas: arriba, ZooKeeper propiamente dicho, una base de datos chica con forma de <b>árbol de znodes</b>; abajo, <b>ZAB</b>, cuyo elemento central es un <b>log replicado</b>. Igual que en Raft: las operaciones entran al log, se replican por mayoría y se aplican arriba en el mismo orden, así que todas las réplicas terminan con el mismo árbol.</p>
+        <figure class="diag">
+          <svg viewBox="0 0 560 262" role="img" aria-label="Arquitectura de ZooKeeper: dos clientes conectados a un follower; tres servidores, cada uno con el árbol de znodes arriba y el log de ZAB abajo. La escritura del cliente 1 se reenvía al líder, que la replica y responde con el zxid; la lectura del cliente 2 la responde el follower con su copia local.">
+            <g font-size="12" fill="currentColor" text-anchor="middle">
+              <text x="255" y="40">Follower 1</text><text x="380" y="40" font-weight="700">Líder</text><text x="505" y="40">Follower 2</text>
+            </g>
+            <g fill="none" stroke="var(--linea)" stroke-width="1.2">
+              <rect x="210" y="50" width="90" height="196" rx="6"/><rect x="335" y="50" width="90" height="196" rx="6"/><rect x="460" y="50" width="90" height="196" rx="6"/>
+              <line x1="210" y1="148" x2="300" y2="148"/><line x1="335" y1="148" x2="425" y2="148"/><line x1="460" y1="148" x2="550" y2="148"/>
+              <rect x="10" y="60" width="105" height="34" rx="6"/><rect x="10" y="190" width="105" height="34" rx="6"/>
+            </g>
+            <g font-size="12" fill="currentColor" text-anchor="middle">
+              <text x="62" y="82">Cliente 1</text><text x="62" y="212">Cliente 2</text>
+            </g>
+            <g font-size="10.5" fill="var(--linea)" text-anchor="middle">
+              <text x="255" y="66">znodes</text><text x="380" y="66">znodes</text><text x="505" y="66">znodes</text>
+              <text x="255" y="166">log ZAB</text><text x="380" y="166">log ZAB</text><text x="505" y="166">log ZAB</text>
+              <text x="505" y="222">atrasado</text>
+            </g>
+            <g stroke="var(--linea)" stroke-width="1">
+              <path d="M255 84 L237 110 M255 84 L273 110 M273 110 L273 134"/>
+              <path d="M380 84 L362 110 M380 84 L398 110 M398 110 L398 134"/>
+              <path d="M505 84 L487 110 M505 84 L523 110 M523 110 L523 134"/>
+            </g>
+            <g fill="var(--grid)" stroke="var(--linea)">
+              <circle cx="255" cy="84" r="6"/><circle cx="237" cy="110" r="6"/><circle cx="273" cy="110" r="6"/><circle cx="273" cy="134" r="6"/>
+              <circle cx="380" cy="84" r="6"/><circle cx="362" cy="110" r="6"/><circle cx="398" cy="110" r="6"/><circle cx="398" cy="134" r="6"/>
+              <circle cx="505" cy="84" r="6"/><circle cx="487" cy="110" r="6"/><circle cx="523" cy="110" r="6"/><circle cx="523" cy="134" r="6"/>
+            </g>
+            <g fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)">
+              <rect x="215" y="180" width="14" height="20"/><rect x="231" y="180" width="14" height="20"/><rect x="247" y="180" width="14" height="20"/><rect x="263" y="180" width="14" height="20"/><rect x="279" y="180" width="14" height="20"/>
+              <rect x="340" y="180" width="14" height="20"/><rect x="356" y="180" width="14" height="20"/><rect x="372" y="180" width="14" height="20"/><rect x="388" y="180" width="14" height="20"/><rect x="404" y="180" width="14" height="20"/>
+              <rect x="465" y="180" width="14" height="20"/><rect x="481" y="180" width="14" height="20"/><rect x="497" y="180" width="14" height="20"/>
+            </g>
+            <g fill="none" stroke="var(--linea)" stroke-dasharray="3 2">
+              <rect x="513" y="180" width="14" height="20"/><rect x="529" y="180" width="14" height="20"/>
+            </g>
+            <g stroke="var(--acc)" stroke-width="1.6" fill="none">
+              <path d="M115 72 H206"/><path d="M200 68 L207 72 L200 76"/>
+              <path d="M300 80 H331"/><path d="M325 76 L332 80 L325 84"/>
+              <path d="M335 230 H304"/><path d="M310 226 L303 230 L310 234"/>
+              <path d="M425 230 H456"/><path d="M450 226 L457 230 L450 234"/>
+            </g>
+            <g stroke="var(--acc)" stroke-width="1.4" fill="none" stroke-dasharray="5 3">
+              <path d="M208 86 H119"/><path d="M125 82 L118 86 L125 90"/>
+            </g>
+            <g stroke="var(--linea)" stroke-width="1.6" fill="none">
+              <path d="M115 202 H206"/><path d="M200 198 L207 202 L200 206"/>
+            </g>
+            <g stroke="var(--linea)" stroke-width="1.4" fill="none" stroke-dasharray="5 3">
+              <path d="M208 216 H119"/><path d="M125 212 L118 216 L125 220"/>
+            </g>
+            <g fill="none" stroke="currentColor">
+              <circle cx="160" cy="58" r="8"/><circle cx="160" cy="102" r="8"/><circle cx="317" cy="64" r="8"/><circle cx="317" cy="248" r="8"/><circle cx="442" cy="248" r="8"/><circle cx="160" cy="186" r="8"/>
+            </g>
+            <g font-size="11" font-weight="700" fill="currentColor" text-anchor="middle">
+              <text x="160" y="62">1</text><text x="160" y="106">4</text><text x="317" y="68">2</text><text x="317" y="252">3</text><text x="442" y="252">3</text><text x="160" y="190">5</text>
+            </g>
+          </svg>
+          <figcaption>(1) El cliente 1 manda una escritura al servidor al que está conectado. (2) El follower la reenvía al líder. (3) El líder la agrega a su log y la replica: con el follower 1 ya tiene mayoría (2 de 3) y commitea, aunque el follower 2 siga atrasado. (4) La respuesta vuelve con el <code>zxid</code>. (5) El cliente 2 lee del mismo follower, que contesta con su copia local sin consultar al líder.</figcaption>
+        </figure>
+        <h3 id="e20-modelo-de-datos-znodes">Modelo de datos: znodes</h3>
+        <p>Los datos forman un <b>árbol</b> con paths como un file system. Cada nodo (znode) tiene un nombre, unos pocos bytes de datos y un <b>número de versión</b> que cambia con cada escritura. Que sea un árbol no cambia nada del consenso: es sólo la forma del storage de arriba. Lo único que aporta es la noción de <b>hijos</b>, que es la que permite armar colas (locks) y listas (membresía).</p>
+        <pre><code>/
+├── app1
+│   ├── config          datos: "puerto=8080"
+│   ├── ready           vacío, marca de "config completa"
+│   └── lock
+│       ├── lock-0000000001   efímero y secuencial
+│       └── lock-0000000002   efímero y secuencial
+└── miembros
+    ├── nodo-A          efímero
+    └── nodo-B          efímero</code></pre>
+        <h3 id="e20-api">API</h3>
         <div class="table-wrap"><table>
-          <thead><tr><th>Receta</th><th>Cómo</th></tr></thead>
+          <thead><tr><th>Operación</th><th>Tipo</th><th>Qué hace</th></tr></thead>
           <tbody>
-            <tr><td><b>Configuración con /ready</b></td><td>El escritor borra <code>/ready</code>, escribe todas las claves y al final crea <code>/ready</code> (como un EOF). El lector hace <code>exists("/ready", watch=true)</code> y lee: por FIFO, si vio /ready también ve todo lo anterior. Si el watch avisa que /ready cambió, vuelve a empezar (evita leer media config vieja y media nueva).</td></tr>
-            <tr><td><b>Contador / optimistic locking</b></td><td><code>(v, ver) = getData(c)</code>; <code>setData(c, v+1, ver)</code>; si la versión cambió, falla → reintentar en loop. La versión se chequea <em>después</em> de pasar por el log (en orden).</td></tr>
-            <tr><td><b>Lock sin efecto manada</b></td><td><code>create("lock-", EPHEMERAL|SEQUENTIAL)</code>; <code>getChildren</code>; si el mío es el menor, tengo el lock; si no, watch sobre el <em>inmediatamente anterior</em> y esperar a que se borre (liberación o caída de su dueño: es efímero). Se forma una cola.</td></tr>
-            <tr><td><b>Elección de líder</b></td><td>El mismo lock: quien tiene el menor znode es líder.</td></tr>
+            <tr><td><code>create(path, data, flags)</code></td><td>escritura</td><td>crea un znode; con flags <em>efímero</em> y/o <em>secuencial</em>. Devuelve el nombre real (con el número, si es secuencial).</td></tr>
+            <tr><td><code>delete(path, version)</code></td><td>escritura</td><td>borra, sólo si la versión coincide (escritura condicional).</td></tr>
+            <tr><td><code>setData(path, data, version)</code></td><td>escritura</td><td>escribe, sólo si la versión coincide.</td></tr>
+            <tr><td><code>exists(path, watch)</code></td><td>lectura</td><td>¿existe? Con watch, avisa cuando se crea, se borra o cambia.</td></tr>
+            <tr><td><code>getData(path, watch)</code></td><td>lectura</td><td>devuelve los datos <b>y la versión</b>.</td></tr>
+            <tr><td><code>getChildren(path, watch)</code></td><td>lectura</td><td>lista los hijos. La única operación que existe por ser un árbol; clave para locks y membresía.</td></tr>
+            <tr><td><code>sync(path)</code></td><td>-</td><td>el servidor se pone al día con el líder antes de atender las lecturas siguientes.</td></tr>
           </tbody>
         </table></div>
+        <p>Lo notable es lo que <b>no</b> tiene: no hay "crear lock", ni "elegir líder", ni "membresía". Todo eso se construye combinando estas primitivas (ver las recetas más abajo).</p>
+        <ul class="study-list">
+    <li><b>Efímero:</b> vive mientras viva la <b>sesión</b> del cliente que lo creó. El cliente manda heartbeats a su servidor; si dejan de llegar, se lo da por caído y el znode se borra solo.</li>
+    <li><b>Secuencial:</b> se pasa un prefijo (<code>lock-</code>) y ZooKeeper le agrega un contador creciente (<code>lock-1</code>, <code>lock-2</code>…). Puede numerarlos sin repetir porque las escrituras pasan todas por el log.</li>
+    <li><b>Watch:</b> aviso <b>de una sola vez</b> cuando cambia lo observado; evita el polling. Las notificaciones están ordenadas respecto de las lecturas: el cliente recibe el aviso <em>antes</em> de poder leer el estado nuevo.</li>
+        </ul>
+        <h3 id="e20-objetivo-de-diseno-dominado-por-lecturas">Objetivo de diseño: dominado por lecturas</h3>
+        <p>Según el paper, la carga tiene entre 2 y 100 lecturas por cada escritura: en el extremo, el 99 % son lecturas. En Raft con lecturas linealizables, cada lectura pasa por el líder, que además confirma que sigue siéndolo: cinco servidores son cinco copias de un mismo embudo. ZooKeeper <b>relaja la linealizabilidad</b> para ganar performance:</p>
+        <ul class="study-list">
+    <li><b>Escrituras:</b> siempre al líder, que las ordena y replica con ZAB por mayoría.</li>
+    <li><b>Lecturas:</b> las responde <b>localmente</b> el servidor al que está conectado el cliente, follower incluido. El throughput de lecturas crece con la cantidad de servidores.</li>
+        </ul>
+        <h3 id="e20-garantias-de-consistencia">Garantías de consistencia</h3>
+        <p>Sin linealizabilidad no queda "cualquier cosa": hay dos garantías. Es un modelo mixto, más difícil de razonar que uno puramente eventual o uno linealizable, pero es justo lo que da la performance.</p>
+        
+          <div class="callout"><b>1. Escrituras linealizables</b> (A-linearizability: igual que la de Herlihy y Wing, pero un cliente puede tener varias operaciones pendientes a la vez). Todas pasan por el líder y todas las réplicas las aplican en el mismo orden. Además permite <b>escrituras condicionales</b> (con versión): equivalen a leer y escribir de forma atómica, y eso sí tiene sentido de orden.</div>
+          <div class="callout blue"><b>2. FIFO client order:</b> las operaciones de <em>un</em> cliente se ejecutan en el orden en que las mandó. Se entiende como dos propiedades, desde la perspectiva de ese cliente: <b>read your writes</b> (si escribí, leo lo mío o algo posterior, nunca algo anterior) y <b>monotonic reads</b> (no leo algo más viejo que lo que ya leí). Los nombres vienen de Bayou (Terry et al., 1994).</div>
+        <figure class="diag">
+          <svg viewBox="0 0 560 172" role="img" aria-label="Historia legal en ZooKeeper: C1 escribe x igual a 1 y después lee 1, read your writes. C2, después de que terminó la escritura, lee 0, una lectura vieja pero legal; luego lee 1 dos veces, monotonic reads.">
+            <g font-size="13" font-weight="700" fill="currentColor"><text x="4" y="54">C1</text><text x="4" y="114">C2</text></g>
+            <g stroke="currentColor" stroke-width="2" fill="none">
+              <path d="M50 50 H170 M50 44 V56 M170 44 V56"/>
+              <path d="M200 50 H300 M200 44 V56 M300 44 V56"/>
+              <path d="M190 110 H280 M190 104 V116 M280 104 V116"/>
+              <path d="M310 110 H390 M310 104 V116 M390 104 V116"/>
+              <path d="M420 110 H510 M420 104 V116 M510 104 V116"/>
+            </g>
+            <g font-size="12.5" fill="currentColor" text-anchor="middle">
+              <text x="110" y="38">Wx1</text><text x="250" y="38">Rx1</text>
+              <text x="235" y="98">Rx0</text><text x="350" y="98">Rx1</text><text x="465" y="98">Rx1</text>
+            </g>
+            <g fill="none" stroke-width="1.3">
+              <path d="M50 64 V70 H300 V64" stroke="var(--acc)"/>
+              <path d="M190 124 V130 H280 V124" stroke="var(--acc4)"/>
+              <path d="M310 124 V130 H510 V124" stroke="var(--acc)"/>
+            </g>
+            <g font-size="11.5" text-anchor="middle">
+              <text x="175" y="84" fill="var(--acc)">read your writes</text>
+              <text x="235" y="144" fill="var(--acc4)">lectura vieja: legal</text>
+              <text x="410" y="144" fill="var(--acc)">monotonic reads</text>
+            </g>
+            <g stroke="var(--linea)" fill="none"><path d="M40 162 H546"/><path d="M540 158 L547 162 L540 166"/></g>
+            <text x="546" y="154" font-size="10.5" text-anchor="end" fill="var(--linea)">tiempo</text>
+          </svg>
+          <figcaption>Todo esto es legal en ZooKeeper. C2 lee 0 <em>después</em> de que terminó la escritura de C1 (eso no sería linealizable), porque está conectado a un follower atrasado. Lo que no puede pasar es que C1 lea 0 después de su propia escritura, ni que C2 vuelva a leer 0 después de haber leído 1. Si alguien escribiera <code>x=2</code> en el medio, que C2 siga leyendo 1 también es legal.</figcaption>
+        </figure>
+        <div class="callout warning"><b>Las lecturas NO son linealizables:</b> otro cliente conectado a un follower atrasado puede leer un valor viejo. Si hace falta lo último, <code>sync</code> antes de leer (el follower se pone al día con el líder).</div>
+        <h3 id="e20-como-se-implementa-el-zxid">Cómo se implementa: el zxid</h3>
+        <ol class="study-list">
+    <li><b>Escritura.</b> C1 manda <code>Wx1</code>. Entra al log del líder en la posición 103, se replica por mayoría y se commitea. La respuesta es OK <b>más el zxid = 103</b>: la posición del log donde quedó commiteada. El cliente lo guarda.</li>
+    <li><b>Lectura en un follower atrasado.</b> C1 manda la lectura <b>junto con su último zxid</b> (103): "quiero leer de alguien que esté al menos hasta la 103". Si el follower va por la 102, espera a recibir, commitear y aplicar la 103, y recién ahí responde <code>Rx1</code>. Así se cumple read your writes.</li>
+    <li><b>Cambio de servidor.</b> Al abrir sesión con otro servidor, este compara el zxid del cliente con el suyo; si el cliente vio algo más nuevo, no establece la sesión hasta ponerse al día (§4.4 del paper). Siempre hay alguno que puede: el cliente sólo vio cosas commiteadas, o sea replicadas en una mayoría. Así se cumple monotonic reads aunque el cliente cambie de servidor.</li>
+</ol>
+        <div class="callout blue"><b>La idea clave:</b> en Raft el índice del log era un dato interno entre nodos. ZooKeeper lo <b>expone al cliente</b> (el zxid), y con eso alcanza para garantizar FIFO client order sin hacer linealizables las lecturas.</div>
+        <h3 id="e20-receta-1-configuracion-con-ready">Receta 1: configuración con <code>/ready</code></h3>
+        <p>Un proceso escribe la configuración (varias claves) y otros la leen. ZooKeeper <b>no tiene transacciones</b>: cada escritura es individual. Ejemplo, con el zxid de cada escritura:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>zxid</th><th>Escritor</th></tr></thead>
+          <tbody>
+            <tr><td>100</td><td><code>setData(A, V1)</code></td></tr>
+            <tr><td>101</td><td><code>setData(B, V2)</code></td></tr>
+            <tr><td>102</td><td><code>setData(A, V3)</code></td></tr>
+            <tr><td>103</td><td><code>create("/ready")</code></td></tr>
+          </tbody>
+        </table></div>
+        <ul class="study-list">
+    <li><b>Sin <code>/ready</code>:</b> el lector está conectado a un follower que va por la 101. Lee <code>A = V1</code> y <code>B = V2</code>: media configuración vieja y media nueva, algo que el escritor nunca dejó así.</li>
+    <li><b>Con <code>/ready</code>:</b> el lector primero hace <code>exists("/ready", watch=true)</code>. Si da false, el watch le avisa cuando aparezca (sin polling). Cuando da true, su servidor está <b>al menos en la 103</b>, y por FIFO las lecturas siguientes se hacen desde ahí: <code>A = V3</code>, <code>B = V2</code>, en el orden que quiera.</li>
+        </ul>
+        <div class="callout"><b><code>/ready</code> es un EOF:</b> su contenido no importa. Es el archivo centinela que un proceso crea al terminar de escribir, como en un file system común: si lo ves, todo lo anterior también está. Esperarlo es una forma de <b>sincronizar el log del follower</b> con lo que el lector necesita.</div>
+        <p><b>Con varias actualizaciones hace falta el watch.</b> Si la configuración cambia más de una vez, el escritor primero borra <code>/ready</code>, escribe y lo vuelve a crear:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>zxid</th><th>Escritor</th><th>Lector</th></tr></thead>
+          <tbody>
+            <tr><td>97 a 100</td><td><code>delete(ready)</code>, <code>setData(A)</code>, <code>setData(B)</code>, <code>create(ready)</code></td><td><code>exists(ready, watch=true)</code> se cumple en la 100; lee A (de la 98)</td></tr>
+            <tr><td>101</td><td><code>delete(ready)</code></td><td><b>notify</b>: /ready cambió → abortar y volver a empezar</td></tr>
+            <tr><td>102 a 104</td><td><code>setData(A)</code>, <code>setData(B)</code>, <code>create(ready)</code></td><td><code>exists</code> se cumple en la 104; lee A y B de la segunda ronda</td></tr>
+          </tbody>
+        </table></div>
+        <p>Sin el watch, el lector podría leer A de la primera ronda y B de la segunda (98 y 103): mezcla de dos configuraciones, el peor caso. Leer las dos viejas o las dos nuevas es aceptable; mezclarlas, no.</p>
+        <h3 id="e20-receta-2-contador-con-optimistic-locking">Receta 2: contador con optimistic locking</h3>
+        <p>ZooKeeper no tiene "incrementar". Con <code>getData</code> + <code>setData</code> a secas, dos clientes leen 1, los dos escriben 2 y se pierde un incremento. Con la versión:</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Paso</th><th>C1</th><th>C2</th><th>Contador</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><code>getData(c)</code> → (1, v1)</td><td><code>getData(c)</code> → (1, v1)</td><td>1, v1</td></tr>
+            <tr><td>2</td><td><code>setData(c, 2, v1)</code> → OK</td><td></td><td>2, v2</td></tr>
+            <tr><td>3</td><td></td><td><code>setData(c, 2, v1)</code> → <b>error</b>: la versión ya no es v1</td><td>2, v2</td></tr>
+            <tr><td>4</td><td></td><td>reintenta: <code>getData</code> → (2, v2); <code>setData(c, 3, v2)</code> → OK</td><td>3, v3</td></tr>
+          </tbody>
+        </table></div>
+        <p>Todo va dentro de un loop que reintenta hasta que sale bien. Se llama <em>optimista</em> porque conviene cuando hay poca concurrencia: no se bloquea nada (como haría un mutex), se intenta y, si alguien se adelantó, se repite. Funciona porque las escrituras son linealizables.</p>
+        <div class="callout warning"><b>Cuándo se chequea la versión:</b> <em>después</em> de pasar por el log, al aplicar, y no apenas llega el pedido. Si se chequeara contra el árbol al recibirlo, podría haber un <code>x=2</code> anterior todavía en el log sin aplicar: el árbol diría "versión 1" y aceptaría una escritura que debía fallar. Al aplicar en orden, todo lo anterior ya está incorporado a la versión.</div>
+        <h3 id="e20-receta-3-lock-distribuido-y-eleccion-de-">Receta 3: lock distribuido (y elección de líder)</h3>
+        <p>Usa las dos flags: <b>secuencial</b> para formar una cola ordenada y <b>efímero</b> para que el lock se libere solo si su dueño se cae.</p>
+        <pre><code>lock():
+  1. n = create("/app/lock/lock-", EPHEMERAL | SEQUENTIAL)
+  2. hijos = getChildren("/app/lock")
+  3. si n es el menor de hijos: tengo el lock, salir
+  4. p = el hijo inmediatamente anterior a n
+  5. si exists(p, watch=true): esperar el aviso del watch
+  6. volver al paso 2
+
+unlock():
+  delete(n)</code></pre>
+        <figure class="diag">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Lock distribuido. A la izquierda, cuatro znodes lock-1 a lock-4 de los clientes C1 a C4; C1 tiene el lock y cada uno pone un watch sobre el anterior. A la derecha, C3 se cayó y su znode efímero desapareció; C4 se despierta, vuelve a listar los hijos y pone un watch nuevo sobre lock-2.">
+            <g font-size="12.5" font-weight="700" fill="currentColor"><text x="20" y="24">Cada uno vigila al anterior</text><text x="300" y="24">Si se cae C3</text></g>
+            <g fill="none" stroke="var(--linea)">
+              <rect x="20" y="88" width="150" height="32" rx="5"/><rect x="20" y="136" width="150" height="32" rx="5"/><rect x="20" y="184" width="150" height="32" rx="5"/>
+              <rect x="300" y="88" width="150" height="32" rx="5"/><rect x="300" y="184" width="150" height="32" rx="5"/>
+            </g>
+            <g fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)">
+              <rect x="20" y="40" width="150" height="32" rx="5"/><rect x="300" y="40" width="150" height="32" rx="5"/>
+            </g>
+            <rect x="300" y="136" width="150" height="32" rx="5" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)" stroke-dasharray="4 3"/>
+            <g font-size="12" fill="currentColor" text-anchor="middle">
+              <text x="95" y="60">lock-1: C1 (tiene el lock)</text><text x="95" y="108">lock-2: C2</text><text x="95" y="156">lock-3: C3</text><text x="95" y="204">lock-4: C4</text>
+              <text x="375" y="60">lock-1: C1 (tiene el lock)</text><text x="375" y="108">lock-2: C2</text><text x="375" y="204">lock-4: C4</text>
+            </g>
+            <text x="375" y="156" font-size="12" text-anchor="middle" fill="var(--acc4)">lock-3: C3 se cayó</text>
+            <g fill="none" stroke="var(--acc)" stroke-width="1.4">
+              <path d="M170 104 C205 104 205 56 176 56"/><path d="M182 52 L175 56 L182 60"/>
+              <path d="M170 152 C205 152 205 104 176 104"/><path d="M182 100 L175 104 L182 108"/>
+              <path d="M170 200 C205 200 205 152 176 152"/><path d="M182 148 L175 152 L182 156"/>
+              <path d="M450 104 C485 104 485 56 456 56"/><path d="M462 52 L455 56 L462 60"/>
+              <path d="M450 200 C500 200 500 104 456 104"/><path d="M462 100 L455 104 L462 108"/>
+            </g>
+            <g font-size="10.5" fill="var(--acc)">
+              <text x="206" y="84">watch</text><text x="206" y="132">watch</text><text x="206" y="180">watch</text>
+              <text x="486" y="84">watch</text><text x="494" y="156">watch</text><text x="494" y="168">nuevo</text>
+            </g>
+          </svg>
+          <figcaption>Izquierda: se forma una cola; cada cliente pone el watch sólo sobre el znode inmediatamente anterior. Derecha: C3 se cae, su znode efímero desaparece y el watch despierta a C4. C4 vuelve al paso 2: lista los hijos, ve que todavía tiene a lock-2 adelante y pone un watch nuevo sobre él.</figcaption>
+        </figure>
+        <ul class="study-list">
+    <li><b>Por qué el anterior y no el menor:</b> si todos vigilaran a <code>lock-1</code>, al liberarse se despertarían todos a la vez para que uno solo gane (<em>efecto manada</em>). Vigilando al anterior, cada liberación despierta a un único cliente.</li>
+    <li><b>Por qué efímero:</b> si el dueño del lock se cae sin liberarlo, su sesión vence, el znode se borra y el siguiente avanza. Sin esto, un cliente caído bloquearía el lock para siempre.</li>
+    <li><b>Por qué volver al paso 2:</b> que el anterior desaparezca no significa que me toque: puede haberse caído mientras esperaba (como C3). Hay que volver a listar y verificar que no quede nadie adelante.</li>
+    <li><b>Elección de líder:</b> es el mismo algoritmo con otro nombre. Quien tiene el znode menor es el líder; si se cae, su znode efímero desaparece y asume el siguiente. Lo que en Raft cuesta semanas de implementar, acá son unas pocas llamadas en orden.</li>
+        </ul>
+        <h3 id="e20-receta-4-membresia-de-grupo">Receta 4: membresía de grupo</h3>
+        <p>Cada máquina, al arrancar, crea un znode <b>efímero</b> en <code>/miembros</code> (por ejemplo <code>/miembros/nodo-A</code>). Para saber quiénes están, se hace <code>getChildren("/miembros", watch=true)</code>. Si una máquina se cae, su sesión vence, su znode desaparece y el watch avisa a los demás, que vuelven a listar. Es lo que se usa en el TP3 para la configuración del DynamoDB: nodos que entran y salen del anillo.</p>
         <div class="callout exam">
             <p><b>Final 16/12/2025, V/F</b></p>
             <p>"Las escrituras se procesan localmente en cada servidor y se ordenan después con Zab."</p>
