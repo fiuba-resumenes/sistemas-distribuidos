@@ -2820,7 +2820,28 @@ unlock():
         <div><h2>Relojes vectoriales y reconciliación en Dynamo</h2></div>
       </div>
 
-        <div class="callout"><b>Reloj vectorial (Fidge, Mattern, 1988):</b> un vector con una posición por proceso, todo en 0 al inicio.<br><b>VC1</b> evento local en i: V[i] += 1. &nbsp;<b>VC2</b> enviar: se incrementa y se adjunta V. &nbsp;<b>VC3</b> recibir t: V[j] := max(V[j], t[j]) para todo j, y después V[i] += 1.</div>
+        <div class="callout"><b>Reloj vectorial (Mattern, Fidge):</b> con N procesos p<sub>1</sub>…p<sub>N</sub>, <b>cada proceso p<sub>i</sub> guarda su propio vector V<sub>i</sub></b> de N enteros, una posición por proceso. <b>V<sub>i</sub>[j] = cuántos eventos de p<sub>j</sub> conoce p<sub>i</sub></b> (V<sub>i</sub>[i]: cuántos eventos propios tuvo). En las reglas, <code>i</code> es el proceso que la aplica ("yo") y <code>j</code> recorre todas las posiciones del vector.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Regla (Coulouris)</th><th>Cuándo</th><th>Qué hace</th></tr></thead>
+          <tbody>
+            <tr><td><b>VC1</b></td><td>al inicio</td><td>todo en 0: V<sub>i</sub>[j] = 0 para todo j</td></tr>
+            <tr><td><b>VC2</b></td><td>justo antes de cada evento de p<sub>i</sub> (local, envío o recepción)</td><td>suma 1 en <b>su propia</b> posición: V<sub>i</sub>[i] += 1</td></tr>
+            <tr><td><b>VC3</b></td><td>al enviar un mensaje</td><td>adjunta su vector t = V<sub>i</sub> al mensaje</td></tr>
+            <tr><td><b>VC4</b></td><td>al recibir un mensaje con vector t</td><td><b>merge</b>: V<sub>i</sub>[j] = max(V<sub>i</sub>[j], t[j]) para cada j; la recepción es un evento, así que además aplica VC2 (+1 propio)</td></tr>
+          </tbody>
+        </table></div>
+        <p><b>Ejemplo con 3 procesos:</b></p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Evento</th><th>Qué pasa</th><th>Vector</th></tr></thead>
+          <tbody>
+            <tr><td><b>a</b> en P1</td><td>evento local (VC2)</td><td>V<sub>1</sub> = [1,0,0]</td></tr>
+            <tr><td><b>s</b> en P1</td><td>envía m a P2 (VC2 y VC3)</td><td>V<sub>1</sub> = [2,0,0]; m lleva [2,0,0]</td></tr>
+            <tr><td><b>b</b> en P2</td><td>evento local (VC2)</td><td>V<sub>2</sub> = [0,1,0]</td></tr>
+            <tr><td><b>r</b> en P2</td><td>recibe m: max([0,1,0], [2,0,0]) = [2,1,0], después +1 propio (VC4)</td><td>V<sub>2</sub> = [2,2,0]</td></tr>
+            <tr><td><b>c</b> en P3</td><td>evento local (VC2)</td><td>V<sub>3</sub> = [0,0,1]</td></tr>
+          </tbody>
+        </table></div>
+        <p>El vector de <b>r</b>, [2,2,0], se lee: P2 conoce 2 eventos de P1 (a y s), 2 propios (b y r) y ninguno de P3. <b>a → r</b> porque [1,0,0] &lt; [2,2,0] (todas ≤ y alguna &lt;). <b>c ∥ r</b> porque [0,0,1] y [2,2,0] son incomparables (c gana en la posición 3; r, en la 1 y la 2).</p>
         <div class="formula">V(a) ≤ V(b) ⇔ ∀i: V(a)[i] ≤ V(b)[i] &nbsp;&nbsp;&nbsp; V(a) &lt; V(b) ⇔ V(a) ≤ V(b) y V(a) ≠ V(b)</div>
         
           <div class="callout"><b>Causalidad (si y sólo si):</b> a → b ⇔ V(a) &lt; V(b): todas las componentes ≤ y al menos una estrictamente menor.</div>
