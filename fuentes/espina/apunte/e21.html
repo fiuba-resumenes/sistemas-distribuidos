@@ -4,11 +4,32 @@
         <div class="def"><b>Dynamo (DeCandia et al., Amazon, 2007):</b> key-value store para el carrito, sesiones y catálogo. Objetivo: <b>siempre aceptar escrituras</b> (<em>always writable</em>) con latencia predecible (SLA: 99,9% de requests en menos de 300 ms), <b>a costa de la consistencia</b>. No confundir con DynamoDB (el servicio cloud: otra arquitectura, mismo nombre por marketing).</div>
         <ul>
     <li><b>Por qué no relacional:</b> en un esquema writer + readers, si cae el writer se dejan de aceptar escrituras (y no escala en escrituras). Eso era justo lo que Amazon no podía tolerar.</li>
-    <li><b>CAP:</b> la P no es negociable (las particiones ocurren). Ante una partición hay que elegir C (linealizable, una mitad deja de responder) o A (todos responden, quizás datos viejos/conflictivos). Dynamo elige <b>A</b>; Raft/ZooKeeper eligen C.</li>
+    <li><b>CAP:</b> ante una partición de red, Dynamo elige <b>disponibilidad</b> por sobre consistencia fuerte (ver abajo).</li>
     <li><b>Tres ideas:</b> (1) consistencia eventual (no linealizable); (2) siempre acepta escrituras: <b>tolera el split-brain</b> y lo reconcilia después; (3) permite <b>escrituras conflictivas</b> sobre la misma clave.</li>
     <li><b>Costos (NoSQL):</b> sin SQL (sólo <code>get(key)</code> / <code>put(key, context, value)</code>) y <b>sin transacciones</b> ACID (sólo durabilidad y atomicidad por clave). La complejidad pasa al programador.</li>
     <li><b>Key-value simplifica:</b> no hay relaciones entre claves → particionar es trivial (sin joins) y alcanza un <b>orden parcial por clave</b>, no un log con orden total del sistema → mucho menos coordinación.</li>
         </ul>
+        <h3 id="e21-el-teorema-cap">El teorema CAP</h3>
+        <p>El paper de Dynamo es el que popularizó CAP (Brewer), porque deja explícito qué sacrifica. Son tres propiedades que no se pueden tener juntas:</p>
+        <table>
+          <thead><tr><th>Letra</th><th>Significa</th></tr></thead>
+          <tbody>
+            <tr><td><b>C</b>: Consistency</td><td>consistencia <b>fuerte</b>, o sea linealizabilidad: el sistema se comporta como si hubiera una sola copia y toda lectura ve la última escritura confirmada. No es la C de ACID.</td></tr>
+            <tr><td><b>A</b>: Availability</td><td>todo pedido que llega a un nodo que no está caído <b>recibe respuesta</b> (nada de "ahora no puedo").</td></tr>
+            <tr><td><b>P</b>: Partition tolerance</td><td>el sistema sigue funcionando aunque la red se parta en grupos que no se ven entre sí.</td></tr>
+          </tbody>
+        </table>
+        <div class="def"><b>Cómo leerlo:</b> el enunciado clásico es "elegí dos de las tres", pero el propio Brewer (2012) dijo que eso es engañoso. <b>P no es negociable</b>: en cuanto hay una red, las particiones van a ocurrir (sólo una base de datos en una única máquina puede "no tener P"). La elección real es qué hacer <b>durante una partición</b>: ser consistente (C) o estar disponible (A). Sin partición no hay que resignar nada.</div>
+        <p><b>Ejemplo:</b> 3 réplicas; la red se parte en {S1} y {S2, S3}, y llega un cliente del lado de S1.</p>
+        <table>
+          <thead><tr><th>Si se elige</th><th>Qué hace S1</th><th>Sistemas</th></tr></thead>
+          <tbody>
+            <tr><td><b>C</b> (CP)</td><td><b>No responde</b> o devuelve error: no puede asegurar que lo suyo sea lo último ni juntar una mayoría para escribir.</td><td>Raft, ZooKeeper: el lado sin mayoría deja de aceptar escrituras.</td></tr>
+            <tr><td><b>A</b> (AP)</td><td><b>Responde igual</b>: acepta la escritura o devuelve lo que tiene, aunque esté viejo o en conflicto con lo que se escribió del otro lado.</td><td><b>Dynamo</b>.</td></tr>
+          </tbody>
+        </table>
+        <p><b>Por qué Dynamo eligió A:</b> en el carrito, que falle un "agregar al carrito" es una venta perdida; un carrito con una inconsistencia temporal se arregla después. De esa elección sale todo el resto del diseño: <em>sloppy quorum</em> y <em>hinted handoff</em> (nunca rechazar una escritura por réplicas caídas), consistencia eventual con anti-entropy, y versiones concurrentes con relojes vectoriales que el cliente reconcilia (por eso a veces reaparece un ítem borrado).</p>
+        <div class="idea"><b>Para el examen:</b> ante una partición, un sistema distribuido elige entre consistencia fuerte y disponibilidad. Dynamo es <b>AP</b> (siempre acepta lecturas y escrituras, a costa de datos viejos o versiones en conflicto que se reconcilian después). Raft y ZooKeeper son <b>CP</b> (el lado sin mayoría deja de aceptar escrituras para no romper la consistencia).</div>
         <h3 id="e21-particionado-consistent-hashing">Particionado: consistent hashing</h3>
         
           <div class="riesgo"><b>hash(k) mod N:</b> al pasar de N a N+1 nodos cambia el destino de <b>casi todas</b> las claves (≈ N/(N+1) de ellas) → hay que mover casi todo el dataset (rehash masivo). Con miles de nodos, inviable.</div>
