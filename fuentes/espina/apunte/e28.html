@@ -152,18 +152,21 @@ TransactWriteItems([
           </svg>
           <figcaption>Thomas write rule: el put de 9 "va" antes del put de 10, que pisa el valor entero. Aplicarlo o no da el mismo resultado final, así que se acepta (no se aborta nada) y no se escribe.</figcaption>
         </figure>
-        <p><b>Deletes:</b> al borrar desaparece la fila, y con ella su timestamp. ¿Contra qué se compara un prepare posterior? Guardar tombstones cuesta espacio (y habría que cobrarlo), así que DynamoDB guarda un solo <b>max delete timestamp por partición</b>: el mayor timestamp de transacción que borró algo ahí. Un prepare sobre una clave que no existe se compara contra ese máximo.</p>
+        <p><b>Deletes:</b> un borrado es una escritura más dentro de una transacción, así que también viaja como <code>PREPARE(delete k, ts)</code> y se valida igual que un put. El problema aparece <em>después</em>: al borrar desaparece la fila, y con ella su timestamp. Guardar tombstones cuesta espacio (y habría que cobrarlo), así que DynamoDB guarda un solo <b>max delete timestamp por partición</b>: el mayor timestamp de transacción que borró algo ahí.</p>
+        <div class="def"><b>Contra qué se compara un prepare:</b> si la clave <b>existe</b>, contra el ts de su fila. Si <b>no existe</b> (se borró o nunca existió), contra el max delete de la partición. El max delete no limita los borrados: sólo se consulta cuando no hay fila.</div>
+        <p>Estado inicial de la partición: k1 con ts 8, k2 con ts 10, k3 con ts 7. Llegan prepares de transacciones distintas, desordenados:</p>
         <table>
-          <thead><tr><th>Paso</th><th>Operación</th><th>max delete</th><th>Resultado</th></tr></thead>
+          <thead><tr><th>#</th><th>Llega</th><th>¿Existe?</th><th>Se compara contra</th><th>Resultado</th><th>max delete</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>borrar k1 con ts 11</td><td>11</td><td>borrado</td></tr>
-            <tr><td>2</td><td>borrar k2 con ts 15</td><td>15</td><td>borrado</td></tr>
-            <tr><td>3</td><td>borrar k3 con ts 9</td><td>15 (no baja)</td><td>borrado</td></tr>
-            <tr><td>4</td><td>prepare k1 con ts 16</td><td>15</td><td><b>OK</b>: posterior a todos los borrados</td></tr>
-            <tr><td>5</td><td>prepare k2 con ts 14</td><td>15</td><td><b>NO</b>, y está bien: es anterior al borrado de k2</td></tr>
-            <tr><td>6</td><td>prepare k3 con ts 12</td><td>15</td><td><b>NO</b>, y es un <b>falso positivo</b>: k3 se borró con 9, así que 12 era válido</td></tr>
+            <tr><td>1</td><td><code>PREPARE(delete k1, ts 11)</code></td><td>sí, ts 8</td><td>su fila: 11 &gt; 8</td><td>OK, se borra</td><td>11</td></tr>
+            <tr><td>2</td><td><code>PREPARE(delete k2, ts 15)</code></td><td>sí, ts 10</td><td>su fila: 15 &gt; 10</td><td>OK, se borra</td><td>15</td></tr>
+            <tr><td>3</td><td><code>PREPARE(delete k3, ts 9)</code></td><td>sí, ts 7</td><td>su fila: 9 &gt; 7</td><td>OK, se borra</td><td>15 (no baja)</td></tr>
+            <tr><td>4</td><td><code>PREPARE(put k1, ts 16)</code></td><td><b>no</b></td><td>max delete: 16 &gt; 15</td><td><b>OK</b></td><td>15</td></tr>
+            <tr><td>5</td><td><code>PREPARE(put k2, ts 14)</code></td><td><b>no</b></td><td>max delete: 14 &lt; 15</td><td><b>NO</b>, y está bien: es anterior al borrado de k2 (15)</td><td>15</td></tr>
+            <tr><td>6</td><td><code>PREPARE(put k3, ts 12)</code></td><td><b>no</b></td><td>max delete: 12 &lt; 15</td><td><b>NO</b>, y es un <b>falso positivo</b></td><td>15</td></tr>
           </tbody>
         </table>
+        <p>El paso 3 llega después del 2 con un timestamp menor porque viene de otra transacción, con otro TC: sólo significa que "ocurrió antes" en el orden serial. El paso 6 es el costo del atajo: k3 se borró con 9, así que un put con 12 era posterior y válido, pero el nodo ya no recuerda ese 9, sólo el máximo de la partición (15). Con tombstones se habría aceptado.</p>
         <p>Rechazar de más está bien (el cliente reintenta). Aceptar de más, no: rompería el orden serial.</p>
         <h3 id="e28-lecturas-transaccionales">Lecturas transaccionales</h3>
         <figure class="diag">
