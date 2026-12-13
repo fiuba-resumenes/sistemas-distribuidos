@@ -14,7 +14,77 @@
         </table>
         <ul>
     <li><b>Saga:</b> secuencia de pasos locales; si uno falla, se ejecutan <b>compensaciones</b> de los pasos ya completados, en <b>orden inverso</b>. No hay atomicidad: los estados intermedios son visibles. Compensar es una decisión de <em>negocio</em> (reembolsar, liberar stock; ¿y un envío que ya salió?).</li>
-    <li><b>Coreografía:</b> cada servicio publica eventos y reacciona a los de otros (bus de mensajería); nadie ve el proceso entero. <b>Orquestación:</b> un orquestador (p. ej. AWS Step Functions) invoca cada paso y también las compensaciones; centraliza el cambio a costa de una pieza crítica más.</li>
     <li><b>Error de negocio</b> (pago rechazado) → compensar (recuperación hacia atrás). <b>Error técnico</b> (timeout, 5xx) → reintentar con idempotencia (hacia adelante); un timeout no significa que el paso falló. Compensar por error técnico sólo al agotar reintentos.</li>
         </ul>
+        <h3 id="e29-como-se-coordina-coreografia-u-orquestac">Cómo se coordina: coreografía u orquestación</h3>
+        <p>"Saga" dice <em>qué</em> se hace: pasos locales con compensaciones. Hay dos formas de decidir <em>quién</em> dispara el siguiente paso, y las dos son sagas. Ejemplo de la clase: crear la orden, reservar stock, cobrar, enviar.</p>
+        <figure class="diag">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Coreografía: Order publica OrdenCreada, Inventory reacciona y publica StockReservado, Payment reacciona y publica PagoConfirmado, y Shipping reacciona. Si el pago falla, Payment publica PagoRechazado e Inventory y Order, suscriptos por su cuenta, liberan el stock y cancelan la orden.">
+            <text x="10" y="14" font-size="12.5" font-weight="700" fill="currentColor">Coreografía: eventos, sin director</text>
+            <g fill="none" stroke="var(--linea)">
+              <rect x="10" y="26" width="90" height="32" rx="6"/><rect x="150" y="26" width="90" height="32" rx="6"/><rect x="290" y="26" width="90" height="32" rx="6"/><rect x="430" y="26" width="90" height="32" rx="6"/>
+              <rect x="340" y="126" width="210" height="30" rx="6"/><rect x="340" y="172" width="210" height="30" rx="6"/>
+            </g>
+            <g font-size="12" fill="currentColor" text-anchor="middle">
+              <text x="55" y="46">Order</text><text x="195" y="46">Inventory</text><text x="335" y="46">Payment</text><text x="475" y="46">Shipping</text>
+              <text x="445" y="145">Inventory: LiberarStock</text><text x="445" y="191">Order: CancelarOrden</text>
+            </g>
+            <g stroke="var(--acc)" stroke-width="1.6" fill="none">
+              <path d="M100 42 H146"/><path d="M140 38 L147 42 L140 46"/>
+              <path d="M240 42 H286"/><path d="M280 38 L287 42 L280 46"/>
+              <path d="M380 42 H426"/><path d="M420 38 L427 42 L420 46"/>
+            </g>
+            <g font-size="10.5" fill="var(--acc)" text-anchor="middle"><text x="125" y="74">OrdenCreada</text><text x="265" y="74">StockReservado</text><text x="405" y="74">PagoConfirmado</text></g>
+            <path d="M10 92 H550" stroke="var(--grid)"/>
+            <text x="10" y="112" font-size="12" font-weight="700" fill="var(--acc4)">Si falla el pago</text>
+            <rect x="10" y="148" width="90" height="32" rx="6" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+            <text x="55" y="168" font-size="12" text-anchor="middle" fill="var(--acc4)">Payment</text>
+            <rect x="140" y="151" width="130" height="26" rx="13" fill="none" stroke="var(--acc4)" stroke-dasharray="4 3"/>
+            <text x="205" y="168" font-size="11" text-anchor="middle" fill="var(--acc4)">PagoRechazado</text>
+            <g stroke="var(--acc4)" stroke-width="1.5" fill="none">
+              <path d="M100 164 H136"/><path d="M130 160 L137 164 L130 168"/>
+              <path d="M270 160 L336 141"/><path d="M329 140 L337 141 L332 147"/>
+              <path d="M270 168 L336 187"/><path d="M332 181 L337 187 L329 188"/>
+            </g>
+            <text x="10" y="224" font-size="11" fill="var(--linea)">cada compensador está suscripto al evento por su cuenta; nadie ve el proceso entero</text>
+          </svg>
+          <figcaption>Coreografía: cada servicio publica eventos en un bus y reacciona a los de otros. Sin pieza central y con poco acoplamiento, pero el flujo "emerge" de la cadena de eventos: nadie tiene el mapa completo, y con más servicios (notificaciones, fraude…) las relaciones se enredan.</figcaption>
+        </figure>
+        <figure class="diag">
+          <svg viewBox="0 0 560 244" role="img" aria-label="Orquestación: un orquestador, por ejemplo AWS Step Functions, invoca en orden CrearOrden, ReservarStock y CobrarPago; el pago devuelve error, el envío no se llega a invocar, y el mismo orquestador invoca las compensaciones LiberarStock y CancelarOrden.">
+            <text x="10" y="14" font-size="12.5" font-weight="700" fill="currentColor">Orquestación: un director al centro</text>
+            <rect x="10" y="88" width="150" height="54" rx="8" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+            <g font-size="12" fill="currentColor" text-anchor="middle"><text x="85" y="111" font-weight="700">Orquestador</text><text x="85" y="128">(Step Functions)</text></g>
+            <g fill="none" stroke="var(--linea)">
+              <rect x="320" y="24" width="230" height="30" rx="6"/><rect x="320" y="64" width="230" height="30" rx="6"/>
+            </g>
+            <rect x="320" y="104" width="230" height="30" rx="6" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+            <rect x="320" y="144" width="230" height="30" rx="6" fill="none" stroke="var(--grid)" stroke-dasharray="4 3"/>
+            <rect x="320" y="198" width="230" height="34" rx="6" fill="none" stroke="var(--acc4)" stroke-dasharray="4 3"/>
+            <g font-size="12" fill="currentColor"><text x="332" y="43">1. Order: CrearOrden</text><text x="332" y="83">2. Inventory: ReservarStock</text></g>
+            <text x="332" y="123" font-size="12" fill="var(--acc4)">3. Payment: CobrarPago → error</text>
+            <text x="332" y="163" font-size="12" fill="var(--linea)">4. Shipping: no se llega a invocar</text>
+            <text x="332" y="213" font-size="11.5" fill="var(--acc4)">compensa en orden inverso:</text>
+            <text x="332" y="227" font-size="11.5" fill="var(--acc4)">LiberarStock, CancelarOrden</text>
+            <g stroke="var(--acc)" stroke-width="1.5" fill="none">
+              <path d="M160 100 L316 40"/><path d="M308 39 L317 40 L311 47"/>
+              <path d="M160 108 L316 80"/><path d="M308 78 L317 80 L310 86"/>
+              <path d="M160 116 L316 116"/><path d="M310 112 L317 116 L310 120"/>
+            </g>
+            <g stroke="var(--acc4)" stroke-width="1.5" fill="none">
+              <path d="M85 142 V215 H316"/><path d="M310 211 L317 215 L310 219"/>
+            </g>
+            <text x="94" y="182" font-size="11" fill="var(--acc4)">el mismo orquestador</text>
+            <text x="94" y="196" font-size="11" fill="var(--acc4)">compensa</text>
+          </svg>
+          <figcaption>Orquestación: el orquestador invoca cada paso, espera su resultado y decide el siguiente; si uno falla, él mismo dispara las compensaciones. El proceso completo vive en un solo lugar (fácil de entender y de cambiar), a costa de una pieza crítica más, que por eso tiene que guardar su estado de forma durable.</figcaption>
+        </figure>
+        <table>
+          <thead><tr><th>Ojo: no confundir con 2PC</th><th>Coordinador de 2PC</th><th>Orquestador de saga</th></tr></thead>
+          <tbody>
+            <tr><td>Qué hace cada paso</td><td>prepara y <b>espera</b> con locks tomados</td><td><b>commitea enseguida</b> y libera</td></tr>
+            <tr><td>Si algo falla</td><td>ABORT: nada se aplicó</td><td><b>compensa</b> lo que ya se aplicó</td></tr>
+            <tr><td>¿Bloquea?</td><td>sí</td><td>no</td></tr>
+          </tbody>
+        </table>
 </section>
