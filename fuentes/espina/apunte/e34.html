@@ -2,6 +2,57 @@
   <h2>34. Thundering herd y leases</h2>
 
         <div class="riesgo"><b>Thundering herd (estampida):</b> una <b>clave muy popular</b> (hot key) se invalida (p. ej. se edita un post). Miles de frontends hacen <code>get</code> a la vez, todos obtienen miss y <b>todos van a la base</b> por el mismo valor → la base, que estaba protegida por el caché, recibe un pico enorme y puede caerse. Lo que importa no es cuánto se invalida sino <em>qué clave</em>.</div>
+        <figure class="diag" id="fig-cache-herd">
+          <svg viewBox="0 0 560 196" role="img" aria-label="Izquierda: cinco frontends hacen miss sobre la misma clave y los cinco consultan la base. Derecha: memcache le da el lease a uno solo, que consulta la base; los otros cuatro esperan y reintentan el get.">
+              <line x1="280" y1="8" x2="280" y2="200" stroke="var(--grid)"/>
+              <text x="135" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Sin leases: thundering herd</text>
+              <rect x="8" y="30" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="32" y="46" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="8" y="62" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="32" y="78" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="8" y="94" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="32" y="110" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="8" y="126" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="32" y="142" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="8" y="158" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="32" y="174" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="180" y="40" width="84" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="222" y="60" font-size="11.5" fill="currentColor" text-anchor="middle">memcache</text>
+              <rect x="180" y="130" width="84" height="30" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="222" y="150" font-size="11.5" fill="currentColor" text-anchor="middle">Base</text>
+              <text x="425" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Con leases</text>
+              <rect x="298" y="30" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="322" y="46" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="298" y="62" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="322" y="78" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="298" y="94" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="322" y="110" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="298" y="126" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="322" y="142" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="298" y="158" width="48" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="322" y="174" font-size="11" fill="currentColor" text-anchor="middle">FE</text>
+              <rect x="470" y="40" width="84" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="512" y="60" font-size="11.5" fill="currentColor" text-anchor="middle">memcache</text>
+              <rect x="470" y="130" width="84" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="512" y="150" font-size="11.5" fill="currentColor" text-anchor="middle">Base</text>
+              <path d="M56 42 L175 135" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M175.1 130.1 L179 138 L170.4 136.1 Z" fill="var(--acc4)"/>
+              <path d="M56 74 L174 138" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M173.9 133.8 L179 141 L170.2 140.6 Z" fill="var(--acc4)"/>
+              <path d="M56 106 L174 142" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M172.6 138.0 L179 144 L170.3 145.3 Z" fill="var(--acc4)"/>
+              <path d="M56 138 L174 147" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M171.4 142.6 L179 147 L170.8 150.2 Z" fill="var(--acc4)"/>
+              <path d="M56 170 L174 151" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M170.6 147.5 L179 150 L171.8 155.0 Z" fill="var(--acc4)"/>
+              <text x="222" y="86" font-size="10.5" fill="var(--acc4)" text-anchor="middle">miss para todos</text>
+              <text x="222" y="178" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">N queries iguales</text>
+              <path d="M346 42 L464 50" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M461.6 45.8 L469 50 L461.1 53.2 Z" fill="var(--linea)"/>
+              <path d="M346 74 L464 55" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M460.8 51.6 L469 54 L462.0 58.9 Z" fill="var(--linea)"/>
+              <path d="M346 106 L464 60" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M460.5 57.3 L469 58 L463.2 64.3 Z" fill="var(--linea)"/>
+              <path d="M346 138 L465 65" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M460.5 62.9 L469 62 L464.4 69.2 Z" fill="var(--linea)"/>
+              <path d="M346 170 L464 149" stroke="var(--acc)" stroke-width="1.8" fill="none"/><path d="M460.2 145.5 L469 148 L461.6 153.4 Z" fill="var(--acc)"/>
+              <text x="400" y="175" font-size="10.5" fill="var(--acc)" text-anchor="middle">lease</text>
+              <text x="512" y="86" font-size="10.5" fill="var(--linea)" text-anchor="middle">esperá y reintentá</text>
+              <text x="512" y="178" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">1 query</text>
+          </svg>
+          <figcaption>Con una clave popular recién invalidada, sin leases cada frontend con miss va a la base. Con leases memcache elige a uno (el del lease) y al resto le dice que espere: la base recibe una consulta en vez de miles.</figcaption>
+        </figure>
         <h3 id="e34-leases-memcached-modificado-por-facebook">Leases (memcached modificado por Facebook)</h3>
         <ol>
     <li><b>Miss + lease.</b> Al primer cliente que hace miss, memcache le devuelve un <b>lease</b> (token de 64 bits) y lo anota en su tabla junto a la clave vacía.</li>
@@ -14,6 +65,39 @@
     <li><b>Stale sets (otra race):</b> C1 hace miss y lee V1 de la base; antes de su <code>set</code>, C2 escribe V2 y hace <code>delete(k)</code>; llega tarde el <code>set(k, V1)</code> → caché con V1 para siempre. Con leases, el <b>delete invalida el lease</b>, así que el <code>set</code> con el lease viejo <b>se rechaza</b>. Funciona como optimistic locking (como la versión de ZooKeeper o el CAS de memcached).</li>
     <li>El lease tiene un TTL corto, para que un cliente que obtiene el lease y se cae no bloquee la clave.</li>
         </ul>
+        <figure class="diag" id="fig-cache-stale">
+          <svg viewBox="0 0 560 246" role="img" aria-label="Stale set con leases: C1 hace get, recibe miss y el lease L1, y lee V1 de la base. C2 escribe V2 y hace delete de k, que invalida L1. Cuando llega el set de C1 con V1 y L1, memcache lo rechaza.">
+              <text x="50" y="18" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C1</text>
+              <line x1="50" y1="26" x2="50" y2="212" stroke="var(--grid)" stroke-dasharray="4 4"/>
+              <text x="200" y="18" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">memcache</text>
+              <line x1="200" y1="26" x2="200" y2="212" stroke="var(--grid)" stroke-dasharray="4 4"/>
+              <text x="350" y="18" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Base</text>
+              <line x1="350" y1="26" x2="350" y2="212" stroke="var(--grid)" stroke-dasharray="4 4"/>
+              <text x="500" y="18" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C2</text>
+              <line x1="500" y1="26" x2="500" y2="212" stroke="var(--grid)" stroke-dasharray="4 4"/>
+              <path d="M50 44 L195 44" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M192.1 40.2 L200 44 L192.1 47.8 Z" fill="var(--linea)"/>
+              <text x="125" y="39" font-size="10.5" fill="currentColor" text-anchor="middle">get k</text>
+              <path d="M200 68 L55 68" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M57.9 71.8 L50 68 L57.9 64.2 Z" fill="var(--acc)"/>
+              <text x="125" y="63" font-size="10.5" fill="var(--acc)" text-anchor="middle">miss + lease L1</text>
+              <path d="M50 96 L345 96" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M342.1 92.2 L350 96 L342.1 99.8 Z" fill="var(--linea)"/>
+              <text x="275" y="91" font-size="10.5" fill="currentColor" text-anchor="middle">lee V1</text>
+              <path d="M500 124 L355 124" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M357.9 127.8 L350 124 L357.9 120.2 Z" fill="var(--linea)"/>
+              <text x="425" y="119" font-size="10.5" fill="currentColor" text-anchor="middle">escribe V2</text>
+              <path d="M500 152 L205 152" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M207.9 155.8 L200 152 L207.9 148.2 Z" fill="var(--acc)"/>
+              <text x="275" y="147" font-size="10.5" fill="var(--acc)" text-anchor="middle">delete k: invalida L1</text>
+              <path d="M50 184 L195 184" stroke="var(--acc4)" stroke-width="1.8" fill="none"/><path d="M191.8 180.0 L200 184 L191.8 188.0 Z" fill="var(--acc4)"/>
+              <text x="125" y="179" font-size="10.5" fill="var(--acc4)" text-anchor="middle">set(k, V1, L1)</text>
+              <text x="208" y="188" font-size="11" fill="var(--acc4)" text-anchor="start" font-weight="700">rechazado</text>
+              <circle cx="14" cy="44" r="8" fill="none" stroke="currentColor"/><text x="14" y="48" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">1</text>
+              <circle cx="14" cy="68" r="8" fill="none" stroke="currentColor"/><text x="14" y="72" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">2</text>
+              <circle cx="14" cy="96" r="8" fill="none" stroke="currentColor"/><text x="14" y="100" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">3</text>
+              <circle cx="14" cy="124" r="8" fill="none" stroke="currentColor"/><text x="14" y="128" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">4</text>
+              <circle cx="14" cy="152" r="8" fill="none" stroke="currentColor"/><text x="14" y="156" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">5</text>
+              <circle cx="14" cy="184" r="8" fill="none" stroke="currentColor"/><text x="14" y="188" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">6</text>
+              <text x="280" y="236" font-size="11.5" fill="var(--linea)" text-anchor="middle">Sin lease, el set de V1 se aceptaba y el caché quedaba con V1 para siempre.</text>
+          </svg>
+          <figcaption>El <code>set</code> de C1 llega después del <code>delete</code> de C2 y traería un valor viejo. Como el <code>delete</code> invalidó el lease L1, memcache lo rechaza: funciona como optimistic locking.</figcaption>
+        </figure>
         <div class="examen">
             <p><b>Final 16/12/2025, V/F</b></p>
             <p>"Para mitigar thundering herds, Facebook implementó leases que aseguran que sólo una solicitud de cliente a la vez tenga permiso para acceder a la base para rellenar un ítem."</p>

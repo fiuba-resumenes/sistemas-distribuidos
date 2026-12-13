@@ -3,6 +3,32 @@
 
         <p>Escalar la capa web es fácil (stateless + load balancer); el cuello de botella pasa a ser la <b>base de datos</b>. Ahí se ponen cachés.</p>
         <div class="formula">L = λ, W &nbsp;&nbsp;⇔&nbsp;&nbsp; throughput λ = paralelismo L / tiempo de respuesta W</div>
+        <figure class="diag" id="fig-cache-little">
+          <svg viewBox="0 0 560 202" role="img" aria-label="La base como 100 carriles: cada request ocupa un carril durante W = 10 ms. Entran y salen lambda requests por segundo; el máximo es L / W = 10.000 por segundo.">
+              <rect x="150" y="20" width="240" height="130" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="14" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Base</text>
+              <rect x="160" y="32" width="220" height="16" rx="3" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="170" y="32" width="70" height="16" rx="3" fill="var(--acc)" fill-opacity="0.3" stroke="var(--acc)"/>
+              <text x="205" y="44" font-size="10" fill="currentColor" text-anchor="middle">W = 10 ms</text>
+              <rect x="160" y="54" width="220" height="16" rx="3" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="250" y="54" width="70" height="16" rx="3" fill="var(--acc)" fill-opacity="0.3" stroke="var(--acc)"/>
+              <text x="285" y="66" font-size="10" fill="currentColor" text-anchor="middle">W = 10 ms</text>
+              <rect x="160" y="76" width="220" height="16" rx="3" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="200" y="76" width="70" height="16" rx="3" fill="var(--acc)" fill-opacity="0.3" stroke="var(--acc)"/>
+              <text x="235" y="88" font-size="10" fill="currentColor" text-anchor="middle">W = 10 ms</text>
+              <rect x="160" y="124" width="220" height="16" rx="3" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="290" y="124" width="70" height="16" rx="3" fill="var(--acc)" fill-opacity="0.3" stroke="var(--acc)"/>
+              <text x="325" y="136" font-size="10" fill="currentColor" text-anchor="middle">W = 10 ms</text>
+              <text x="270" y="112" font-size="14" fill="currentColor" text-anchor="middle">⋮</text>
+              <path d="M20 85 L140 85" stroke="var(--acc)" stroke-width="2" fill="none"/><path d="M137.5 80.9 L146 85 L137.5 89.1 Z" fill="var(--acc)"/>
+              <text x="83" y="76" font-size="11" fill="currentColor" text-anchor="middle">entran λ req/s</text>
+              <path d="M394 85 L534 85" stroke="var(--acc)" stroke-width="2" fill="none"/><path d="M531.5 80.9 L540 85 L531.5 89.1 Z" fill="var(--acc)"/>
+              <text x="467" y="76" font-size="11" fill="currentColor" text-anchor="middle">salen λ req/s</text>
+              <text x="270" y="168" font-size="11.5" fill="var(--linea)" text-anchor="middle">L = 100 conexiones (paralelismo fijo)</text>
+              <text x="270" y="192" font-size="13" fill="currentColor" text-anchor="middle" font-weight="700">λ máx = L / W = 100 / 0,01 s = 10.000 req/s</text>
+          </svg>
+          <figcaption>Cada conexión es un carril que un request ocupa durante W. Con 100 carriles de 10 ms, por más servidores web que se agreguen, salen como mucho 10.000 req/s. Para subir λ hay que agregar carriles (difícil en una base) o acortar W.</figcaption>
+        </figure>
         <ul>
     <li><b>Ley de Little:</b> en régimen estable (entra lo mismo que sale), clientes promedio dentro del sistema = tasa de llegada × tiempo promedio de permanencia. Vale <b>sin importar la estructura interna</b> (cola + un servidor, N servidores en paralelo…). Ej.: café con 45 personas/h que se quedan 25 min → 45 × 25/60 = 18,75 personas adentro.</li>
     <li>Si λ &gt; δ (entra más de lo que sale), dN/dt &gt; 0: la cola crece sin límite.</li>
@@ -13,6 +39,55 @@
             <p>Base con 100 conexiones y queries de 10 ms → techo de 100 / 0,01 s = <b>10.000 req/s</b>, pongas los servidores web que pongas. Con un caché de 1 ms y <b>hit ratio 98%</b>, sólo el 2% de los requests llega a la base: la misma base soporta 10.000 / 0,02 = <b>500.000 req/s</b> (×50). Latencia promedio vista por la app: 0,98 × 1 + 0,02 × 11 ≈ 1,2 ms.</p>
             <p><b>Respuesta:</b> El objetivo del caché es <b>aumentar la capacidad</b> (throughput máximo) del sistema y proteger la base (es lo mismo: lo que no llega a la base libera su capacidad). Que se perciba más rápido es secundario.</p>
           </div>
+        <h3 id="e32-y-la-capacidad-del-cache">¿Y la capacidad del caché?</h3>
+        <table>
+          <thead><tr><th></th><th>Base</th><th>Memcache</th></tr></thead>
+          <tbody>
+            <tr><td>Trabajo por request</td><td>query, índices, locks, disco</td><td><code>get</code> en un hashmap en RAM</td></tr>
+            <tr><td>W</td><td>~10 ms</td><td>~0,1 a 1 ms: con el mismo L, de 10 a 100 veces más λ</td></tr>
+            <tr><td>Agregar máquinas</td><td>difícil (consistencia, joins, transacciones)</td><td>trivial: shards independientes con consistent hashing</td></tr>
+          </tbody>
+        </table>
+        <p>La capacidad del caché casi nunca es el problema. El riesgo es que <b>falle o se vacíe</b>, porque la base ya no puede absorber todo:</p>
+        <figure class="diag" id="fig-cache-caida">
+          <svg viewBox="0 0 560 238" role="img" aria-label="Izquierda: 500.000 requests por segundo llegan al caché, que responde el 98%; a la base llegan 10.000, justo su techo. Derecha: el caché está caído o vacío y los 500.000 requests van directo a la base, 50 veces su techo.">
+              <line x1="280" y1="8" x2="280" y2="236" stroke="var(--grid)"/>
+              <text x="135" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Caché funcionando</text>
+              <rect x="60" y="26" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="135" y="46" font-size="12" fill="currentColor" text-anchor="middle">Frontends</text>
+              <rect x="60" y="176" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="135" y="196" font-size="11.5" fill="currentColor" text-anchor="middle">Base (techo 10.000/s)</text>
+              <text x="425" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Caché caído o vacío</text>
+              <rect x="350" y="26" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="425" y="46" font-size="12" fill="currentColor" text-anchor="middle">Frontends</text>
+              <rect x="350" y="176" width="150" height="30" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="425" y="196" font-size="11.5" fill="currentColor" text-anchor="middle">Base (techo 10.000/s)</text>
+              <rect x="60" y="100" width="150" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="135" y="120" font-size="12" fill="currentColor" text-anchor="middle">Caché</text>
+              <path d="M135 56 L135 90" stroke="var(--acc)" stroke-width="6" fill="none"/><path d="M141.2 86.2 L135 99 L128.8 86.2 Z" fill="var(--acc)"/>
+              <text x="145" y="82" font-size="11" fill="var(--acc)" text-anchor="start">500.000 req/s</text>
+              <text x="216" y="119" font-size="11" fill="var(--acc)" text-anchor="start">98% hit</text>
+              <path d="M135 130 L135 170" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M138.8 167.1 L135 175 L131.2 167.1 Z" fill="var(--linea)"/>
+              <text x="145" y="157" font-size="11" fill="var(--linea)" text-anchor="start">10.000 req/s (2% miss)</text>
+              <text x="135" y="226" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">carga = techo: aguanta</text>
+              <rect x="450" y="100" width="100" height="30" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="500" y="92" font-size="11.5" fill="var(--acc4)" text-anchor="middle">caché caído</text>
+              <path d="M455 104 L545 126 M455 126 L545 104" stroke="var(--acc4)" stroke-width="1.2"/>
+              <path d="M400 56 L400 166" stroke="var(--acc4)" stroke-width="6" fill="none"/><path d="M406.2 162.2 L400 175 L393.8 162.2 Z" fill="var(--acc4)"/>
+              <text x="390" y="120" font-size="11" fill="var(--acc4)" text-anchor="end">500.000 req/s</text>
+              <text x="425" y="226" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">carga = 50 × techo: colapsa</text>
+          </svg>
+          <figcaption>La base queda dimensionada para los misses. Si el caché se cae o arranca vacío (<em>cold cache</em>), los 500.000 req/s que absorbía caen sobre una base que aguanta 10.000.</figcaption>
+        </figure>
+        <table>
+          <thead><tr><th>Peligro</th><th>Qué pasa</th><th>Mitigación (Facebook)</th></tr></thead>
+          <tbody>
+            <tr><td><b>Hot key</b></td><td>una clave popular vive en un solo shard: sumar shards no ayuda</td><td>replicar esa clave en varios servidores</td></tr>
+            <tr><td><b>Hot key invalidada</b></td><td>thundering herd: todos a la base a la vez</td><td>leases (<a href="#e34">§34</a>)</td></tr>
+            <tr><td><b>Se cae un servidor</b></td><td>sus claves pasan a ser misses</td><td><b>gutter pool</b>: servidores de repuesto que toman esas claves</td></tr>
+            <tr><td><b>Cluster nuevo, vacío</b></td><td>hit ratio ≈ 0</td><td><b>cold cluster warmup</b>: ante un miss, leer del caché de un cluster caliente</td></tr>
+          </tbody>
+        </table>
         <div class="examen">
             <p><b>Final 22/07/2026, De 100 ms a 10 ms: ¿para qué, si no se nota?</b></p>
             <p><b>Respuesta:</b> Porque lo que mejora no es la percepción de un request sino la <b>capacidad</b>: por la ley de Little, con el mismo paralelismo (conexiones, threads) el throughput máximo es L / W; bajar W de 100 a 10 ms permite atender ~10 veces más requests por segundo con los mismos recursos (y los hits ni siquiera llegan a la base). Además una página hace muchas lecturas, parte en secuencia (en Facebook, 521 ítems de memcache en promedio por página popular): los ms se suman y ahí sí se notan.</p>

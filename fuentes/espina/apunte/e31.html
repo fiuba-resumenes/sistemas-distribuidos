@@ -29,6 +29,41 @@
           </svg>
           <figcaption>El tiempo es un intervalo con garantía: el real está adentro. Al empezar el commit se toma <code>s = latest</code> (start rule: s no puede ser del pasado) y se espera hasta que <code>TT.after(s)</code>, o sea hasta que un <code>TT.now()</code> posterior tenga <code>earliest &gt; s</code> (commit wait). Recién ahí se hace visible. Cualquier transacción que empiece después va a tomar un timestamp mayor que s y va a ver la escritura: external consistency.</figcaption>
         </figure>
+        <h3 id="e31-para-que-sirve-la-foto-y-el-jefe">Para qué sirve: la foto y el jefe</h3>
+        <p>Ejemplo del paper. Alicia, una cosa después de la otra: <b>T1</b> saca a su jefe Bob de sus amigos (commitea en Europa); <b>T2</b>, ya con el OK de T1, sube una foto "mi jefe es un idiota", visible sólo para amigos (commitea en EE.UU.). Con MVCC, el timestamp de cada transacción es su lugar en la historia:</p>
+        <figure class="diag">
+          <svg viewBox="0 0 560 262" role="img" aria-label="Sin TrueTime, con el reloj de EE.UU. atrasado, la foto recibe timestamp 95 y la baja de Bob 100; una lectura de Bob en 97 ve la foto y todavía es amigo. Con TrueTime, la baja recibe 104 y la foto 114; ninguna lectura ve la foto sin ver también la baja.">
+            <text x="10" y="16" font-size="12.5" font-weight="700" fill="var(--acc4)">Relojes comunes (el de EE.UU. atrasa 10 ms)</text>
+            <g stroke="var(--linea)" fill="none"><path d="M30 86 H536"/><path d="M530 82 L537 86 L530 90"/><path d="M30 214 H536"/><path d="M530 210 L537 214 L530 218"/></g>
+            <g font-size="10.5" fill="var(--linea)" text-anchor="end"><text x="536" y="102">timestamp</text><text x="536" y="230">timestamp</text></g>
+            <g fill="var(--acc4)"><circle cx="120" cy="86" r="5"/></g>
+            <g fill="currentColor"><circle cx="210" cy="86" r="5"/><circle cx="282" cy="214" r="5"/></g>
+            <g fill="var(--acc)"><circle cx="462" cy="214" r="5"/></g>
+            <text x="120" y="70" font-size="11.5" fill="var(--acc4)" text-anchor="middle">T2: foto (95)</text>
+            <text x="230" y="52" font-size="11.5" fill="currentColor" text-anchor="middle">T1: saca a Bob (100)</text>
+            <path d="M210 58 V80" stroke="currentColor" stroke-dasharray="2 2"/>
+            <g stroke="var(--acc4)" stroke-width="1.5" fill="none"><path d="M156 116 V92"/><path d="M152 98 L156 91 L160 98"/></g>
+            <text x="40" y="132" font-size="11.5" fill="var(--acc4)">Bob lee en t = 97: ve la foto (95 ≤ 97) y todavía es amigo (100 &gt; 97)</text>
+            <path d="M10 146 H550" stroke="var(--grid)"/>
+            <text x="10" y="166" font-size="12.5" font-weight="700" fill="var(--acc)">TrueTime (start rule + commit wait)</text>
+            <rect x="282" y="200" width="180" height="28" fill="var(--acc)" fill-opacity="0.12"/>
+            <text x="282" y="192" font-size="11.5" fill="currentColor" text-anchor="middle">T1: saca a Bob (104)</text>
+            <text x="462" y="192" font-size="11.5" fill="var(--acc)" text-anchor="middle">T2: foto (114)</text>
+            <text x="372" y="248" font-size="11" fill="var(--acc)" text-anchor="middle">leyendo acá, Bob ya no es amigo y la foto todavía no existe</text>
+          </svg>
+          <figcaption>Arriba, cada data center pone el timestamp con su propio reloj: el orden por timestamp invierte el orden real, y un snapshot muestra un estado que nunca existió. Abajo, con TrueTime, T1 toma s1 = 104 y no confirma hasta que el 104 pasó seguro; T2 empieza después, así que su <code>latest</code> da más: s2 = 114 &gt; s1. Ninguna lectura ve la foto sin ver también la baja de Bob.</figcaption>
+        </figure>
+        <table>
+          <thead><tr><th>Tiempo real</th><th>Con TrueTime (ε = 4)</th></tr></thead>
+          <tbody>
+            <tr><td>100</td><td>T1 pide commit: <code>TT.now() = [96, 104]</code> → s1 = 104</td></tr>
+            <tr><td>100 a 109</td><td>commit wait: espera hasta que <code>earliest &gt; 104</code></td></tr>
+            <tr><td>109</td><td><code>TT.now() = [105, 113]</code>: el 104 ya pasó seguro → confirma, Alicia recibe OK</td></tr>
+            <tr><td>110</td><td>T2 en otro DC: <code>TT.now() = [106, 114]</code> → s2 = 114 &gt; 104</td></tr>
+          </tbody>
+        </table>
+        <p>Sin commit wait, T1 confirmaría a las 100 con s1 = 104, y T2 podría empezar a las 101 con <code>[97, 103]</code> y tomar s2 = 103 &lt; 104: vuelve el problema.</p>
+        <div class="idea"><b>¿Y Lamport?</b> Lo vio en 1978 ("anomalous behavior"): A pide algo, llama por teléfono a un amigo, y el pedido B del amigo puede quedar antes que A, porque esa causalidad viaja <em>por fuera</em> del sistema y los relojes lógicos sólo ven los mensajes internos. Propuso dos salidas: (1) que el usuario lleve el timestamp de A y exija uno mayor para B (la idea del zxid de ZooKeeper), o (2) relojes físicos con error acotado (<em>Strong Clock Condition</em>). TrueTime es la segunda, hecha ingeniería. Un único servidor de timestamps también lo resolvería, pero cada commit pagaría latencia intercontinental.</div>
         <table>
           <thead><tr><th>Regla</th><th>Qué hace</th><th>Por qué</th></tr></thead>
           <tbody>

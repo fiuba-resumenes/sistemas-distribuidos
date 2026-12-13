@@ -81,8 +81,34 @@
         </figure>
         <ul>
     <li><b>Read locks no replicados:</b> viven sólo en el líder del grupo, sin pasar por Paxos. Si el líder cae antes del commit, la transacción aborta.</li>
-    <li><b>Deadlock:</b> dos transacciones con read lock sobre el mismo dato que después quieren escribirlo (write lock exclusivo) se bloquean mutuamente.</li>
         </ul>
+        <figure class="diag">
+          <svg viewBox="0 0 560 186" role="img" aria-label="Deadlock en Spanner: T1 y T2 leen x y toman read locks compartidos; después las dos quieren escribir x, necesitan el write lock exclusivo y cada una espera que la otra suelte su read lock, formando un ciclo.">
+            <g font-size="12.5" font-weight="700" fill="currentColor"><text x="4" y="54">T1</text><text x="4" y="124">T2</text></g>
+            <g stroke="var(--grid)"><path d="M30 50 H440 M30 120 H440"/></g>
+            <g fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)">
+              <rect x="44" y="34" width="120" height="32" rx="6"/><rect x="124" y="104" width="120" height="32" rx="6"/>
+            </g>
+            <g fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)" stroke-dasharray="4 3">
+              <rect x="214" y="34" width="150" height="32" rx="6"/><rect x="284" y="104" width="150" height="32" rx="6"/>
+            </g>
+            <g font-size="11.5" fill="currentColor" text-anchor="middle">
+              <text x="104" y="48">1. read x</text><text x="104" y="61" font-size="10.5" fill="var(--acc)">read lock</text>
+              <text x="184" y="118">2. read x</text><text x="184" y="131" font-size="10.5" fill="var(--acc)">read lock (compatible)</text>
+              <text x="289" y="48">3. write x</text><text x="289" y="61" font-size="10.5" fill="var(--acc4)">espera a T2</text>
+              <text x="359" y="118">4. write x</text><text x="359" y="131" font-size="10.5" fill="var(--acc4)">espera a T1</text>
+            </g>
+            <g fill="none" stroke="currentColor"><circle cx="500" cy="50" r="18"/><circle cx="500" cy="120" r="18"/></g>
+            <g font-size="12" font-weight="700" fill="currentColor" text-anchor="middle"><text x="500" y="54">T1</text><text x="500" y="124">T2</text></g>
+            <g stroke="var(--acc4)" stroke-width="1.5" fill="none">
+              <path d="M486 64 C470 80 470 92 486 106"/><path d="M479 101 L487 107 L487 97"/>
+              <path d="M514 106 C530 92 530 80 514 64"/><path d="M521 69 L513 63 L513 73"/>
+            </g>
+            <text x="500" y="160" font-size="11.5" font-weight="700" fill="var(--acc4)" text-anchor="middle">ciclo = deadlock</text>
+            <text x="30" y="172" font-size="10.5" fill="var(--linea)">read lock: compartido. write lock: exclusivo (nadie más con lock). 2PL: no se suelta nada antes del commit.</text>
+          </svg>
+          <figcaption>Las dos leyeron, así que las dos tienen read lock sobre x. Para escribir hace falta el write lock exclusivo, que exige que la otra suelte el suyo; con 2PL nadie suelta antes de terminar. En Spanner el write lock se pide recién con el commit (los writes estaban en el buffer), pero el ciclo es el mismo. Según el paper, Spanner lo evita con <b>wound-wait</b>: si la que pide es más vieja, aborta a la más nueva; si es más nueva, espera. Así nunca se forma el ciclo.</figcaption>
+        </figure>
         <div class="def"><b>External consistency:</b> si T1 commitea antes de que T2 empiece (en <em>tiempo físico</em>), el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
         <h3 id="e30-read-only-mvcc-y-safe-time">Read-only: MVCC y safe time</h3>
         <figure class="diag">
