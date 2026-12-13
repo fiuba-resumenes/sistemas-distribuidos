@@ -13,6 +13,40 @@
     <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
     <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
         </ul>
+        <h3 id="e25-ubicar-claves-sin-anillo-rangos-metadata">Ubicar claves sin anillo: rangos + metadata</h3>
+        <p>La clave es que <b>la función de hash nunca cambia</b>; lo que cambia es una <b>tabla</b> que dice qué grupo atiende cada rango. En consistent hashing la ubicación <em>se calcula</em>; en DynamoDB <em>se busca</em>.</p>
+        <ol>
+    <li><b>Hash fijo.</b> La partition key se hashea a un número entre 0 y 2¹²⁸ − 1. No depende de cuántos nodos haya: una clave cae siempre en el mismo punto.</li>
+    <li><b>Rangos.</b> El sistema corta el espacio donde quiere (no tienen que ser cortes iguales; una zona caliente se subdivide más). Como hay muchísimas más posiciones que claves, siempre se puede cortar en cualquier lado.</li>
+    <li><b>Tabla de ubicación.</b> El partition metadata system guarda rango → grupo de 3 storage nodes, cubriendo todo el espacio sin huecos.</li>
+    <li><b>Request.</b> Cliente → request router → hash de la clave → busca el rango en la metadata (cacheada) → manda al líder del grupo, que replica en los otros dos.</li>
+</ol>
+        <table>
+          <thead><tr><th>Rango del hash</th><th>Grupo de storage nodes</th></tr></thead>
+          <tbody>
+            <tr><td>0 a 1000</td><td>S1, S2, S3</td></tr>
+            <tr><td>1001 a 5000</td><td>S4, S8, S10</td></tr>
+            <tr><td>… hasta 2¹²⁸ − 1</td><td>…</td></tr>
+          </tbody>
+        </table>
+        <p><b>Cómo soporta que los nodos cambien:</b> cada cambio es una decisión explícita del control plane (el auto-admin), que actualiza una fila de la tabla.</p>
+        <ul>
+    <li><b>Se cae un storage node:</b> los rangos no cambian. El grupo sigue con 2 de 3 (mayoría); el auto-admin, que es el detector de fallas, crea una réplica nueva en otro nodo, la llena copiando de las sobrevivientes y cambia la fila: "0 a 1000 → S1, S2, <b>S7</b>". Ninguna otra partición se entera.</li>
+    <li><b>Una partición crece o se vuelve caliente:</b> el auto-admin la <b>parte en dos</b> ("0 a 500" y "501 a 1000"), y cada mitad puede ir a otro grupo. Sólo se mueven los datos de ese rango. No sirve contra una hot key sola: una clave no se puede partir.</li>
+    <li><b>Se agregan máquinas:</b> no "toman" claves solas como en el anillo; el control plane les asigna particiones (crea réplicas ahí, las sincroniza y actualiza la tabla).</li>
+    <li><b>Routers con la tabla vieja cacheada:</b> si mandan a un nodo que ya no tiene ese rango, el nodo rechaza y el router refresca su caché desde la metadata.</li>
+        </ul>
+        <table>
+          <thead><tr><th></th><th>Consistent hashing (Dynamo)</th><th>Rangos + metadata (DynamoDB)</th></tr></thead>
+          <tbody>
+            <tr><td>Dónde va una clave</td><td>se <b>calcula</b> con el anillo; cualquiera puede</td><td>se <b>busca</b> en una tabla</td></tr>
+            <tr><td>Entra o sale un nodo</td><td>el anillo se reacomoda solo (≈ K/N claves cambian de dueño)</td><td>nada, hasta que el control plane decide mover algo</td></tr>
+            <tr><td>Partición caliente</td><td>difícil (los nodos virtuales ayudan a repartir)</td><td>se parte el rango</td></tr>
+            <tr><td>Quién conoce el mapa</td><td>todos, por gossip</td><td>el partition metadata system, consultado por los routers</td></tr>
+            <tr><td>Costo</td><td>ningún componente central</td><td>un servicio de metadata replicado y confiable</td></tr>
+          </tbody>
+        </table>
+        <div class="idea"><b>En una frase:</b> DynamoDB separa <em>a qué rango pertenece la clave</em> (fijo, lo da el hash) de <em>en qué nodos vive ese rango</em> (cambia, está en una tabla). Por eso el dinamismo no requiere rehashear nada: cada cambio es mover o partir un rango y actualizar una fila, decidido por un control plane central en vez de emerger solo como en el anillo.</div>
         <table>
           <thead><tr><th></th><th>Dynamo (paper, 2007)</th><th>DynamoDB (servicio cloud)</th></tr></thead>
           <tbody>
