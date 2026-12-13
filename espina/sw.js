@@ -2,7 +2,7 @@
 // Precachea el apunte completo. La version del cache sale del hash del
 // contenido: el archivo solo cambia cuando cambia algo, y ahi el navegador
 // reinstala el service worker y renueva el cache en la visita siguiente.
-const CACHE = 'espina-distribuidos-c5f50889a8ed';
+const CACHE = 'espina-distribuidos-0720f002a73b';
 const ARCHIVOS = [
   "./",
   "./index.html",
