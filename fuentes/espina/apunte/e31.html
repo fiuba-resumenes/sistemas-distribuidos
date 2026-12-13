@@ -3,6 +3,32 @@
 
         <div class="riesgo"><b>Problema de los relojes físicos:</b> no se pueden sincronizar exactamente (clock skew no medible, ver <a href="#e22">§ relojes</a>). Con MVCC, un <b>lector con reloj atrasado</b> elige un timestamp en el pasado y no ve una escritura que ya se confirmó (escribo x=1 en 0, x=2 en 10, leo con reloj en 5 → obtengo 1): rompe la linealizabilidad. Un lector adelantado sólo espera más (safe time).</div>
         <div class="def"><b>TrueTime:</b> el tiempo deja de ser un escalar y pasa a ser un <b>intervalo</b>. <code>TT.now()</code> devuelve <code>[earliest, latest]</code> con la garantía de que el tiempo real absoluto está adentro. También <code>TT.after(t)</code> (t ya pasó seguro) y <code>TT.before(t)</code>. La incertidumbre ε se mantiene chica (≈ 1-7 ms, en promedio ~4 ms) con <b>time masters</b> con GPS y relojes atómicos en cada data center: los servidores sincronizan cada 30 s y el intervalo se ensancha por el drift del cuarzo (200 µs/s) entre sincronizaciones.</div>
+        <figure class="diag">
+          <svg viewBox="0 0 560 210" role="img" aria-label="TrueTime y commit wait: al empezar el commit, TT.now devuelve un intervalo entre earliest y latest; el timestamp s es el latest. El coordinador espera hasta que el earliest de un TT.now posterior supere s, y recién entonces hace visible el commit y responde. Una transacción que empieza después obtiene un timestamp mayor que s.">
+            <g stroke="var(--linea)" fill="none"><path d="M20 170 H536"/><path d="M530 166 L537 170 L530 174"/></g>
+            <text x="536" y="190" font-size="10.5" fill="var(--linea)" text-anchor="end">tiempo real</text>
+            <g stroke="var(--acc)" stroke-width="2" fill="none">
+              <path d="M70 52 H210 M70 44 V60 M210 44 V60"/>
+              <path d="M228 102 H368 M228 94 V110 M368 94 V110"/>
+            </g>
+            <g font-size="11.5" fill="currentColor" text-anchor="middle">
+              <text x="140" y="36">TT.now() al empezar el commit</text>
+              <text x="298" y="86">TT.now() más tarde</text>
+            </g>
+            <g font-size="10.5" fill="var(--linea)" text-anchor="middle"><text x="70" y="74">earliest</text><text x="210" y="74">latest</text><text x="232" y="124" text-anchor="start">earliest</text><text x="368" y="124">latest</text></g>
+            <g stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 3"><path d="M210 60 V170"/></g>
+            <text x="210" y="186" font-size="12" font-weight="700" fill="var(--acc4)" text-anchor="middle">s = latest</text>
+            <circle cx="130" cy="170" r="4" fill="currentColor"/>
+            <text x="130" y="200" font-size="10.5" fill="currentColor" text-anchor="middle">ahora real (algún punto del intervalo)</text>
+            <g stroke="var(--acc)" stroke-width="1.4" fill="none"><path d="M130 146 H224"/><path d="M218 142 L225 146 L218 150"/></g>
+            <text x="178" y="140" font-size="10.5" fill="var(--acc)" text-anchor="middle">commit wait ≈ 2ε</text>
+            <g font-size="11" fill="currentColor">
+              <text x="384" y="100">earliest &gt; s: s ya pasó seguro</text>
+              <text x="384" y="116" fill="var(--acc)">→ visible + OK al cliente</text>
+            </g>
+          </svg>
+          <figcaption>El tiempo es un intervalo con garantía: el real está adentro. Al empezar el commit se toma <code>s = latest</code> (start rule: s no puede ser del pasado) y se espera hasta que <code>TT.after(s)</code>, o sea hasta que un <code>TT.now()</code> posterior tenga <code>earliest &gt; s</code> (commit wait). Recién ahí se hace visible. Cualquier transacción que empiece después va a tomar un timestamp mayor que s y va a ver la escritura: external consistency.</figcaption>
+        </figure>
         <table>
           <thead><tr><th>Regla</th><th>Qué hace</th><th>Por qué</th></tr></thead>
           <tbody>

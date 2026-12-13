@@ -1,21 +1,113 @@
 <section class="unidad" id="e30" data-titulo="Spanner: transacciones globales">
   <h2>30. Spanner: transacciones globales</h2>
 
-        <div class="def"><b>Spanner (Corbett et al., Google, 2012):</b> base de datos distribuida <em>globalmente</em> con transacciones (<code>BEGIN; READ x; READ y; x = x + y; COMMIT</code>). Tablas shardeadas por rango de primary key; cada shard replicado en varios data centers con <b>Paxos</b> (pensalo como Raft) → cada <b>grupo Paxos</b> es un participante tolerante a fallas.</div>
+        <div class="def"><b>Spanner (Google, 2012):</b> base de datos distribuida <em>globalmente</em> con transacciones casi como SQL (<code>BEGIN; READ x; READ y; x = x + y; COMMIT</code>). Hoy es un servicio de Google Cloud.</div>
+        <figure class="diag">
+          <svg viewBox="0 0 560 290" role="img" aria-label="Arquitectura de Spanner: la tabla, ordenada por primary key, se parte en tres rangos A, B y C. Cada rango se replica en tres data centers; las tres copias de un rango forman un grupo Paxos con un líder.">
+            <g font-size="12.5" font-weight="700" fill="currentColor" text-anchor="middle">
+              <text x="65" y="28">Tabla</text><text x="230" y="28">DC1</text><text x="360" y="28">DC2</text><text x="490" y="28">DC3</text>
+            </g>
+            <text x="65" y="44" font-size="10.5" fill="var(--linea)" text-anchor="middle">ordenada por PK</text>
+            <g fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)">
+              <rect x="10" y="56" width="110" height="46"/><rect x="10" y="126" width="110" height="46"/><rect x="10" y="196" width="110" height="46"/>
+            </g>
+            <g font-size="12" fill="currentColor" text-anchor="middle"><text x="65" y="84">PK a-f</text><text x="65" y="154">PK g-p</text><text x="65" y="224">PK q-z</text></g>
+            <g fill="none" stroke="var(--grid)"><rect x="170" y="38" width="120" height="216" rx="8"/><rect x="300" y="38" width="120" height="216" rx="8"/><rect x="430" y="38" width="120" height="216" rx="8"/></g>
+            <g fill="none" stroke="var(--linea)">
+              <rect x="320" y="60" width="80" height="38" rx="6"/><rect x="450" y="60" width="80" height="38" rx="6"/>
+              <rect x="190" y="130" width="80" height="38" rx="6"/><rect x="450" y="130" width="80" height="38" rx="6"/>
+              <rect x="190" y="200" width="80" height="38" rx="6"/><rect x="320" y="200" width="80" height="38" rx="6"/>
+            </g>
+            <g fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.6">
+              <rect x="190" y="60" width="80" height="38" rx="6"/><rect x="320" y="130" width="80" height="38" rx="6"/><rect x="450" y="200" width="80" height="38" rx="6"/>
+            </g>
+            <g font-size="12.5" font-weight="700" fill="currentColor" text-anchor="middle">
+              <text x="230" y="78">A</text><text x="360" y="78">A</text><text x="490" y="78">A</text>
+              <text x="230" y="148">B</text><text x="360" y="148">B</text><text x="490" y="148">B</text>
+              <text x="230" y="218">C</text><text x="360" y="218">C</text><text x="490" y="218">C</text>
+            </g>
+            <g font-size="10" fill="var(--acc)" text-anchor="middle"><text x="230" y="92">líder</text><text x="360" y="162">líder</text><text x="490" y="232">líder</text></g>
+            <g stroke="var(--linea)" stroke-width="1.4" fill="none">
+              <path d="M120 79 H186"/><path d="M180 75 L187 79 L180 83"/>
+              <path d="M120 149 H186"/><path d="M180 145 L187 149 L180 153"/>
+              <path d="M120 219 H186"/><path d="M180 215 L187 219 L180 223"/>
+            </g>
+            <g stroke="var(--acc)" stroke-dasharray="3 3" fill="none">
+              <path d="M270 79 H320 M400 79 H450"/><path d="M270 149 H320 M400 149 H450"/><path d="M270 219 H320 M400 219 H450"/>
+            </g>
+            <g font-size="10.5" fill="var(--linea)" text-anchor="middle"><text x="153" y="72">rango</text><text x="153" y="142">rango</text><text x="153" y="212">rango</text></g>
+            <text x="280" y="276" font-size="11.5" fill="currentColor" text-anchor="middle">cada fila (A, B, C) es un <tspan font-weight="700">grupo Paxos</tspan>: 3 copias del mismo rango, una por data center, con un líder</text>
+          </svg>
+          <figcaption>Igual que DynamoDB hasta acá: shards por <b>rango de primary key</b> (no por hash; por eso la PK es obligatoria), cada uno replicado con Paxos (pensalo como Raft). Cada grupo Paxos es un participante tolerante a fallas. Lo nuevo de Spanner son las transacciones encima.</figcaption>
+        </figure>
+        <h3 id="e30-dos-tipos-de-transaccion-las-declara-el-">Dos tipos de transacción (las declara el usuario al empezar)</h3>
         
-          <div class="def"><b>Read-write (≈0,3%):</b> <b>two-phase locking</b> (los reads toman locks en el líder del grupo; los writes se bufferean en el cliente) + <b>two-phase commit</b>. El cliente elige como <b>coordinador a uno de los grupos participantes</b> y le manda el commit con los writes. Cada prepare/commit se persiste en el log Paxos del grupo → <b>2PC no bloqueante ante la caída de una máquina</b>. Lento: 10-100 ms.</div>
-          <div class="idea"><b>Read-only (≈99,7%):</b> <b>sin locks</b> y leyendo de la <b>réplica local</b> (no del líder): rápidas. Logran <b>snapshot isolation</b> con <b>MVCC</b> + timestamps de TrueTime. El usuario declara el tipo de transacción al empezar.</div>
+          <div class="def"><b>Read-write (≈0,3%):</b> two-phase locking + two-phase commit sobre los grupos Paxos. Lentas: 10 a 100 ms.</div>
+          <div class="idea"><b>Read-only (≈99,7%):</b> sin locks, desde la <b>réplica local</b>, con MVCC + TrueTime. Rápidas.</div>
+        <h3 id="e30-read-write-2pl-2pc-sobre-grupos-paxos">Read-write: 2PL + 2PC sobre grupos Paxos</h3>
+        <figure class="diag">
+          <svg viewBox="0 0 560 300" role="img" aria-label="Transacción read-write en Spanner: el cliente lee x del líder del grupo A y y del líder del grupo B tomando read locks, calcula y guarda los writes en un buffer, y manda el commit al líder de A, que coordina un two-phase commit con el líder de B; cada prepare y commit se loguea en Paxos.">
+            <g font-size="12" font-weight="700" fill="currentColor" text-anchor="middle"><text x="60" y="16">Cliente</text><text x="260" y="16">Líder grupo A</text><text x="460" y="16">Líder grupo B</text></g>
+            <text x="260" y="30" font-size="10.5" fill="var(--acc)" text-anchor="middle">(coordinador)</text>
+            <g stroke="var(--grid)" stroke-dasharray="4 4"><path d="M60 24 V294 M260 36 V294 M460 24 V294"/></g>
+            <g stroke="var(--acc)" stroke-width="1.5" fill="none">
+              <path d="M60 52 H256"/><path d="M250 48 L257 52 L250 56"/>
+              <path d="M60 92 H456"/><path d="M450 88 L457 92 L450 96"/>
+              <path d="M60 162 H256"/><path d="M250 158 L257 162 L250 166"/>
+              <path d="M260 192 H456"/><path d="M450 188 L457 192 L450 196"/>
+              <path d="M260 262 H456"/><path d="M450 258 L457 262 L450 266"/>
+            </g>
+            <g stroke="var(--acc)" stroke-width="1.3" fill="none" stroke-dasharray="5 3">
+              <path d="M256 66 H64"/><path d="M70 62 L63 66 L70 70"/>
+              <path d="M456 106 H64"/><path d="M70 102 L63 106 L70 110"/>
+              <path d="M456 228 H264"/><path d="M270 224 L263 228 L270 232"/>
+              <path d="M256 282 H64"/><path d="M70 278 L63 282 L70 286"/>
+            </g>
+            <g font-size="11.5" fill="currentColor" text-anchor="middle">
+              <text x="158" y="46">read x (read lock)</text>
+              <text x="300" y="86">read y (read lock)</text>
+              <text x="158" y="156">COMMIT + writes</text>
+              <text x="360" y="186">PREPARE</text><text x="360" y="222">OK</text>
+              <text x="360" y="256">COMMIT</text><text x="158" y="276">OK</text>
+            </g>
+            <rect x="6" y="120" width="140" height="26" rx="5" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+            <text x="76" y="137" font-size="11" fill="currentColor" text-anchor="middle">buffer: x = x + y</text>
+            <g font-size="10.5" fill="var(--linea)">
+              <text x="454" y="207" text-anchor="end">prepare al log Paxos</text>
+              <text x="266" y="244">commit al log Paxos</text>
+            </g>
+          </svg>
+          <figcaption>Primero todas las lecturas, con read lock en el líder de cada grupo (nadie puede modificar esos valores). El cliente calcula y guarda los writes en un buffer; viajan juntos en el commit. El cliente elige como <b>coordinador a uno de los grupos participantes</b>. Como cada prepare y commit se persiste en el log Paxos del grupo, la caída de una máquina no bloquea el 2PC.</figcaption>
+        </figure>
         <ul>
-    <li><b>Read locks no replicados:</b> los read locks se guardan sólo en el líder del grupo, sin pasar por Paxos. Si el líder cae antes del commit, la transacción se aborta.</li>
-    <li><b>Por qué primero todas las lecturas:</b> con el read lock tomado nadie modifica esos valores; el cliente calcula y guarda los valores finales en un buffer, y los writes viajan con el commit. Minimiza los mensajes entre data centers.</li>
-    <li><b>Deadlock:</b> el write lock es exclusivo; dos transacciones con read lock sobre el mismo dato que después quieren escribirlo se bloquean mutuamente.</li>
-    <li><b>Sharding por rango, no por hash:</b> la primary key es obligatoria (aunque el estándar SQL no la exija) y cada rango forma su grupo Paxos.</li>
+    <li><b>Read locks no replicados:</b> viven sólo en el líder del grupo, sin pasar por Paxos. Si el líder cae antes del commit, la transacción aborta.</li>
+    <li><b>Deadlock:</b> dos transacciones con read lock sobre el mismo dato que después quieren escribirlo (write lock exclusivo) se bloquean mutuamente.</li>
         </ul>
-        <div class="def"><b>External consistency:</b> si T1 commitea antes que T2 empiece (en <em>tiempo físico</em>), entonces el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
-        <h3 id="e30-mvcc-y-safe-time">MVCC y safe time</h3>
-        <ul>
-    <li><b>Timestamp ordering puro:</b> una lectura en t=11 que encuentra y escrito en 12 (su "futuro") debe abortar y reintentar.</li>
-    <li><b>MVCC (multiversion concurrency control):</b> se guarda <code>(clave, timestamp) → valor</code> con <b>varias versiones</b>. Una lectura en t lee, para cada clave, la versión más nueva con timestamp ≤ t: nunca aborta y <b>no toma locks</b>. Spanner conserva versiones bastante hacia atrás (snapshot reads en el pasado).</li>
-    <li><b>Safe time:</b> la réplica local puede estar atrasada (Paxos todavía no le llegó). Como los timestamps del log Paxos son crecientes, una réplica que ya aplicó algo con timestamp &gt; t tiene todo lo anterior a t. Una lectura en t <b>espera</b> hasta que el safe time de la réplica supere t. (Se combina con las transacciones preparadas pendientes.)</li>
-        </ul>
+        <div class="def"><b>External consistency:</b> si T1 commitea antes de que T2 empiece (en <em>tiempo físico</em>), el timestamp de T1 es menor y T2 ve los efectos de T1. Es serializabilidad + linealizabilidad (strict serializability). Leer un snapshot viejo sería serializable pero violaría esta garantía.</div>
+        <h3 id="e30-read-only-mvcc-y-safe-time">Read-only: MVCC y safe time</h3>
+        <figure class="diag">
+          <svg viewBox="0 0 560 206" role="img" aria-label="MVCC en una réplica: la clave x tiene versiones con timestamp 0, 10 y 20. Una lectura en t igual a 5 ve 1, una en 15 ve 2. El safe time de la réplica es 22; una lectura en 26 espera hasta que el safe time llegue a 26.">
+            <text x="10" y="16" font-size="12" font-weight="700" fill="currentColor">Versiones de x en la réplica local</text>
+            <g stroke="var(--linea)" fill="none"><path d="M40 110 H536"/><path d="M530 106 L537 110 L530 114"/></g>
+            <text x="536" y="130" font-size="10.5" fill="var(--linea)" text-anchor="end">timestamp</text>
+            <g fill="var(--acc)"><circle cx="40" cy="110" r="5"/><circle cx="200" cy="110" r="5"/><circle cx="360" cy="110" r="5"/></g>
+            <g font-size="12" fill="currentColor" text-anchor="middle"><text x="40" y="96">x = 1</text><text x="200" y="96">x = 2</text><text x="360" y="96">x = 3</text></g>
+            <g font-size="10.5" fill="var(--linea)" text-anchor="middle"><text x="40" y="126">0</text><text x="200" y="126">10</text><text x="360" y="126">20</text></g>
+            <g stroke="var(--linea)" stroke-dasharray="4 3"><path d="M392 44 V110"/></g>
+            <text x="392" y="36" font-size="11" fill="currentColor" text-anchor="middle">safe time = 22</text>
+            <text x="392" y="52" font-size="10" fill="var(--linea)" text-anchor="start" dx="6">aplicó todo hasta acá</text>
+            <g stroke="var(--acc)" stroke-width="1.5" fill="none">
+              <path d="M120 162 V116"/><path d="M116 122 L120 115 L124 122"/>
+              <path d="M280 162 V116"/><path d="M276 122 L280 115 L284 122"/>
+            </g>
+            <g stroke="var(--acc4)" stroke-width="1.5" fill="none" stroke-dasharray="4 3"><path d="M456 162 V116"/><path d="M452 122 L456 115 L460 122"/></g>
+            <g font-size="11.5" text-anchor="middle">
+              <text x="120" y="178" fill="var(--acc)">lee en t = 5</text><text x="120" y="194" fill="currentColor">→ x = 1</text>
+              <text x="280" y="178" fill="var(--acc)">lee en t = 15</text><text x="280" y="194" fill="currentColor">→ x = 2</text>
+              <text x="456" y="178" fill="var(--acc4)">lee en t = 26</text><text x="456" y="194" fill="currentColor">→ espera safe time ≥ 26</text>
+            </g>
+          </svg>
+          <figcaption><b>MVCC:</b> se guarda <code>(clave, timestamp) → valor</code>, con varias versiones. Una lectura en t lee, por clave, la versión más nueva con timestamp ≤ t: nunca aborta y no toma locks. <b>Safe time:</b> la réplica local puede estar atrasada; como el log Paxos tiene timestamps crecientes, si ya aplicó hasta 22 tiene todo lo anterior. Una lectura en 26 espera a que llegue lo que falta.</figcaption>
+        </figure>
+        <p>Con timestamp ordering puro (sin versiones), una lectura en t = 11 que encuentra x escrito en 12, su "futuro", tendría que abortar. MVCC evita eso guardando la versión anterior. Spanner conserva versiones bastante hacia atrás, lo que permite también snapshot reads en el pasado.</p>
 </section>
