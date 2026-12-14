@@ -5392,12 +5392,53 @@ TransactWriteItems([
       </div>
 
         <p>Objetivo: un <b>registro compartido</b> (quién le pagó a quién) entre participantes que <b>no confían entre sí</b>, sin un tercero de confianza. Es el caso que Raft no cubre: Raft asume fallas fail-stop y nodos que siguen el protocolo.</p>
-        <ul class="study-list">
-    <li><b>Autoría:</b> firma digital con criptografía asimétrica: Alice firma con su clave privada; cualquiera verifica con su clave pública.</li>
-    <li><b>Double spend:</b> Alice (saldo 10) firma "Alice → Bob: 10" y "Alice → Carol: 10"; ambas firmas son válidas. Si cada nodo acepta lo que le llega primero, Bob y Carol aceptan pagos distintos. Hace falta <b>consenso sobre el orden</b> (después se ejecuta: máquina de estados replicada).</li>
-    <li><b>Fallas bizantinas</b> (generales bizantinos): un nodo puede seguir respondiendo pero mandar datos falsos o contradictorios (bug, clave comprometida, malicia). Propiedades: <em>safety</em> (los honestos no consolidan historias incompatibles), <em>liveness</em> (siguen decidiendo), <em>validez</em>. Dependen de la proporción de maliciosos.</li>
-    <li><b>Participación abierta → ataque Sybil:</b> si cada identidad vota, un atacante crea mil claves. Los algoritmos BFT clásicos asumen participantes fijos. Blockchain no hace el ataque imposible: lo hace <b>caro/impráctico</b> (el voto pesa por un recurso escaso).</li>
-        </ul>
+        <p>Para eso hay que resolver <b>cuatro problemas</b>, uno detrás de otro: cada solución deja expuesto el siguiente.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Problema</th><th>Qué pasa</th><th>Solución</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><b>Autoría</b></td><td>¿cómo sé que el pago lo autorizó Alice?</td><td><b>firma digital</b>: Alice firma con su clave privada, cualquiera verifica con la pública</td></tr>
+            <tr><td>2</td><td><b>Double spend</b></td><td>Alice firma dos pagos con la misma plata; las dos firmas son válidas</td><td><b>consenso sobre el orden</b>: todos aceptan el mismo primero y el segundo queda inválido (máquina de estados replicada)</td></tr>
+            <tr><td>3</td><td><b>Nodos que mienten</b> (fallas bizantinas)</td><td>un nodo sigue respondiendo pero manda datos falsos o contradictorios (bug, clave robada, malicia); Raft asume que nadie miente</td><td>un consenso <b>tolerante a fallas bizantinas</b> (BFT), que funciona mientras los deshonestos sean minoría</td></tr>
+            <tr><td>4</td><td><b>Ataque Sybil</b></td><td>cualquiera puede entrar: si cada identidad vota, el atacante crea mil claves y se vuelve "mayoría"; los BFT clásicos asumen participantes fijos</td><td>el voto pesa por un <b>recurso escaso</b>: cómputo (Proof of Work) o capital (Proof of Stake). No lo hace imposible, lo hace <b>caro</b></td></tr>
+          </tbody>
+        </table></div>
+        <figure class="diag" id="fig-bc-double-spend">
+          <svg viewBox="0 0 560 214" role="img" aria-label="Alice, con saldo 10, firma dos pagos de 10, uno a Bob y otro a Carol, y los manda a la vez a nodos distintos. Las dos firmas son válidas y cada nodo acepta lo primero que le llega, así que quedan dos historias incompatibles. Hace falta acordar el orden.">
+              <line x1="330" y1="8" x2="330" y2="208" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="10" y="84" width="80" height="34" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="50" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Alice</text>
+              <text x="50" y="113" font-size="9.5" fill="var(--linea)" text-anchor="middle">saldo 10</text>
+              <rect x="110" y="34" width="132" height="38" rx="4" fill="var(--acc)" fill-opacity="0.12" stroke="var(--acc)"/>
+              <text x="176" y="50" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Alice → Bob: 10</text>
+              <text x="176" y="65" font-size="9.5" fill="var(--acc)" text-anchor="middle">firma válida</text>
+              <path d="M90 101 L107 58" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M102.8 58.7 L109 53 L109.6 61.4 Z" fill="var(--linea)"/>
+              <rect x="258" y="36" width="64" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="290" y="50" font-size="10" fill="currentColor" text-anchor="middle">nodo</text>
+              <text x="290" y="63" font-size="10" fill="currentColor" text-anchor="middle">de Bob</text>
+              <path d="M242 53 L252 53" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M249.4 49.3 L257 53 L249.4 56.7 Z" fill="var(--linea)"/>
+              <rect x="110" y="134" width="132" height="38" rx="4" fill="var(--acc)" fill-opacity="0.12" stroke="var(--acc)"/>
+              <text x="176" y="150" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Alice → Carol: 10</text>
+              <text x="176" y="165" font-size="9.5" fill="var(--acc)" text-anchor="middle">firma válida</text>
+              <path d="M90 101 L107 148" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M109.8 144.6 L109 153 L102.9 147.1 Z" fill="var(--linea)"/>
+              <rect x="258" y="136" width="64" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="290" y="150" font-size="10" fill="currentColor" text-anchor="middle">nodo</text>
+              <text x="290" y="163" font-size="10" fill="currentColor" text-anchor="middle">de Carol</text>
+              <path d="M242 153 L252 153" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M249.4 149.3 L257 153 L249.4 156.7 Z" fill="var(--linea)"/>
+              <text x="176" y="104" font-size="10" fill="var(--linea)" text-anchor="middle">las dos, a la vez</text>
+              <text x="445" y="22" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">Cada nodo acepta lo primero</text>
+              <text x="445" y="37" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">que le llega:</text>
+              <rect x="350" y="52" width="190" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.15" stroke="var(--acc4)"/>
+              <text x="445" y="70" font-size="10.5" fill="currentColor" text-anchor="middle">nodo de Bob: Bob cobró 10</text>
+              <rect x="350" y="84" width="190" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.15" stroke="var(--acc4)"/>
+              <text x="445" y="102" font-size="10.5" fill="currentColor" text-anchor="middle">nodo de Carol: Carol cobró 10</text>
+              <text x="445" y="136" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">Hace falta acordar el orden:</text>
+              <text x="445" y="152" font-size="10.5" fill="var(--acc)" text-anchor="middle">la primera vale y la segunda</text>
+              <text x="445" y="167" font-size="10.5" fill="var(--acc)" text-anchor="middle">queda inválida (sin saldo)</text>
+              <text x="445" y="196" font-size="10.5" fill="var(--linea)" text-anchor="middle">La firma prueba quién, no cuál va primero.</text>
+          </svg>
+          <figcaption>La firma digital resuelve la autoría pero no el double spend: los dos pagos son auténticos. Lo que falta es que todos acuerden el mismo orden, y eso es consenso.</figcaption>
+        </figure>
+        <div class="callout"><b>Qué se le pide al consenso (propiedades):</b> <em>safety</em>, que los nodos honestos nunca consoliden historias incompatibles; <em>liveness</em>, que sigan decidiendo; <em>validez</em>, que lo decidido sean transacciones válidas (bien firmadas, con saldo). Se cumplen mientras la proporción de deshonestos (o de su cómputo o stake) esté por debajo de un umbral.</div>
         <h3 id="e41-bitcoin-proof-of-work">Bitcoin: Proof of Work</h3>
         <figure class="diag" id="fig-bc-cadena">
           <svg viewBox="0 0 560 242" role="img" aria-label="Arriba, cuatro bloques encadenados: cada uno guarda el hash del anterior. Abajo, se cambia una transacción del bloque 2: su hash pasa a ser h2 prima, distinto de h2, y el bloque 3, que apunta a h2, deja de encadenar.">
