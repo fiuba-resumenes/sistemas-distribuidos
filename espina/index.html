@@ -5391,7 +5391,7 @@ TransactWriteItems([
 
     </section>
 
-    <section class="chapter" id="e40" data-title="millwheel modelo escalado exactly once arquitectura effectively">
+    <section class="chapter" id="e40" data-title="millwheel modelo escalado exactly once por que timer quien dispara arquitectura effectively">
       <div class="chapter-head">
         <div class="chapter-number">40</div>
         <div><h2>MillWheel: modelo, escalado y exactly-once</h2></div>
@@ -5490,6 +5490,66 @@ TransactWriteItems([
 ProcessTimer(t):
   ProduceRecord(("gato", inicio(t), estado[inicio(t)]))
   borrar estado[inicio(t)]</code></pre>
+        <h3 id="e40-por-que-un-timer-quien-lo-dispara">¿Por qué un timer? ¿Quién lo dispara?</h3>
+        <ul class="study-list">
+    <li><b>ProcessRecord no puede emitir:</b> nunca sabe si su récord es el último de la ventana (puede llegar un 8:01 después de un 8:04), y si no llegan más récords de esa clave nadie lo volvería a llamar. Por eso deja una alarma y el sistema lo llama después, lleguen datos o no.</li>
+    <li><b>El sistema no conoce tus ventanas:</b> las ventanas son una cuenta de tu código. Sin <code>SetTimer</code>, el watermark pasaría 8:05 y no pasaría nada: el contador quedaría guardado para siempre.</li>
+    <li><b>Un timer por clave y por hora:</b> pedir <code>SetTimer(8:05)</code> en cada récord de la ventana no lo duplica. Se guarda con el estado, así que sobrevive a la caída del worker. También existen timers de reloj (processing time), para emitir parciales o cortar sesiones.</li>
+        </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Pregunta</th><th>Quién la contesta</th><th>Cómo</th></tr></thead>
+          <tbody>
+            <tr><td><b>¿Dónde termina</b> la ventana? (event time)</td><td>ProcessRecord, tu código</td><td>cuenta sobre el timestamp: 8:02 → ventana 8:00 a 8:05 → <code>SetTimer(8:05)</code></td></tr>
+            <tr><td><b>¿Cuándo</b> está completa?</td><td>el sistema</td><td>el watermark del cómputo pasa 8:05 (puede ser 8:05:01 de reloj, o 8:12 si una partición viene lenta)</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="diag" id="fig-mw-avisos">
+          <svg viewBox="0 0 560 246" role="img" aria-label="Cadena de avisos: la fuente informa que leyó todo hasta 8:10, cada worker informa lo más viejo que tiene pendiente, la autoridad calcula el watermark de Contar, 8:07, y se lo avisa al worker de Contar. Ese worker revisa su tabla de timers, que ProcessRecord llenó con SetTimer: el timer de gato a las 8:05 está vencido y se llama a ProcessTimer; el de perro a las 8:10 espera.">
+              <circle cx="70" cy="16" r="8" fill="none" stroke="currentColor"/><text x="70" y="20" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">1</text>
+              <rect x="10" y="30" width="120" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="70" y="48" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Fuente</text>
+              <text x="70" y="66" font-size="10" fill="currentColor" text-anchor="middle">"ya leí todo</text>
+              <text x="70" y="81" font-size="10" fill="currentColor" text-anchor="middle">hasta 8:10"</text>
+              <circle cx="208" cy="16" r="8" fill="none" stroke="currentColor"/><text x="208" y="20" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">2</text>
+              <rect x="148" y="30" width="120" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="208" y="48" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Cada worker</text>
+              <text x="208" y="66" font-size="10" fill="currentColor" text-anchor="middle">"lo más viejo que</text>
+              <text x="208" y="81" font-size="10" fill="currentColor" text-anchor="middle">tengo: 8:07"</text>
+              <path d="M131 61 L142 61" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M139.2 57.2 L147 61 L139.2 64.8 Z" fill="var(--linea)"/>
+              <circle cx="346" cy="16" r="8" fill="none" stroke="currentColor"/><text x="346" y="20" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">3</text>
+              <rect x="286" y="30" width="120" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="48" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Autoridad</text>
+              <text x="346" y="66" font-size="10" fill="currentColor" text-anchor="middle">W(Contar) =</text>
+              <text x="346" y="81" font-size="10" fill="currentColor" text-anchor="middle">mín = 8:07</text>
+              <path d="M269 61 L280 61" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M277.2 57.2 L285 61 L277.2 64.8 Z" fill="var(--linea)"/>
+              <circle cx="484" cy="16" r="8" fill="none" stroke="var(--acc)"/><text x="484" y="20" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">4</text>
+              <rect x="424" y="30" width="120" height="62" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="484" y="48" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Worker de Contar</text>
+              <text x="484" y="66" font-size="10" fill="currentColor" text-anchor="middle">revisa sus timers</text>
+              <text x="484" y="81" font-size="10" fill="currentColor" text-anchor="middle">≤ 8:07</text>
+              <path d="M407 61 L418 61" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M415.2 57.2 L423 61 L415.2 64.8 Z" fill="var(--linea)"/>
+              <text x="148" y="110" font-size="10" fill="var(--linea)" text-anchor="middle">informan su progreso</text>
+              <text x="355" y="110" font-size="10" fill="var(--linea)" text-anchor="middle">reparte el watermark</text>
+              <rect x="10" y="150" width="230" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="125" y="167" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">ProcessRecord (tu código)</text>
+              <text x="125" y="182" font-size="10.5" fill="currentColor" text-anchor="middle">SetTimer(gato, 8:05)</text>
+              <rect x="320" y="128" width="230" height="82" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="435" y="146" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">tabla de timers (persistente)</text>
+              <rect x="332" y="154" width="206" height="22" rx="3" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="340" y="169" font-size="10.5" fill="currentColor" text-anchor="start">gato, 8:05</text>
+              <text x="530" y="169" font-size="10.5" fill="var(--acc)" text-anchor="end" font-weight="700">vencido</text>
+              <rect x="332" y="180" width="206" height="22" rx="3" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="340" y="195" font-size="10.5" fill="currentColor" text-anchor="start">perro, 8:10</text>
+              <text x="530" y="195" font-size="10.5" fill="var(--linea)" text-anchor="end">espera</text>
+              <path d="M240 170 L314 170" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M311.2 166.2 L319 170 L311.2 173.8 Z" fill="var(--acc)"/>
+              <text x="280" y="162" font-size="10" fill="var(--acc)" text-anchor="middle">anota</text>
+              <path d="M484 93 L484 122" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M487.8 119.2 L484 127 L480.2 119.2 Z" fill="var(--acc)"/>
+              <path d="M320 200 L255 226" stroke="var(--acc4)" stroke-width="1.4" fill="none"/><path d="M258.7 228.6 L250 228 L255.9 221.6 Z" fill="var(--acc4)"/>
+              <text x="240" y="236" font-size="10.5" fill="var(--acc4)" text-anchor="end" font-weight="700">ProcessTimer(gato, 8:05): emite el resultado</text>
+          </svg>
+          <figcaption>Es una alarma: ProcessRecord la programa (SetTimer) pero no es el reloj. El reloj es el watermark, que avanzan la fuente y la autoridad; cuando pasa la hora, el worker hace sonar la alarma llamando a ProcessTimer.</figcaption>
+        </figure>
+        <p>Un récord que llega con la ventana ya cerrada (su fin es menor que el watermark actual) es <b>tardío</b>: ProcessRecord lo detecta y tu código decide si descartarlo o emitir una corrección.</p>
         <h3 id="e40-arquitectura">Arquitectura</h3>
         <figure class="diag" id="fig-mw-arq">
           <svg viewBox="0 0 560 262" role="img" aria-label="Arquitectura de MillWheel. Un master replicado asigna a cada worker un rango de claves de un cómputo con un lease: W1 a W3 cuentan las claves a a h, i a q y r a z; W4 y W5 detectan picos para a a m y n a z. Los récords pasan de Contar a Detectar por RPC al worker de su clave. Todos guardan estado en Bigtable o Spanner y reportan su trabajo pendiente a la autoridad de watermarks.">
