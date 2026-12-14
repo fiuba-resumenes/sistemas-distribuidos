@@ -49,7 +49,96 @@
           <figcaption>La firma digital resuelve la autoría pero no el double spend: los dos pagos son auténticos. Lo que falta es que todos acuerden el mismo orden, y eso es consenso.</figcaption>
         </figure>
         <div class="def"><b>Qué se le pide al consenso (propiedades):</b> <em>safety</em>, que los nodos honestos nunca consoliden historias incompatibles; <em>liveness</em>, que sigan decidiendo; <em>validez</em>, que lo decidido sean transacciones válidas (bien firmadas, con saldo). Se cumplen mientras la proporción de deshonestos (o de su cómputo o stake) esté por debajo de un umbral.</div>
-        <h3 id="e41-bitcoin-proof-of-work">Bitcoin: Proof of Work</h3>
+        <h3 id="e41-bitcoin-como-se-decide-el-orden-proof-of">Bitcoin: cómo se decide el orden (Proof of Work)</h3>
+        <p>En vez de votar (que con identidades gratis no sirve), el que <b>propone el próximo bloque</b> es el ganador de una lotería que cuesta cómputo. La cadena de bloques <b>es</b> el orden acordado.</p>
+        <figure class="diag" id="fig-bc-flujo">
+          <svg viewBox="0 0 560 154" role="img" aria-label="Cinco pasos: Alice firma y difunde el pago, los mineros arman un bloque con transacciones y el hash del anterior, buscan el nonce, el primero que lo encuentra difunde el bloque y cobra la recompensa, y los demás lo verifican con un hash y empiezan a minar encima. El ciclo se repite cada diez minutos.">
+              <circle cx="58" cy="18" r="8" fill="none" stroke="currentColor"/><text x="58" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">1</text>
+              <rect x="8" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="58" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Alice firma</text>
+              <text x="58" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">y difunde</text>
+              <text x="58" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">el pago va a</text>
+              <text x="58" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">la mempool</text>
+              <circle cx="168" cy="18" r="8" fill="none" stroke="currentColor"/><text x="168" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">2</text>
+              <rect x="118" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="168" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Mineros arman</text>
+              <text x="168" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">un bloque</text>
+              <text x="168" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">txs + hash</text>
+              <text x="168" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">del anterior</text>
+              <path d="M108 57 L112 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M109.4 53.3 L117 57 L109.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="278" cy="18" r="8" fill="none" stroke="var(--acc)"/><text x="278" y="22" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">3</text>
+              <rect x="228" y="34" width="100" height="46" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="278" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Buscan</text>
+              <text x="278" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">el nonce</text>
+              <text x="278" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">lotería: cuesta</text>
+              <text x="278" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">mucho cómputo</text>
+              <path d="M218 57 L222 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M219.4 53.3 L227 57 L219.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="388" cy="18" r="8" fill="none" stroke="currentColor"/><text x="388" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">4</text>
+              <rect x="338" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="388" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">El primero</text>
+              <text x="388" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">lo difunde</text>
+              <text x="388" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">cobra subsidio</text>
+              <text x="388" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">+ fees</text>
+              <path d="M328 57 L332 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M329.4 53.3 L337 57 L329.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="498" cy="18" r="8" fill="none" stroke="currentColor"/><text x="498" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">5</text>
+              <rect x="448" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="498" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Los demás</text>
+              <text x="498" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">verifican</text>
+              <text x="498" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">un hash: barato;</text>
+              <text x="498" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">minan encima</text>
+              <path d="M438 57 L442 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M439.4 53.3 L447 57 L439.4 60.7 Z" fill="var(--linea)"/>
+              <path d="M544 80 V130 H124 V84" fill="none" stroke="var(--acc)" stroke-width="1.3"/>
+              <path d="M120 90 L124 81 L128 90 Z" fill="var(--acc)"/>
+              <text x="333" y="146" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">y otra vez, un bloque cada ~10 min</text>
+          </svg>
+          <figcaption>Proof of Work no es una votación con mensajes: quien propone el próximo bloque es el que gana una lotería que cuesta cómputo. Minar encima de un bloque es la forma de aceptarlo.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-bc-pow">
+          <svg viewBox="0 0 560 192" role="img" aria-label="Minar es probar nonces: el hash del encabezado con nonce 0, 1, 2 y así sigue no cumple; recién con el nonce 83.121.554 el hash empieza con muchos ceros y queda por debajo del objetivo. Encontrarlo lleva billones de intentos; verificarlo, un solo hash.">
+              <rect x="10" y="30" width="170" height="50" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="95" y="50" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">encabezado del bloque</text>
+              <text x="95" y="66" font-size="9.5" fill="var(--linea)" text-anchor="middle">hash anterior + txs + nonce</text>
+              <path d="M180 55 L205 55" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M202.3 51.3 L210 55 L202.3 58.7 Z" fill="var(--linea)"/>
+              <text x="195" y="46" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">H</text>
+              <text x="222" y="22" font-size="10" fill="var(--linea)" text-anchor="start" font-weight="700">nonce</text>
+              <text x="318" y="22" font-size="10" fill="var(--linea)" text-anchor="start" font-weight="700">H(encabezado, nonce)</text>
+              <text x="520" y="22" font-size="10" fill="var(--linea)" text-anchor="end" font-weight="700">¿< objetivo?</text>
+              <rect x="214" y="30" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="45" font-size="10.5" fill="currentColor" text-anchor="start">0</text>
+              <text x="318" y="45" font-size="10.5" fill="currentColor" text-anchor="start">8f3a91c2e07b…</text>
+              <text x="518" y="45" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="56" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="71" font-size="10.5" fill="currentColor" text-anchor="start">1</text>
+              <text x="318" y="71" font-size="10.5" fill="currentColor" text-anchor="start">a71c0e5b93d4…</text>
+              <text x="518" y="71" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="82" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="97" font-size="10.5" fill="currentColor" text-anchor="start">2</text>
+              <text x="318" y="97" font-size="10.5" fill="currentColor" text-anchor="start">3be04d7a11f8…</text>
+              <text x="518" y="97" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="108" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="123" font-size="10.5" fill="currentColor" text-anchor="start">⋮</text>
+              <text x="318" y="123" font-size="10.5" fill="currentColor" text-anchor="start">⋮</text>
+              <text x="518" y="123" font-size="10.5" fill="var(--linea)" text-anchor="end"></text>
+              <rect x="214" y="134" width="312" height="22" rx="3" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="222" y="149" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">83.121.554</text>
+              <text x="318" y="149" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">0000000c4e9a…</text>
+              <text x="518" y="149" font-size="10.5" fill="var(--acc)" text-anchor="end" font-weight="700">sí</text>
+              <text x="95" y="112" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">encontrarlo:</text>
+              <text x="95" y="127" font-size="10.5" fill="var(--acc4)" text-anchor="middle">billones de intentos</text>
+              <text x="95" y="150" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">verificarlo:</text>
+              <text x="95" y="165" font-size="10.5" fill="var(--acc)" text-anchor="middle">un solo hash</text>
+              <text x="370" y="182" font-size="10" fill="var(--linea)" text-anchor="middle">el objetivo se ajusta cada 2016 bloques para que salga uno cada ~10 min</text>
+          </svg>
+          <figcaption>Un hash no se puede predecir: la única forma de encontrar un nonce válido es probar. Por eso la chance de proponer el próximo bloque es proporcional al cómputo, y crear mil identidades no ayuda en nada (adiós Sybil).</figcaption>
+        </figure>
+        <table>
+          <thead><tr><th>Problema</th><th>Cómo lo resuelve Bitcoin</th></tr></thead>
+          <tbody>
+            <tr><td>2. Double spend</td><td>vale el pago que quedó primero en la cadena; el otro queda sin saldo y ningún nodo honesto lo acepta</td></tr>
+            <tr><td>3. Nodos que mienten</td><td>un bloque con firmas falsas o sin saldo se rechaza al verificarlo; reescribir la historia exige rehacer el trabajo (gráfico de abajo)</td></tr>
+            <tr><td>4. Sybil</td><td>la chance de proponer depende del cómputo, no de cuántas identidades tengas</td></tr>
+          </tbody>
+        </table>
         <figure class="diag" id="fig-bc-cadena">
           <svg viewBox="0 0 560 242" role="img" aria-label="Arriba, cuatro bloques encadenados: cada uno guarda el hash del anterior. Abajo, se cambia una transacción del bloque 2: su hash pasa a ser h2 prima, distinto de h2, y el bloque 3, que apunta a h2, deja de encadenar.">
               <text x="8" y="14" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Normal</text>
@@ -105,14 +194,34 @@
           </svg>
           <figcaption>Cada bloque incluye el hash del anterior. Cambiar un bloque cambia su hash y rompe la cadena desde ahí: el atacante tiene que rehacer el Proof of Work de todos los bloques siguientes y además alcanzar a la cadena honesta.</figcaption>
         </figure>
-        <ul>
-    <li><b>Cadena de bloques:</b> los pagos se agrupan en bloques; cada bloque incluye el <b>hash del anterior</b> → cambiar un bloque cambia todos los siguientes (timestamp server encadenado).</li>
-    <li><b>Proof of Work (minería):</b> encontrar un <em>nonce</em> tal que H(encabezado ‖ nonce) &lt; objetivo (empiece con ciertos ceros). Probar es caro, verificar es barato. El "voto" de cada nodo es proporcional a su poder de cómputo. La dificultad se ajusta cada 2016 bloques para ~10 min por bloque.</li>
-    <li><b>Incentivos:</b> la transacción <em>coinbase</em> cobra subsidio (monedas nuevas) + fees, sólo si el bloque queda en la cadena aceptada.</li>
-    <li><b>Fork choice:</b> cada nodo sigue la cadena válida con <b>mayor trabajo acumulado</b> ("la más larga"). Forks temporales se resuelven cuando una rama recibe el siguiente bloque.</li>
-    <li><b>Double spend con rama privada:</b> el atacante debe superar a la rama pública. Cada bloque posterior es una <b>confirmación</b>; con q &lt; p (menos de la mitad del hash power), la probabilidad de alcanzar desde una desventaja de d bloques es (q/p)<sup>d</sup>: cae exponencialmente → Bob espera varias confirmaciones. Consenso <em>probabilístico</em>, no finalidad absoluta.</li>
-    <li><b>SPV (clientes livianos):</b> verifican sólo encabezados + una <b>prueba de Merkle</b> de que su pago está en el bloque.</li>
-        </ul>
+        <h3 id="e41-forks-y-confirmaciones">Forks y confirmaciones</h3>
+        <p>Regla de cada nodo (<em>fork choice</em>): seguir la cadena válida con <b>más trabajo acumulado</b> ("la más larga").</p>
+        <figure class="diag" id="fig-bc-fork-temporal">
+          <svg viewBox="0 0 560 190" role="img" aria-label="Fork temporal: después de B2, dos mineros encuentran casi a la vez B3a y B3b, y la red queda dividida. El siguiente bloque, B4, se mina sobre B3a; esa rama pasa a tener más trabajo y todos la adoptan. B3b queda huérfano y sus transacciones vuelven a la mempool.">
+              <rect x="14" y="84" width="64" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="46" y="105" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">B1</text>
+              <rect x="110" y="84" width="64" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="142" y="105" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <rect x="230" y="36" width="64" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="262" y="57" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B3a</text>
+              <rect x="230" y="132" width="64" height="32" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="262" y="153" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B3b</text>
+              <rect x="370" y="36" width="64" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="402" y="57" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B4</text>
+              <path d="M110 100 L84 100" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M86.6 103.7 L79 100 L86.6 96.3 Z" fill="var(--linea)"/>
+              <path d="M230 52 L179 89" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M183.3 90.5 L175 92 L179.0 84.6 Z" fill="var(--linea)"/>
+              <path d="M230 148 L179 111" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M179.0 115.4 L175 108 L183.3 109.5 Z" fill="var(--linea)"/>
+              <path d="M370 52 L300 52" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M302.8 55.8 L295 52 L302.8 48.2 Z" fill="var(--acc)"/>
+              <text x="262" y="24" font-size="10" fill="var(--linea)" text-anchor="middle">minero 1</text>
+              <text x="262" y="180" font-size="10" fill="var(--linea)" text-anchor="middle">minero 2, casi a la vez</text>
+              <text x="445" y="100" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B4 se minó sobre B3a:</text>
+              <text x="445" y="115" font-size="10.5" fill="var(--acc)" text-anchor="middle">esa rama tiene más trabajo</text>
+              <text x="445" y="130" font-size="10.5" fill="var(--acc)" text-anchor="middle">y todos se pasan a ella</text>
+              <text x="394" y="152" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">B3b queda huérfano:</text>
+              <text x="394" y="167" font-size="10.5" fill="var(--acc4)" text-anchor="start">sus txs vuelven a la mempool</text>
+          </svg>
+          <figcaption>Los forks pasan solos, por latencia de red, y se resuelven solos: cada nodo sigue la cadena con más trabajo acumulado. Por eso un bloque recién minado todavía puede desaparecer.</figcaption>
+        </figure>
         <figure class="diag" id="fig-bc-fork">
           <svg viewBox="0 0 560 216" role="img" aria-label="Cadena pública B0 a B6 con el pago de Alice a Bob en B2 y cuatro confirmaciones después. Desde B1 el atacante arma una rama privada B2 prima a B4 prima con el pago de Alice a Carol, que va dos bloques atrás.">
               <rect x="20" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
@@ -156,4 +265,18 @@
           </svg>
           <figcaption>Los nodos siguen la cadena con más trabajo acumulado. Cada bloque sobre el pago es una confirmación: con menos de la mitad del poder de cómputo, la chance del atacante de alcanzar a la rama pública cae exponencialmente con d. Por eso Bob espera varias confirmaciones.</figcaption>
         </figure>
+        <table>
+          <thead><tr><th>Bloques de ventaja (d)</th><th>Atacante con 10% del cómputo</th><th>Atacante con 30%</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>11%</td><td>43%</td></tr>
+            <tr><td>2</td><td>1,2%</td><td>18%</td></tr>
+            <tr><td>6</td><td>0,0002%</td><td>0,6%</td></tr>
+          </tbody>
+        </table>
+        <ul>
+    <li><b>Probabilidad de que el atacante alcance:</b> (q/p)<sup>d</sup>, con q su fracción del cómputo y p la de los honestos. Cae exponencialmente con d: por eso se esperan unas <b>6 confirmaciones</b> (~1 hora). Si q ≥ p (<b>ataque del 51%</b>), alcanza siempre.</li>
+    <li><b>Finalidad probabilística:</b> un bloque nunca queda definitivo, sólo cada vez más improbable de revertir.</li>
+    <li><b>Incentivo:</b> el bloque incluye una transacción <em>coinbase</em> que le paga al minero (monedas nuevas + fees), y sólo vale si el bloque queda en la cadena aceptada. Minar sobre la cadena honesta es lo que más conviene.</li>
+    <li><b>SPV (clientes livianos):</b> bajan sólo los encabezados y piden una <b>prueba de Merkle</b> (§24) de que su pago está en un bloque.</li>
+        </ul>
 </section>

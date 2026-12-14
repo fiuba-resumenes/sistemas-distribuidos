@@ -1,14 +1,89 @@
 <section class="unidad" id="e42" data-titulo="Proof of Stake (Ethereum) y smart contracts">
   <h2>42. Proof of Stake (Ethereum) y smart contracts</h2>
 
-        <ul>
-    <li><b>Stake:</b> capital depositado como garantía; los <b>validadores</b> pesan por stake activo, no por cómputo.</li>
-    <li><b>Tiempo:</b> slots de 12 s (un <em>proposer</em> pseudoaleatorio, más probable cuanto más stake) y épocas de 32 slots (6 min 24 s). Los demás emiten <b>attestations</b> (votos firmados sobre su vista de la cadena).</li>
-    <li><b>Problema:</b> firmar votos por dos ramas no cuesta nada (en PoW sí). Solución: recompensas, penalizaciones y <b>slashing</b> (pérdida de stake) ante infracciones demostrables, p. ej. dos propuestas para el mismo slot. Estar offline no es slashable.</li>
-    <li><b>LMD-GHOST</b> (elegir el head): desde un ancla, ir eligiendo el hijo cuyo subárbol acumula más peso de los <em>últimos</em> votos de cada validador.</li>
-    <li><b>Casper FFG</b> (finalidad): votos de checkpoint source → target. Con ≥ 2/3 del stake se <b>justifica</b> el target; con dos justificados consecutivos, el anterior queda <b>finalizado</b> (con sus ancestros). Dos quórums de 2/3 se intersecan en ≥ 1/3: finalizar historias incompatibles exige que ≥ 1/3 del stake sea slashable (misma idea de intersección de quórums de Raft). Gasper = LMD-GHOST + FFG.</li>
-    <li><b>Fallas:</b> si vota menos de 2/3 (p. ej. 40% offline), la cadena sigue creciendo pero no se finaliza; el <em>inactivity leak</em> reduce el stake de los ausentes hasta recuperar finalidad. Un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable (<em>weak subjectivity</em>).</li>
-        </ul>
+        <p>Mismo esquema que Bitcoin (una cadena de bloques, un proponente por turno), pero el recurso escaso es <b>capital depositado</b> (stake) en vez de cómputo.</p>
+        <table>
+          <thead><tr><th></th><th>Bitcoin (PoW)</th><th>Ethereum (PoS)</th></tr></thead>
+          <tbody>
+            <tr><td>Quién participa</td><td>mineros, pesan por cómputo</td><td><b>validadores</b>, pesan por stake depositado</td></tr>
+            <tr><td>Quién propone el bloque</td><td>el primero que encuentra el nonce</td><td>un validador <b>sorteado</b> por slot (más stake, más chance)</td></tr>
+            <tr><td>Cómo se apoya un bloque</td><td>minando encima</td><td><b>attestations</b>: votos firmados</td></tr>
+            <tr><td>Costo de hacer trampa</td><td>electricidad gastada</td><td><b>slashing</b>: pierde el stake</td></tr>
+            <tr><td>Elegir la punta de la cadena</td><td>más trabajo acumulado</td><td><b>LMD-GHOST</b></td></tr>
+            <tr><td>Finalidad</td><td>probabilística (esperar confirmaciones)</td><td><b>explícita</b> con Casper FFG, en ~2 épocas (~13 min)</td></tr>
+          </tbody>
+        </table>
+        <figure class="diag" id="fig-pos-tiempo">
+          <svg viewBox="0 0 560 164" role="img" aria-label="Dos épocas de 32 slots de 12 segundos. En cada slot hay un proposer, marcado P; el primer slot de cada época es el checkpoint.">
+              <text x="140" y="18" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">época 10 (32 slots = 6,4 min)</text>
+              <rect x="14" y="30" width="26" height="34" rx="3" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="27" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="44" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="57" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="74" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="87" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="104" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="117" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="134" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="147" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="164" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="177" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="194" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="207" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="238" y="52" font-size="14" fill="var(--linea)" text-anchor="middle">…</text>
+              <rect x="254" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="267" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="27" y="80" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">checkpoint</text>
+              <text x="418" y="18" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">época 11 (32 slots = 6,4 min)</text>
+              <rect x="292" y="30" width="26" height="34" rx="3" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="305" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="322" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="335" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="352" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="365" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="382" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="395" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="412" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="425" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="442" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="455" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="472" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="485" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="516" y="52" font-size="14" fill="var(--linea)" text-anchor="middle">…</text>
+              <rect x="532" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="545" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="305" y="80" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">checkpoint</text>
+              <path d="M45 92 V100 H70 V92" fill="none" stroke="var(--linea)"/>
+              <text x="57" y="114" font-size="9.5" fill="var(--linea)" text-anchor="middle">12 s</text>
+              <text x="280" y="138" font-size="10.5" fill="currentColor" text-anchor="middle">Cada slot: un proposer sorteado (más stake, más chance) propone el bloque</text>
+              <text x="280" y="154" font-size="10.5" fill="currentColor" text-anchor="middle">y un comité de validadores lo vota con attestations (votos firmados).</text>
+          </svg>
+          <figcaption>En PoS el tiempo está dividido de antemano: no hay carrera por el nonce. El sorteo pondera por stake, así que crear identidades sin capital no sirve.</figcaption>
+        </figure>
+        <h3 id="e42-el-problema-nuevo-votar-no-cuesta">El problema nuevo: votar no cuesta</h3>
+        <figure class="diag" id="fig-pos-slashing">
+          <svg viewBox="0 0 560 170" role="img" aria-label="El validador V firma que en el slot 7 el bloque es A y también firma que es B. Cualquiera puede presentar las dos firmas como prueba, y V pierde parte de su stake.">
+              <rect x="10" y="58" width="70" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="45" y="83" font-size="13" fill="currentColor" text-anchor="middle" font-weight="700">V</text>
+              <rect x="110" y="22" width="190" height="36" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+              <text x="205" y="37" font-size="9.5" fill="var(--linea)" text-anchor="middle">firmado por V:</text>
+              <text x="205" y="51" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">"en el slot 7, el bloque es A"</text>
+              <path d="M80 78 L106 44" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M101.5 43.8 L109 40 L107.3 48.3 Z" fill="var(--linea)"/>
+              <path d="M300 40 L335 74" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M336.1 70.0 L339 78 L330.9 75.3 Z" fill="var(--acc4)"/>
+              <rect x="110" y="100" width="190" height="36" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+              <text x="205" y="115" font-size="9.5" fill="var(--linea)" text-anchor="middle">firmado por V:</text>
+              <text x="205" y="129" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">"en el slot 7, el bloque es B"</text>
+              <path d="M80 78 L106 114" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M107.5 109.7 L109 118 L101.6 114.0 Z" fill="var(--linea)"/>
+              <path d="M300 118 L335 82" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M331.0 80.9 L339 78 L336.3 86.1 Z" fill="var(--acc4)"/>
+              <rect x="340" y="52" width="210" height="52" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="445" y="73" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">las dos firmas = prueba</text>
+              <text x="445" y="90" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">slashing: V pierde stake</text>
+              <text x="280" y="160" font-size="10.5" fill="currentColor" text-anchor="middle">En PoW apoyar dos ramas divide tu cómputo (cuesta). En PoS firmar dos veces es gratis: por eso se castiga.</text>
+          </svg>
+          <figcaption>Es el problema <em>nothing at stake</em>. Lo que se castiga es lo demostrable (dos firmas contradictorias); estar offline no se castiga con slashing, sólo pierde recompensas.</figcaption>
+        </figure>
+        <h3 id="e42-elegir-la-punta-lmd-ghost">Elegir la punta: LMD-GHOST</h3>
+        <p>Desde un ancla, en cada bifurcación se elige el hijo cuyo subárbol junta más peso, contando sólo el <b>último</b> voto de cada validador (<em>Latest Message Driven</em>).</p>
         <figure class="diag" id="fig-pos-ghost">
           <svg viewBox="0 0 560 212" role="img" aria-label="Árbol de bloques: A tiene hijos B y C. B tiene hijos D con 3 votos y E con 2; C tiene a F y luego G con 4 votos. El subárbol de B pesa 5 y el de C pesa 4, así que LMD-GHOST elige B y después D. La cadena más larga elegiría G.">
               <path d="M128 55 L66 102" stroke="var(--acc)" stroke-width="1.8" fill="none"/><path d="M71.0 103.2 L62 105 L66.2 96.8 Z" fill="var(--acc)"/>
@@ -44,6 +119,8 @@
           </svg>
           <figcaption>Los votos son la última attestation de cada validador. GHOST no cuenta largo sino peso: el subárbol de B suma 3 + 2 = 5 contra 4 de C.</figcaption>
         </figure>
+        <h3 id="e42-finalizar-casper-ffg">Finalizar: Casper FFG</h3>
+        <p>Los validadores votan "de checkpoint <em>source</em> a checkpoint <em>target</em>". Con ≥ 2/3 del stake, el target queda <b>justificado</b>; con dos justificados seguidos, el primero queda <b>finalizado</b> (y todo lo anterior). Gasper = LMD-GHOST + Casper FFG.</p>
         <figure class="diag" id="fig-pos-ffg">
           <svg viewBox="0 0 560 246" role="img" aria-label="Arriba: checkpoints C0 a C3 separados por épocas de 32 slots; C0 y C1 finalizados, C2 justificado, C3 propuesto, con dos tercios votando de C1 a C2. Abajo: dos quórums de dos tercios del stake se solapan en al menos un tercio.">
               <rect x="10" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
@@ -79,6 +156,11 @@
           </svg>
           <figcaption>Casper FFG. Es la misma intersección de quórums que en Raft, pero con 2/3: si dos quórums finalizaran cosas incompatibles, el tercio que está en los dos votó dos veces y pierde su stake.</figcaption>
         </figure>
+        <ul>
+    <li><b>Si vota menos de 2/3</b> (p. ej. 40% offline): la cadena sigue creciendo pero no se finaliza. El <em>inactivity leak</em> va reduciendo el stake de los ausentes hasta que los presentes vuelven a ser 2/3.</li>
+    <li><b>Weak subjectivity:</b> un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable, porque validadores que ya retiraron su stake podrían firmar una historia alternativa sin riesgo.</li>
+        </ul>
+        <h3 id="e42-smart-contracts">Smart contracts</h3>
         <table>
           <thead><tr><th></th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr></thead>
           <tbody>

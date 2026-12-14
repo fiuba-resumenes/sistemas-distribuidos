@@ -5169,8 +5169,8 @@ TransactWriteItems([
 
         <p>Caso del paper de <b>MillWheel</b> (Google, 2013): Zeitgeist, contar búsquedas por palabra y por minuto en tiempo real para detectar picos. Características: datasets enormes generados por usuarios, asociados a tiempo real, <b>unbounded</b> (no terminan nunca), <b>desordenados</b> y a veces heterogéneos. Se quiere: tiempo real, replay (si la fuente lo permite, p. ej. Kafka), y que sea distribuido (escalable y tolerante a fallas).</p>
         <ul class="study-list">
-    <li><b>Micro-batching</b> (Spark Streaming): partir el stream en lotes chicos por tiempo de llegada. Problema: ¿qué hacer con un evento de 8:05 que llega cuando ese lote ya se procesó?</li>
-    <li><b>Problemas fáciles (por elemento):</b> filtros y transformaciones (map), incluido <em>enriquecer</em> con datos de una base (join stream-tabla; el desafío es la performance: agrupar consultas).</li>
+    <li><b>Micro-batching</b> (Spark Streaming clásico): partir el stream en lotes chicos por tiempo de <em>llegada</em>. El evento atrasado sí se procesa, pero <b>en el lote equivocado</b> (ver abajo).</li>
+    <li><b>Problemas fáciles (por elemento):</b> filtros y transformaciones (map), incluido <em>enriquecer</em> con datos de una base (join stream-tabla). El único desafío es de performance, en el enriquecimiento (tabla de abajo).</li>
     <li><b>Problemas difíciles:</b> <b>agregados temporales</b> (group by ventana: clics por segundo) y <b>join stream-stream</b> (búsquedas con clics por sesión para el click-through rate: hay que esperar eventos de ambos lados, que pueden no llegar nunca o llegar desordenados).</li>
         </ul>
         
@@ -5238,6 +5238,26 @@ TransactWriteItems([
           <figcaption>Cada línea une cuándo ocurrió un evento (arriba) con cuándo llegó (abajo); las que se cruzan llegaron desordenadas. Las dos rojas son de la ventana 8:00 a 8:05, pero un micro-batch por llegada las cuenta en el lote 2. La pregunta es <b>cuándo cerrar la ventana</b>.</figcaption>
         </figure>
         <div class="callout warning"><b>El problema: out-of-order.</b> Los eventos llegan desordenados y con atraso respecto de su event time (red, colas, un celular que se reconecta). Con batch no importa (se procesa todo el día al final). En streaming hay que decidir <b>cuándo cerrar una ventana</b>: ¿ya llegó el último evento de 8:00-8:05? Los atrasados que llegan después se ignoran o se emite una corrección.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Un evento de 8:04 llega a las 8:06</th><th>Ventana 8:00 a 8:05</th><th>Ventana 8:05 a 8:10</th></tr></thead>
+          <tbody>
+            <tr><td>Lo correcto</td><td>100</td><td>80</td></tr>
+            <tr><td>Micro-batching por llegada</td><td><b>99</b> (ya se emitió)</td><td><b>81</b></td></tr>
+          </tbody>
+        </table></div>
+        <ul class="study-list">
+    <li><b>Se equivocan las dos ventanas</b>, y la primera ya se publicó (alguien pudo reaccionar a ese 99).</li>
+    <li><b>Corregir después</b> exige guardar el estado de las ventanas viejas (¿cuánto tiempo?), emitir correcciones que el consumidor sepa aplicar, y aun así el resultado depende de cómo llegaron los datos: un replay da otro resultado.</li>
+    <li><b>¿Y esperar un margen fijo antes de cerrar?</b> Es la idea 1 de los watermarks (§39): sirve para dashboards, pero suma esa latencia siempre, ocupa memoria y no cubre una fuente <em>entera</em> atrasada (se cierra la ventana sin un tercio de los datos).</li>
+        </ul>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Join stream-tabla: 100.000 eventos/s × 1 query = 100.000 queries/s a la base</th><th>Idea</th></tr></thead>
+          <tbody>
+            <tr><td><b>Agrupar consultas</b></td><td>juntar 500 eventos y hacer un solo <code>SELECT … WHERE id IN (…)</code></td></tr>
+            <tr><td><b>Caché local</b></td><td>las mismas claves se repiten: hit ratio alto (§32)</td></tr>
+            <tr><td><b>Traer la tabla como stream</b></td><td>leerla con CDC (§10) y guardar una copia local, particionada por la misma clave que el stream: el join no sale a la red</td></tr>
+          </tbody>
+        </table></div>
         <div class="callout exam">
             <p><b>Finales 15/07/2026 y 31/07/2026, Event time vs processing time</b></p>
             <p><b>Respuesta:</b> <b>Event time</b>: cuándo ocurrió el evento en la fuente (va en el mensaje). <b>Processing time</b>: cuándo lo procesa el sistema. Difieren por latencias variables, colas, caídas y reconexiones, y los eventos llegan desordenados. Distinguirlos permite <b>agregar por ventanas de event time</b> con resultados correctos y deterministas (iguales aunque los datos lleguen tarde o se reprocesen con replay), y razonar sobre la completitud: con el <b>watermark</b> (un punto en event time) se decide cuándo una ventana está completa, cuánto atraso tiene cada etapa y qué hacer con los eventos tardíos.</p>
@@ -5245,7 +5265,7 @@ TransactWriteItems([
 
     </section>
 
-    <section class="chapter" id="e39" data-title="watermarks">
+    <section class="chapter" id="e39" data-title="watermarks watermark cada computo">
       <div class="chapter-head">
         <div class="chapter-number">39</div>
         <div><h2>Watermarks</h2></div>
@@ -5309,8 +5329,53 @@ TransactWriteItems([
           <figcaption>Cada barra es hasta dónde una partición garantiza que ya no llega nada más viejo. Sólo el mínimo vale para todas a la vez.</figcaption>
         </figure>
         <div class="callout danger"><b>Por qué el mínimo y no el máximo:</b> cada partición es monótona, así que en <em>esa</em> partición no llegará nada anterior a su último timestamp. Pero la partición más lenta todavía puede traer eventos viejos. Si el watermark global fuera el <b>máximo</b>, se cerrarían ventanas para las que la partición lenta todavía tiene eventos pendientes: se perderían o llegarían tarde (resultados incorrectos). El <b>mínimo</b> es el único valor que vale para todas a la vez (el de la fuente más lenta).</div>
+        <h3 id="e39-watermark-de-cada-computo">Watermark de cada cómputo</h3>
+        <p>Un programa de streaming es un <b>grafo de cómputos</b> (etapas, u operadores): ingesta, contar, detectar picos… Cada cómputo tiene <b>su propio</b> watermark, porque cada uno va por un lugar distinto del procesamiento.</p>
+        <figure class="diag" id="fig-wm-pipeline">
+          <svg viewBox="0 0 560 204" role="img" aria-label="Pipeline de tres cómputos. Ingesta tiene watermark 8:10, informado por la fuente. Contar tiene en su cola récords de 8:07 y 8:09, así que su watermark es el mínimo entre 8:07 y 8:10, o sea 8:07. Detectar tiene en cola 8:05 y 8:08, y su watermark es el mínimo entre 8:05 y 8:07, o sea 8:05.">
+              <rect x="14" y="30" width="150" height="74" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="89" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Ingesta</text>
+              <text x="89" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">fuente</text>
+              <text x="89" y="88" font-size="9.5" fill="var(--linea)" text-anchor="middle">"te mandé todo hasta 8:10"</text>
+              <text x="89" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">W = 8:10</text>
+              <text x="89" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">lo informa la fuente</text>
+              <rect x="204" y="30" width="150" height="74" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="279" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Contar</text>
+              <text x="279" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">(palabra, minuto)</text>
+              <text x="214" y="85" font-size="9.5" fill="var(--linea)" text-anchor="start">cola:</text>
+              <rect x="248" y="72" width="42" height="20" rx="3" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="269" y="86" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">8:07</text>
+              <rect x="294" y="72" width="42" height="20" rx="3" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="315" y="86" font-size="10" fill="currentColor" text-anchor="middle">8:09</text>
+              <text x="279" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">mín(8:07, 8:10) = 8:07</text>
+              <text x="279" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">la frena su cola</text>
+              <path d="M178 67 L198 67" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M195.1 63.2 L203 67 L195.1 70.8 Z" fill="var(--linea)"/>
+              <rect x="394" y="30" width="150" height="74" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="469" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Detectar</text>
+              <text x="469" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">picos</text>
+              <text x="404" y="85" font-size="9.5" fill="var(--linea)" text-anchor="start">cola:</text>
+              <rect x="438" y="72" width="42" height="20" rx="3" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="459" y="86" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">8:05</text>
+              <rect x="484" y="72" width="42" height="20" rx="3" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="505" y="86" font-size="10" fill="currentColor" text-anchor="middle">8:08</text>
+              <text x="469" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">mín(8:05, 8:07) = 8:05</text>
+              <text x="469" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">la frena su cola</text>
+              <path d="M368 67 L388 67" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M385.1 63.2 L393 67 L385.1 70.8 Z" fill="var(--linea)"/>
+              <text x="280" y="172" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">W(cómputo) = mín( lo más viejo de su cola, W de quien le manda datos )</text>
+              <text x="280" y="194" font-size="10.5" fill="var(--acc)" text-anchor="middle">Contar ya cerró la ventana 8:00 a 8:05 (su W pasó 8:05); Detectar todavía no puede cerrar la suya.</text>
+          </svg>
+          <figcaption>Cada etapa tiene su watermark, y bajando por el pipeline sólo puede quedarse igual o atrasarse. Si la cola de una etapa está vacía, su watermark es directamente el de la etapa anterior.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Situación de A</th><th>Qué la frena</th><th>W(A)</th></tr></thead>
+          <tbody>
+            <tr><td>Tiene en cola algo más viejo que el W de arriba</td><td>su propio trabajo (está atrasada)</td><td>lo más viejo de su cola</td></tr>
+            <tr><td>Su cola es más nueva que el W de arriba</td><td>lo que todavía le puede llegar</td><td>el W de arriba</td></tr>
+            <tr><td>Cola vacía</td><td>sólo la etapa anterior</td><td>el W de arriba</td></tr>
+          </tbody>
+        </table></div>
+        <p>Que la fuente diga 8:03 significa "<b>te mandé</b> todo hasta 8:03"; el W de A, "<b>procesé</b> todo hasta 8:03". Si A anunciara 8:03 con un récord de 8:01 en la cola, la etapa siguiente cerraría una ventana y después le llegaría ese récord: un evento tardío generado dentro del pipeline.</p>
         <ul class="study-list">
-    <li><b>Propagación por el grafo:</b> el watermark de un cómputo es el mínimo entre su trabajo pendiente más viejo y los watermarks de sus fuentes → W(A) ≥ W(B) ≥ W(C) a lo largo del pipeline; cada etapa le suma su atraso.</li>
     <li><b>Autoridad de watermarks:</b> en MillWheel, los nodos reportan su watermark por rango de claves a un servicio central, que calcula el mínimo por cómputo y se lo informa a los suscriptos (Flink, en cambio, lo manda junto con los datos).</li>
     <li><b>Métrica:</b> el atraso del watermark de cada etapa respecto del tiempo real muestra qué etapa es lenta.</li>
         </ul>
@@ -5326,17 +5391,155 @@ TransactWriteItems([
 
     </section>
 
-    <section class="chapter" id="e40" data-title="millwheel modelo escalado exactly once effectively">
+    <section class="chapter" id="e40" data-title="millwheel modelo escalado exactly once arquitectura effectively">
       <div class="chapter-head">
         <div class="chapter-number">40</div>
         <div><h2>MillWheel: modelo, escalado y exactly-once</h2></div>
       </div>
 
+        <p><b>Qué es:</b> un <em>framework</em> de Google (Akidau et al., 2013) para escribir programas que procesan streams sin fin, distribuidos y tolerantes a fallas. Es a los streams lo que MapReduce a los archivos: el programador escribe sólo la lógica de cada etapa y el sistema se ocupa de repartir, guardar estado, reintentar, deduplicar y llevar los watermarks. El caso del paper es <b>Zeitgeist</b>: contar búsquedas por palabra y por minuto para detectar picos (algo pasó con "gato").</p>
+        <figure class="diag" id="fig-mw-modelo">
+          <svg viewBox="0 0 560 218" role="img" aria-label="Pipeline de Zeitgeist en MillWheel: el stream de búsquedas entra al cómputo Contar, que cuenta por palabra y ventana; sus resultados van al cómputo Detectar picos, que emite alertas. En cada cómputo el usuario escribe ProcessRecord y ProcessTimer, y cada uno guarda su estado en un almacenamiento persistente.">
+              <text x="48" y="70" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">búsquedas</text>
+              <text x="48" y="85" font-size="10" fill="var(--linea)" text-anchor="middle">(stream)</text>
+              <rect x="120" y="44" width="150" height="56" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="195" y="66" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Contar</text>
+              <text x="195" y="82" font-size="9.5" fill="var(--linea)" text-anchor="middle">por palabra y ventana</text>
+              <text x="195" y="120" font-size="9.5" fill="var(--linea)" text-anchor="middle">el usuario escribe:</text>
+              <text x="195" y="134" font-size="10" fill="var(--acc)" text-anchor="middle" font-weight="700">ProcessRecord + ProcessTimer</text>
+              <path d="M140 160 v20 a 55 8 0 0 0 110 0 v-20" fill="var(--grid)" fill-opacity="0.4" stroke="var(--linea)"/>
+              <ellipse cx="195" cy="160" rx="55" ry="8" fill="var(--grid)" fill-opacity="0.6" stroke="var(--linea)"/>
+              <text x="195" y="178" font-size="9.5" fill="currentColor" text-anchor="middle">estado: contadores</text>
+              <line x1="195" y1="140" x2="195" y2="151" stroke="var(--linea)" stroke-width="1" stroke-dasharray="4 4"/>
+              <rect x="330" y="44" width="150" height="56" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="405" y="66" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Detectar picos</text>
+              <text x="405" y="82" font-size="9.5" fill="var(--linea)" text-anchor="middle">compara con lo normal</text>
+              <text x="405" y="120" font-size="9.5" fill="var(--linea)" text-anchor="middle">el usuario escribe:</text>
+              <text x="405" y="134" font-size="10" fill="var(--acc)" text-anchor="middle" font-weight="700">ProcessRecord + ProcessTimer</text>
+              <path d="M350 160 v20 a 55 8 0 0 0 110 0 v-20" fill="var(--grid)" fill-opacity="0.4" stroke="var(--linea)"/>
+              <ellipse cx="405" cy="160" rx="55" ry="8" fill="var(--grid)" fill-opacity="0.6" stroke="var(--linea)"/>
+              <text x="405" y="178" font-size="9.5" fill="currentColor" text-anchor="middle">estado: historial</text>
+              <line x1="405" y1="140" x2="405" y2="151" stroke="var(--linea)" stroke-width="1" stroke-dasharray="4 4"/>
+              <path d="M88 72 L114 72" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M111.2 68.2 L119 72 L111.2 75.8 Z" fill="var(--linea)"/>
+              <path d="M270 72 L324 72" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M321.2 68.2 L329 72 L321.2 75.8 Z" fill="var(--linea)"/>
+              <path d="M480 72 L515 72" stroke="var(--linea)" stroke-width="1.4" fill="none"/><path d="M512.2 68.2 L520 72 L512.2 75.8 Z" fill="var(--linea)"/>
+              <text x="540" y="76" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">alertas</text>
+              <text x="104" y="32" font-size="9.5" fill="var(--linea)" text-anchor="middle">("gato", …, 8:02)</text>
+              <text x="300" y="32" font-size="9.5" fill="var(--linea)" text-anchor="middle">("gato", 8:00, 340)</text>
+              <text x="280" y="210" font-size="10" fill="currentColor" text-anchor="middle">Cada flecha es un stream de récords (clave, datos, timestamp); cada caja es un cómputo repartido en muchas máquinas.</text>
+          </svg>
+          <figcaption>Como en MapReduce, el programador escribe sólo la lógica de cada etapa. MillWheel reparte el trabajo, guarda el estado, reintenta, deduplica y lleva los watermarks.</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>El programador escribe</th><th>MillWheel la llama…</th><th>Típicamente hace</th></tr></thead>
+          <tbody>
+            <tr><td><code>ProcessRecord(récord)</code></td><td>con <b>cada récord</b> que llega al cómputo</td><td>actualizar el estado de esa clave y poner un timer</td></tr>
+            <tr><td><code>ProcessTimer(timer)</code></td><td>cuando el <b>watermark</b> pasa la hora del timer</td><td>emitir el resultado de la ventana y borrar su estado</td></tr>
+          </tbody>
+        </table></div>
+        <p>Desde adentro puede usar lo que da el sistema: <code>SetTimer</code>, <code>ProduceRecord</code> (mandar al cómputo siguiente) y el <b>estado persistente por clave</b>, que no son variables en memoria. Todo récord es <b>(clave, datos, timestamp)</b>.</p>
+        <figure class="diag" id="fig-mw-record">
+          <svg viewBox="0 0 560 226" role="img" aria-label="En el cómputo Contar, para la clave gato: llegan récords de 8:02, 8:04 y 8:01 y por cada uno MillWheel llama a ProcessRecord, que sube el contador de la ventana 8:00 a 1, 2 y 3; el primero también pone un timer para las 8:05. Cuando el watermark pasa 8:05, MillWheel llama a ProcessTimer, que emite gato, 8:00, 3.">
+              <text x="70" y="18" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">llega</text>
+              <text x="250" y="18" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">MillWheel llama a</text>
+              <text x="470" y="18" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">estado de "gato", ventana 8:00</text>
+              <rect x="20" y="32" width="100" height="26" rx="4" fill="var(--linea)" fill-opacity="0.15" stroke="var(--linea)"/>
+              <text x="70" y="49" font-size="10.5" fill="currentColor" text-anchor="middle">récord 8:02</text>
+              <path d="M120 45 L174 45" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M171.4 41.3 L179 45 L171.4 48.7 Z" fill="var(--linea)"/>
+              <rect x="180" y="32" width="140" height="26" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="250" y="49" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">ProcessRecord</text>
+              <path d="M320 45 L414 45" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M411.4 41.3 L419 45 L411.4 48.7 Z" fill="var(--linea)"/>
+              <text x="370" y="40" font-size="9" fill="var(--linea)" text-anchor="middle">+ SetTimer(8:05)</text>
+              <rect x="420" y="32" width="100" height="26" rx="4" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="470" y="49" font-size="10.5" fill="currentColor" text-anchor="middle">contador = 1</text>
+              <rect x="20" y="72" width="100" height="26" rx="4" fill="var(--linea)" fill-opacity="0.15" stroke="var(--linea)"/>
+              <text x="70" y="89" font-size="10.5" fill="currentColor" text-anchor="middle">récord 8:04</text>
+              <path d="M120 85 L174 85" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M171.4 81.3 L179 85 L171.4 88.7 Z" fill="var(--linea)"/>
+              <rect x="180" y="72" width="140" height="26" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="250" y="89" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">ProcessRecord</text>
+              <path d="M320 85 L414 85" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M411.4 81.3 L419 85 L411.4 88.7 Z" fill="var(--linea)"/>
+              <text x="370" y="80" font-size="9" fill="var(--linea)" text-anchor="middle"></text>
+              <rect x="420" y="72" width="100" height="26" rx="4" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="470" y="89" font-size="10.5" fill="currentColor" text-anchor="middle">contador = 2</text>
+              <rect x="20" y="112" width="100" height="26" rx="4" fill="var(--linea)" fill-opacity="0.15" stroke="var(--linea)"/>
+              <text x="70" y="129" font-size="10.5" fill="currentColor" text-anchor="middle">récord 8:01</text>
+              <path d="M120 125 L174 125" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M171.4 121.3 L179 125 L171.4 128.7 Z" fill="var(--linea)"/>
+              <rect x="180" y="112" width="140" height="26" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="250" y="129" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">ProcessRecord</text>
+              <path d="M320 125 L414 125" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M411.4 121.3 L419 125 L411.4 128.7 Z" fill="var(--linea)"/>
+              <text x="370" y="120" font-size="9" fill="var(--linea)" text-anchor="middle">(desordenado: da igual)</text>
+              <rect x="420" y="112" width="100" height="26" rx="4" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="470" y="129" font-size="10.5" fill="currentColor" text-anchor="middle">contador = 3</text>
+              <rect x="20" y="158" width="100" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.15" stroke="var(--acc4)"/>
+              <text x="70" y="175" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">watermark 8:05</text>
+              <path d="M120 171 L174 171" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M171.3 167.3 L179 171 L171.3 174.7 Z" fill="var(--acc4)"/>
+              <rect x="180" y="158" width="140" height="26" rx="4" fill="var(--acc4)" fill-opacity="0.15" stroke="var(--acc4)"/>
+              <text x="250" y="175" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">ProcessTimer(8:05)</text>
+              <path d="M320 171 L414 171" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M411.3 167.3 L419 171 L411.3 174.7 Z" fill="var(--acc4)"/>
+              <rect x="420" y="158" width="130" height="26" rx="4" fill="var(--acc)" fill-opacity="0.3" stroke="var(--acc)"/>
+              <text x="485" y="175" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">emite (gato, 8:00, 3)</text>
+              <text x="280" y="218" font-size="10.5" fill="var(--linea)" text-anchor="middle">ProduceRecord manda el resultado al cómputo siguiente; el contador de esa ventana se borra.</text>
+          </svg>
+          <figcaption>ProcessRecord se llama con <b>cada récord</b> que llega; ProcessTimer, cuando el <b>watermark</b> pasa la hora de un timer. El orden en que llegan los récords no importa: se acumulan en la ventana de su event time.</figcaption>
+        </figure>
+        <pre><code>ProcessRecord(r):                  // r = ("gato", búsqueda, 8:02)
+  v = ventana(r.timestamp)         // 8:00 a 8:05
+  estado[v] += 1                   // estado de la clave "gato"
+  SetTimer(fin(v))                 // avisame cuando el watermark pase 8:05
+
+ProcessTimer(t):
+  ProduceRecord(("gato", inicio(t), estado[inicio(t)]))
+  borrar estado[inicio(t)]</code></pre>
+        <h3 id="e40-arquitectura">Arquitectura</h3>
+        <figure class="diag" id="fig-mw-arq">
+          <svg viewBox="0 0 560 262" role="img" aria-label="Arquitectura de MillWheel. Un master replicado asigna a cada worker un rango de claves de un cómputo con un lease: W1 a W3 cuentan las claves a a h, i a q y r a z; W4 y W5 detectan picos para a a m y n a z. Los récords pasan de Contar a Detectar por RPC al worker de su clave. Todos guardan estado en Bigtable o Spanner y reportan su trabajo pendiente a la autoridad de watermarks.">
+              <rect x="110" y="8" width="190" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="205" y="25" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Master (replicado)</text>
+              <text x="205" y="40" font-size="9.5" fill="var(--linea)" text-anchor="middle">asigna rangos de claves</text>
+              <rect x="370" y="8" width="180" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="460" y="25" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Autoridad de watermarks</text>
+              <text x="460" y="40" font-size="9.5" fill="var(--linea)" text-anchor="middle">calcula el mínimo</text>
+              <text x="30" y="78" font-size="11" fill="var(--linea)" text-anchor="start" font-weight="700">Contar</text>
+              <text x="395" y="78" font-size="11" fill="var(--linea)" text-anchor="middle" font-weight="700">Detectar</text>
+              <rect x="30" y="88" width="130" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="95" y="108" font-size="10.5" fill="currentColor" text-anchor="middle">W1: claves a a h</text>
+              <rect x="30" y="130" width="130" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="95" y="150" font-size="10.5" fill="currentColor" text-anchor="middle">W2: claves i a q</text>
+              <rect x="30" y="172" width="130" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="95" y="192" font-size="10.5" fill="currentColor" text-anchor="middle">W3: claves r a z</text>
+              <rect x="330" y="108" width="130" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="395" y="128" font-size="10.5" fill="currentColor" text-anchor="middle">W4: claves a a m</text>
+              <rect x="330" y="152" width="130" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="395" y="172" font-size="10.5" fill="currentColor" text-anchor="middle">W5: claves n a z</text>
+              <path d="M160 104 L324 123" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M322.2 119.7 L329 124 L321.4 126.6 Z" fill="var(--linea)"/>
+              <path d="M160 104 L324 166" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M323.4 162.1 L329 168 L321.0 168.7 Z" fill="var(--linea)"/>
+              <path d="M160 146 L324 125" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M321.3 121.5 L329 124 L322.2 128.4 Z" fill="var(--linea)"/>
+              <path d="M160 146 L324 167" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M322.2 163.6 L329 168 L321.3 170.5 Z" fill="var(--linea)"/>
+              <path d="M160 188 L324 126" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M321.0 123.3 L329 124 L323.4 129.9 Z" fill="var(--linea)"/>
+              <path d="M160 188 L324 169" stroke="var(--linea)" stroke-width="0.9" fill="none"/><path d="M321.4 165.4 L329 168 L322.2 172.3 Z" fill="var(--linea)"/>
+              <text x="245" y="100" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">RPC: cada récord va al</text>
+              <text x="245" y="112" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">worker de su clave</text>
+              <path d="M150 48 L95 87 M205 48 L395 107" fill="none" stroke="var(--acc)" stroke-dasharray="4 3"/>
+              <text x="118" y="64" font-size="9.5" fill="var(--acc)" text-anchor="middle">lease</text>
+              <path d="M460 48 L460 107" fill="none" stroke="var(--linea)" stroke-dasharray="4 3"/>
+              <text x="466" y="80" font-size="9" fill="var(--linea)" text-anchor="start">reportan lo</text>
+              <text x="466" y="91" font-size="9" fill="var(--linea)" text-anchor="start">más viejo</text>
+              <rect x="30" y="226" width="430" height="28" rx="6" fill="var(--grid)" fill-opacity="0.16" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="245" y="244" font-size="10.5" fill="currentColor" text-anchor="middle">Bigtable / Spanner: estado + producciones + ids procesados</text>
+              <path d="M95 205 L95 220" stroke="var(--linea)" stroke-width="1" fill="none" stroke-dasharray="4 3"/><path d="M98.6 217.6 L95 225 L91.4 217.6 Z" fill="var(--linea)"/>
+              <path d="M395 185 L395 220" stroke="var(--linea)" stroke-width="1" fill="none" stroke-dasharray="4 3"/><path d="M398.6 217.6 L395 225 L391.4 217.6 Z" fill="var(--linea)"/>
+              <text x="510" y="200" font-size="9.5" fill="var(--acc4)" text-anchor="middle">si un worker</text>
+              <text x="510" y="212" font-size="9.5" fill="var(--acc4)" text-anchor="middle">se cae, el master</text>
+              <text x="510" y="224" font-size="9.5" fill="var(--acc4)" text-anchor="middle">le da su rango</text>
+              <text x="510" y="236" font-size="9.5" fill="var(--acc4)" text-anchor="middle">a otro (epoch + 1)</text>
+          </svg>
+          <figcaption>Cada cómputo se parte por <b>rangos de claves</b> (por eso la clave es obligatoria): todo lo de "gato" cae en el mismo worker, que tiene su contador. El estado no vive en memoria sino en Bigtable o Spanner, así que si un worker muere otro sigue con su rango.</figcaption>
+        </figure>
         <ul class="study-list">
-    <li><b>Modelo (como MapReduce para streams):</b> un DAG de <em>cómputos</em> unidos por streams. El usuario implementa <code>ProcessRecord(record)</code> (por cada evento: actualiza estado y pone un timer) y <code>ProcessTimer(timer)</code> (se llama cuando el watermark pasa el tiempo del timer: emite la ventana). El sistema da <code>SetTimer</code>, <code>ProduceRecord</code> y <code>MutablePersistentState</code> (estado guardado en Bigtable/Spanner, nada de variables globales).</li>
-    <li><b>Récord = (key, data, timestamp).</b> La key es obligatoria: el sistema particiona cada cómputo por <b>rangos de claves</b> (no hash mod N, porque los rangos se reparten y dividen dinámicamente) y hace el shuffle por RPC entre etapas.</li>
-    <li><b>Master replicado</b> asigna (cómputo, rango) a cada nodo con leases que se renuevan; si un nodo se satura o muere, reasigna o parte el rango.</li>
-    <li><b>Zombies y epoch:</b> un nodo viejo puede seguir vivo tras la reasignación; cada asignación incrementa un <em>epoch</em> y el store rechaza escrituras de estado con epoch viejo.</li>
+    <li><b>Rangos de claves, no hash mod N:</b> el master puede partir un rango caliente o moverlo a otro worker sin rehashear (la misma idea que DynamoDB, §25).</li>
+    <li><b>Master replicado con leases:</b> le da a cada worker un (cómputo, rango) por un tiempo; si el worker no renueva, el rango pasa a otro.</li>
+    <li><b>Zombies y epoch:</b> el worker viejo puede seguir vivo (estaba lento, no muerto). Cada reasignación incrementa un <em>epoch</em> y Bigtable rechaza escrituras con epoch viejo: el zombie no puede pisar el estado.</li>
+    <li><b>Autoridad de watermarks:</b> cada worker reporta lo más viejo que tiene pendiente en su rango; la autoridad calcula el mínimo por cómputo (§39).</li>
         </ul>
         <h3 id="e40-exactly-once-effectively-once">Exactly-once (effectively-once)</h3>
         <figure class="diag" id="fig-mw-exactly">
@@ -5385,7 +5588,7 @@ TransactWriteItems([
 
     </section>
 
-    <section class="chapter" id="e41" data-title="blockchain consenso bizantino proof work bitcoin">
+    <section class="chapter" id="e41" data-title="blockchain consenso bizantino proof work bitcoin como decide orden forks confirmaciones">
       <div class="chapter-head">
         <div class="chapter-number">41</div>
         <div><h2>Blockchain: consenso bizantino y Proof of Work</h2></div>
@@ -5439,7 +5642,96 @@ TransactWriteItems([
           <figcaption>La firma digital resuelve la autoría pero no el double spend: los dos pagos son auténticos. Lo que falta es que todos acuerden el mismo orden, y eso es consenso.</figcaption>
         </figure>
         <div class="callout"><b>Qué se le pide al consenso (propiedades):</b> <em>safety</em>, que los nodos honestos nunca consoliden historias incompatibles; <em>liveness</em>, que sigan decidiendo; <em>validez</em>, que lo decidido sean transacciones válidas (bien firmadas, con saldo). Se cumplen mientras la proporción de deshonestos (o de su cómputo o stake) esté por debajo de un umbral.</div>
-        <h3 id="e41-bitcoin-proof-of-work">Bitcoin: Proof of Work</h3>
+        <h3 id="e41-bitcoin-como-se-decide-el-orden-proof-of">Bitcoin: cómo se decide el orden (Proof of Work)</h3>
+        <p>En vez de votar (que con identidades gratis no sirve), el que <b>propone el próximo bloque</b> es el ganador de una lotería que cuesta cómputo. La cadena de bloques <b>es</b> el orden acordado.</p>
+        <figure class="diag" id="fig-bc-flujo">
+          <svg viewBox="0 0 560 154" role="img" aria-label="Cinco pasos: Alice firma y difunde el pago, los mineros arman un bloque con transacciones y el hash del anterior, buscan el nonce, el primero que lo encuentra difunde el bloque y cobra la recompensa, y los demás lo verifican con un hash y empiezan a minar encima. El ciclo se repite cada diez minutos.">
+              <circle cx="58" cy="18" r="8" fill="none" stroke="currentColor"/><text x="58" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">1</text>
+              <rect x="8" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="58" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Alice firma</text>
+              <text x="58" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">y difunde</text>
+              <text x="58" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">el pago va a</text>
+              <text x="58" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">la mempool</text>
+              <circle cx="168" cy="18" r="8" fill="none" stroke="currentColor"/><text x="168" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">2</text>
+              <rect x="118" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="168" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Mineros arman</text>
+              <text x="168" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">un bloque</text>
+              <text x="168" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">txs + hash</text>
+              <text x="168" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">del anterior</text>
+              <path d="M108 57 L112 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M109.4 53.3 L117 57 L109.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="278" cy="18" r="8" fill="none" stroke="var(--acc)"/><text x="278" y="22" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">3</text>
+              <rect x="228" y="34" width="100" height="46" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="278" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Buscan</text>
+              <text x="278" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">el nonce</text>
+              <text x="278" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">lotería: cuesta</text>
+              <text x="278" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">mucho cómputo</text>
+              <path d="M218 57 L222 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M219.4 53.3 L227 57 L219.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="388" cy="18" r="8" fill="none" stroke="currentColor"/><text x="388" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">4</text>
+              <rect x="338" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="388" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">El primero</text>
+              <text x="388" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">lo difunde</text>
+              <text x="388" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">cobra subsidio</text>
+              <text x="388" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">+ fees</text>
+              <path d="M328 57 L332 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M329.4 53.3 L337 57 L329.4 60.7 Z" fill="var(--linea)"/>
+              <circle cx="498" cy="18" r="8" fill="none" stroke="currentColor"/><text x="498" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">5</text>
+              <rect x="448" y="34" width="100" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="498" y="53" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Los demás</text>
+              <text x="498" y="69" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">verifican</text>
+              <text x="498" y="98" font-size="9.5" fill="var(--linea)" text-anchor="middle">un hash: barato;</text>
+              <text x="498" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">minan encima</text>
+              <path d="M438 57 L442 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M439.4 53.3 L447 57 L439.4 60.7 Z" fill="var(--linea)"/>
+              <path d="M544 80 V130 H124 V84" fill="none" stroke="var(--acc)" stroke-width="1.3"/>
+              <path d="M120 90 L124 81 L128 90 Z" fill="var(--acc)"/>
+              <text x="333" y="146" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">y otra vez, un bloque cada ~10 min</text>
+          </svg>
+          <figcaption>Proof of Work no es una votación con mensajes: quien propone el próximo bloque es el que gana una lotería que cuesta cómputo. Minar encima de un bloque es la forma de aceptarlo.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-bc-pow">
+          <svg viewBox="0 0 560 192" role="img" aria-label="Minar es probar nonces: el hash del encabezado con nonce 0, 1, 2 y así sigue no cumple; recién con el nonce 83.121.554 el hash empieza con muchos ceros y queda por debajo del objetivo. Encontrarlo lleva billones de intentos; verificarlo, un solo hash.">
+              <rect x="10" y="30" width="170" height="50" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="95" y="50" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">encabezado del bloque</text>
+              <text x="95" y="66" font-size="9.5" fill="var(--linea)" text-anchor="middle">hash anterior + txs + nonce</text>
+              <path d="M180 55 L205 55" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M202.3 51.3 L210 55 L202.3 58.7 Z" fill="var(--linea)"/>
+              <text x="195" y="46" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">H</text>
+              <text x="222" y="22" font-size="10" fill="var(--linea)" text-anchor="start" font-weight="700">nonce</text>
+              <text x="318" y="22" font-size="10" fill="var(--linea)" text-anchor="start" font-weight="700">H(encabezado, nonce)</text>
+              <text x="520" y="22" font-size="10" fill="var(--linea)" text-anchor="end" font-weight="700">¿< objetivo?</text>
+              <rect x="214" y="30" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="45" font-size="10.5" fill="currentColor" text-anchor="start">0</text>
+              <text x="318" y="45" font-size="10.5" fill="currentColor" text-anchor="start">8f3a91c2e07b…</text>
+              <text x="518" y="45" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="56" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="71" font-size="10.5" fill="currentColor" text-anchor="start">1</text>
+              <text x="318" y="71" font-size="10.5" fill="currentColor" text-anchor="start">a71c0e5b93d4…</text>
+              <text x="518" y="71" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="82" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="97" font-size="10.5" fill="currentColor" text-anchor="start">2</text>
+              <text x="318" y="97" font-size="10.5" fill="currentColor" text-anchor="start">3be04d7a11f8…</text>
+              <text x="518" y="97" font-size="10.5" fill="var(--linea)" text-anchor="end">no</text>
+              <rect x="214" y="108" width="312" height="22" rx="3" fill="var(--grid)" fill-opacity="0.3"/>
+              <text x="222" y="123" font-size="10.5" fill="currentColor" text-anchor="start">⋮</text>
+              <text x="318" y="123" font-size="10.5" fill="currentColor" text-anchor="start">⋮</text>
+              <text x="518" y="123" font-size="10.5" fill="var(--linea)" text-anchor="end"></text>
+              <rect x="214" y="134" width="312" height="22" rx="3" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="222" y="149" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">83.121.554</text>
+              <text x="318" y="149" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">0000000c4e9a…</text>
+              <text x="518" y="149" font-size="10.5" fill="var(--acc)" text-anchor="end" font-weight="700">sí</text>
+              <text x="95" y="112" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">encontrarlo:</text>
+              <text x="95" y="127" font-size="10.5" fill="var(--acc4)" text-anchor="middle">billones de intentos</text>
+              <text x="95" y="150" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">verificarlo:</text>
+              <text x="95" y="165" font-size="10.5" fill="var(--acc)" text-anchor="middle">un solo hash</text>
+              <text x="370" y="182" font-size="10" fill="var(--linea)" text-anchor="middle">el objetivo se ajusta cada 2016 bloques para que salga uno cada ~10 min</text>
+          </svg>
+          <figcaption>Un hash no se puede predecir: la única forma de encontrar un nonce válido es probar. Por eso la chance de proponer el próximo bloque es proporcional al cómputo, y crear mil identidades no ayuda en nada (adiós Sybil).</figcaption>
+        </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Problema</th><th>Cómo lo resuelve Bitcoin</th></tr></thead>
+          <tbody>
+            <tr><td>2. Double spend</td><td>vale el pago que quedó primero en la cadena; el otro queda sin saldo y ningún nodo honesto lo acepta</td></tr>
+            <tr><td>3. Nodos que mienten</td><td>un bloque con firmas falsas o sin saldo se rechaza al verificarlo; reescribir la historia exige rehacer el trabajo (gráfico de abajo)</td></tr>
+            <tr><td>4. Sybil</td><td>la chance de proponer depende del cómputo, no de cuántas identidades tengas</td></tr>
+          </tbody>
+        </table></div>
         <figure class="diag" id="fig-bc-cadena">
           <svg viewBox="0 0 560 242" role="img" aria-label="Arriba, cuatro bloques encadenados: cada uno guarda el hash del anterior. Abajo, se cambia una transacción del bloque 2: su hash pasa a ser h2 prima, distinto de h2, y el bloque 3, que apunta a h2, deja de encadenar.">
               <text x="8" y="14" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Normal</text>
@@ -5495,14 +5787,34 @@ TransactWriteItems([
           </svg>
           <figcaption>Cada bloque incluye el hash del anterior. Cambiar un bloque cambia su hash y rompe la cadena desde ahí: el atacante tiene que rehacer el Proof of Work de todos los bloques siguientes y además alcanzar a la cadena honesta.</figcaption>
         </figure>
-        <ul class="study-list">
-    <li><b>Cadena de bloques:</b> los pagos se agrupan en bloques; cada bloque incluye el <b>hash del anterior</b> → cambiar un bloque cambia todos los siguientes (timestamp server encadenado).</li>
-    <li><b>Proof of Work (minería):</b> encontrar un <em>nonce</em> tal que H(encabezado ‖ nonce) &lt; objetivo (empiece con ciertos ceros). Probar es caro, verificar es barato. El "voto" de cada nodo es proporcional a su poder de cómputo. La dificultad se ajusta cada 2016 bloques para ~10 min por bloque.</li>
-    <li><b>Incentivos:</b> la transacción <em>coinbase</em> cobra subsidio (monedas nuevas) + fees, sólo si el bloque queda en la cadena aceptada.</li>
-    <li><b>Fork choice:</b> cada nodo sigue la cadena válida con <b>mayor trabajo acumulado</b> ("la más larga"). Forks temporales se resuelven cuando una rama recibe el siguiente bloque.</li>
-    <li><b>Double spend con rama privada:</b> el atacante debe superar a la rama pública. Cada bloque posterior es una <b>confirmación</b>; con q &lt; p (menos de la mitad del hash power), la probabilidad de alcanzar desde una desventaja de d bloques es (q/p)<sup>d</sup>: cae exponencialmente → Bob espera varias confirmaciones. Consenso <em>probabilístico</em>, no finalidad absoluta.</li>
-    <li><b>SPV (clientes livianos):</b> verifican sólo encabezados + una <b>prueba de Merkle</b> de que su pago está en el bloque.</li>
-        </ul>
+        <h3 id="e41-forks-y-confirmaciones">Forks y confirmaciones</h3>
+        <p>Regla de cada nodo (<em>fork choice</em>): seguir la cadena válida con <b>más trabajo acumulado</b> ("la más larga").</p>
+        <figure class="diag" id="fig-bc-fork-temporal">
+          <svg viewBox="0 0 560 190" role="img" aria-label="Fork temporal: después de B2, dos mineros encuentran casi a la vez B3a y B3b, y la red queda dividida. El siguiente bloque, B4, se mina sobre B3a; esa rama pasa a tener más trabajo y todos la adoptan. B3b queda huérfano y sus transacciones vuelven a la mempool.">
+              <rect x="14" y="84" width="64" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="46" y="105" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">B1</text>
+              <rect x="110" y="84" width="64" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="142" y="105" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <rect x="230" y="36" width="64" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="262" y="57" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B3a</text>
+              <rect x="230" y="132" width="64" height="32" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="262" y="153" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B3b</text>
+              <rect x="370" y="36" width="64" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="402" y="57" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B4</text>
+              <path d="M110 100 L84 100" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M86.6 103.7 L79 100 L86.6 96.3 Z" fill="var(--linea)"/>
+              <path d="M230 52 L179 89" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M183.3 90.5 L175 92 L179.0 84.6 Z" fill="var(--linea)"/>
+              <path d="M230 148 L179 111" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M179.0 115.4 L175 108 L183.3 109.5 Z" fill="var(--linea)"/>
+              <path d="M370 52 L300 52" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M302.8 55.8 L295 52 L302.8 48.2 Z" fill="var(--acc)"/>
+              <text x="262" y="24" font-size="10" fill="var(--linea)" text-anchor="middle">minero 1</text>
+              <text x="262" y="180" font-size="10" fill="var(--linea)" text-anchor="middle">minero 2, casi a la vez</text>
+              <text x="445" y="100" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">B4 se minó sobre B3a:</text>
+              <text x="445" y="115" font-size="10.5" fill="var(--acc)" text-anchor="middle">esa rama tiene más trabajo</text>
+              <text x="445" y="130" font-size="10.5" fill="var(--acc)" text-anchor="middle">y todos se pasan a ella</text>
+              <text x="394" y="152" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">B3b queda huérfano:</text>
+              <text x="394" y="167" font-size="10.5" fill="var(--acc4)" text-anchor="start">sus txs vuelven a la mempool</text>
+          </svg>
+          <figcaption>Los forks pasan solos, por latencia de red, y se resuelven solos: cada nodo sigue la cadena con más trabajo acumulado. Por eso un bloque recién minado todavía puede desaparecer.</figcaption>
+        </figure>
         <figure class="diag" id="fig-bc-fork">
           <svg viewBox="0 0 560 216" role="img" aria-label="Cadena pública B0 a B6 con el pago de Alice a Bob en B2 y cuatro confirmaciones después. Desde B1 el atacante arma una rama privada B2 prima a B4 prima con el pago de Alice a Carol, que va dos bloques atrás.">
               <rect x="20" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
@@ -5546,23 +5858,112 @@ TransactWriteItems([
           </svg>
           <figcaption>Los nodos siguen la cadena con más trabajo acumulado. Cada bloque sobre el pago es una confirmación: con menos de la mitad del poder de cómputo, la chance del atacante de alcanzar a la rama pública cae exponencialmente con d. Por eso Bob espera varias confirmaciones.</figcaption>
         </figure>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Bloques de ventaja (d)</th><th>Atacante con 10% del cómputo</th><th>Atacante con 30%</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>11%</td><td>43%</td></tr>
+            <tr><td>2</td><td>1,2%</td><td>18%</td></tr>
+            <tr><td>6</td><td>0,0002%</td><td>0,6%</td></tr>
+          </tbody>
+        </table></div>
+        <ul class="study-list">
+    <li><b>Probabilidad de que el atacante alcance:</b> (q/p)<sup>d</sup>, con q su fracción del cómputo y p la de los honestos. Cae exponencialmente con d: por eso se esperan unas <b>6 confirmaciones</b> (~1 hora). Si q ≥ p (<b>ataque del 51%</b>), alcanza siempre.</li>
+    <li><b>Finalidad probabilística:</b> un bloque nunca queda definitivo, sólo cada vez más improbable de revertir.</li>
+    <li><b>Incentivo:</b> el bloque incluye una transacción <em>coinbase</em> que le paga al minero (monedas nuevas + fees), y sólo vale si el bloque queda en la cadena aceptada. Minar sobre la cadena honesta es lo que más conviene.</li>
+    <li><b>SPV (clientes livianos):</b> bajan sólo los encabezados y piden una <b>prueba de Merkle</b> (§24) de que su pago está en un bloque.</li>
+        </ul>
 
     </section>
 
-    <section class="chapter" id="e42" data-title="proof stake ethereum smart contracts">
+    <section class="chapter" id="e42" data-title="proof stake ethereum smart contracts problema nuevo votar cuesta elegir punta lmd ghost finalizar casper ffg">
       <div class="chapter-head">
         <div class="chapter-number">42</div>
         <div><h2>Proof of Stake (Ethereum) y smart contracts</h2></div>
       </div>
 
-        <ul class="study-list">
-    <li><b>Stake:</b> capital depositado como garantía; los <b>validadores</b> pesan por stake activo, no por cómputo.</li>
-    <li><b>Tiempo:</b> slots de 12 s (un <em>proposer</em> pseudoaleatorio, más probable cuanto más stake) y épocas de 32 slots (6 min 24 s). Los demás emiten <b>attestations</b> (votos firmados sobre su vista de la cadena).</li>
-    <li><b>Problema:</b> firmar votos por dos ramas no cuesta nada (en PoW sí). Solución: recompensas, penalizaciones y <b>slashing</b> (pérdida de stake) ante infracciones demostrables, p. ej. dos propuestas para el mismo slot. Estar offline no es slashable.</li>
-    <li><b>LMD-GHOST</b> (elegir el head): desde un ancla, ir eligiendo el hijo cuyo subárbol acumula más peso de los <em>últimos</em> votos de cada validador.</li>
-    <li><b>Casper FFG</b> (finalidad): votos de checkpoint source → target. Con ≥ 2/3 del stake se <b>justifica</b> el target; con dos justificados consecutivos, el anterior queda <b>finalizado</b> (con sus ancestros). Dos quórums de 2/3 se intersecan en ≥ 1/3: finalizar historias incompatibles exige que ≥ 1/3 del stake sea slashable (misma idea de intersección de quórums de Raft). Gasper = LMD-GHOST + FFG.</li>
-    <li><b>Fallas:</b> si vota menos de 2/3 (p. ej. 40% offline), la cadena sigue creciendo pero no se finaliza; el <em>inactivity leak</em> reduce el stake de los ausentes hasta recuperar finalidad. Un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable (<em>weak subjectivity</em>).</li>
-        </ul>
+        <p>Mismo esquema que Bitcoin (una cadena de bloques, un proponente por turno), pero el recurso escaso es <b>capital depositado</b> (stake) en vez de cómputo.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>Bitcoin (PoW)</th><th>Ethereum (PoS)</th></tr></thead>
+          <tbody>
+            <tr><td>Quién participa</td><td>mineros, pesan por cómputo</td><td><b>validadores</b>, pesan por stake depositado</td></tr>
+            <tr><td>Quién propone el bloque</td><td>el primero que encuentra el nonce</td><td>un validador <b>sorteado</b> por slot (más stake, más chance)</td></tr>
+            <tr><td>Cómo se apoya un bloque</td><td>minando encima</td><td><b>attestations</b>: votos firmados</td></tr>
+            <tr><td>Costo de hacer trampa</td><td>electricidad gastada</td><td><b>slashing</b>: pierde el stake</td></tr>
+            <tr><td>Elegir la punta de la cadena</td><td>más trabajo acumulado</td><td><b>LMD-GHOST</b></td></tr>
+            <tr><td>Finalidad</td><td>probabilística (esperar confirmaciones)</td><td><b>explícita</b> con Casper FFG, en ~2 épocas (~13 min)</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="diag" id="fig-pos-tiempo">
+          <svg viewBox="0 0 560 164" role="img" aria-label="Dos épocas de 32 slots de 12 segundos. En cada slot hay un proposer, marcado P; el primer slot de cada época es el checkpoint.">
+              <text x="140" y="18" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">época 10 (32 slots = 6,4 min)</text>
+              <rect x="14" y="30" width="26" height="34" rx="3" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="27" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="44" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="57" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="74" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="87" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="104" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="117" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="134" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="147" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="164" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="177" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="194" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="207" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="238" y="52" font-size="14" fill="var(--linea)" text-anchor="middle">…</text>
+              <rect x="254" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="267" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="27" y="80" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">checkpoint</text>
+              <text x="418" y="18" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">época 11 (32 slots = 6,4 min)</text>
+              <rect x="292" y="30" width="26" height="34" rx="3" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="305" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="322" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="335" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="352" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="365" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="382" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="395" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="412" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="425" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="442" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="455" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <rect x="472" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="485" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="516" y="52" font-size="14" fill="var(--linea)" text-anchor="middle">…</text>
+              <rect x="532" y="30" width="26" height="34" rx="3" fill="var(--grid)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="545" y="52" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">P</text>
+              <text x="305" y="80" font-size="9.5" fill="var(--acc)" text-anchor="middle" font-weight="700">checkpoint</text>
+              <path d="M45 92 V100 H70 V92" fill="none" stroke="var(--linea)"/>
+              <text x="57" y="114" font-size="9.5" fill="var(--linea)" text-anchor="middle">12 s</text>
+              <text x="280" y="138" font-size="10.5" fill="currentColor" text-anchor="middle">Cada slot: un proposer sorteado (más stake, más chance) propone el bloque</text>
+              <text x="280" y="154" font-size="10.5" fill="currentColor" text-anchor="middle">y un comité de validadores lo vota con attestations (votos firmados).</text>
+          </svg>
+          <figcaption>En PoS el tiempo está dividido de antemano: no hay carrera por el nonce. El sorteo pondera por stake, así que crear identidades sin capital no sirve.</figcaption>
+        </figure>
+        <h3 id="e42-el-problema-nuevo-votar-no-cuesta">El problema nuevo: votar no cuesta</h3>
+        <figure class="diag" id="fig-pos-slashing">
+          <svg viewBox="0 0 560 170" role="img" aria-label="El validador V firma que en el slot 7 el bloque es A y también firma que es B. Cualquiera puede presentar las dos firmas como prueba, y V pierde parte de su stake.">
+              <rect x="10" y="58" width="70" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="45" y="83" font-size="13" fill="currentColor" text-anchor="middle" font-weight="700">V</text>
+              <rect x="110" y="22" width="190" height="36" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+              <text x="205" y="37" font-size="9.5" fill="var(--linea)" text-anchor="middle">firmado por V:</text>
+              <text x="205" y="51" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">"en el slot 7, el bloque es A"</text>
+              <path d="M80 78 L106 44" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M101.5 43.8 L109 40 L107.3 48.3 Z" fill="var(--linea)"/>
+              <path d="M300 40 L335 74" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M336.1 70.0 L339 78 L330.9 75.3 Z" fill="var(--acc4)"/>
+              <rect x="110" y="100" width="190" height="36" rx="4" fill="var(--acc4)" fill-opacity="0.12" stroke="var(--acc4)"/>
+              <text x="205" y="115" font-size="9.5" fill="var(--linea)" text-anchor="middle">firmado por V:</text>
+              <text x="205" y="129" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">"en el slot 7, el bloque es B"</text>
+              <path d="M80 78 L106 114" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M107.5 109.7 L109 118 L101.6 114.0 Z" fill="var(--linea)"/>
+              <path d="M300 118 L335 82" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M331.0 80.9 L339 78 L336.3 86.1 Z" fill="var(--acc4)"/>
+              <rect x="340" y="52" width="210" height="52" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="445" y="73" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">las dos firmas = prueba</text>
+              <text x="445" y="90" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">slashing: V pierde stake</text>
+              <text x="280" y="160" font-size="10.5" fill="currentColor" text-anchor="middle">En PoW apoyar dos ramas divide tu cómputo (cuesta). En PoS firmar dos veces es gratis: por eso se castiga.</text>
+          </svg>
+          <figcaption>Es el problema <em>nothing at stake</em>. Lo que se castiga es lo demostrable (dos firmas contradictorias); estar offline no se castiga con slashing, sólo pierde recompensas.</figcaption>
+        </figure>
+        <h3 id="e42-elegir-la-punta-lmd-ghost">Elegir la punta: LMD-GHOST</h3>
+        <p>Desde un ancla, en cada bifurcación se elige el hijo cuyo subárbol junta más peso, contando sólo el <b>último</b> voto de cada validador (<em>Latest Message Driven</em>).</p>
         <figure class="diag" id="fig-pos-ghost">
           <svg viewBox="0 0 560 212" role="img" aria-label="Árbol de bloques: A tiene hijos B y C. B tiene hijos D con 3 votos y E con 2; C tiene a F y luego G con 4 votos. El subárbol de B pesa 5 y el de C pesa 4, así que LMD-GHOST elige B y después D. La cadena más larga elegiría G.">
               <path d="M128 55 L66 102" stroke="var(--acc)" stroke-width="1.8" fill="none"/><path d="M71.0 103.2 L62 105 L66.2 96.8 Z" fill="var(--acc)"/>
@@ -5598,6 +5999,8 @@ TransactWriteItems([
           </svg>
           <figcaption>Los votos son la última attestation de cada validador. GHOST no cuenta largo sino peso: el subárbol de B suma 3 + 2 = 5 contra 4 de C.</figcaption>
         </figure>
+        <h3 id="e42-finalizar-casper-ffg">Finalizar: Casper FFG</h3>
+        <p>Los validadores votan "de checkpoint <em>source</em> a checkpoint <em>target</em>". Con ≥ 2/3 del stake, el target queda <b>justificado</b>; con dos justificados seguidos, el primero queda <b>finalizado</b> (y todo lo anterior). Gasper = LMD-GHOST + Casper FFG.</p>
         <figure class="diag" id="fig-pos-ffg">
           <svg viewBox="0 0 560 246" role="img" aria-label="Arriba: checkpoints C0 a C3 separados por épocas de 32 slots; C0 y C1 finalizados, C2 justificado, C3 propuesto, con dos tercios votando de C1 a C2. Abajo: dos quórums de dos tercios del stake se solapan en al menos un tercio.">
               <rect x="10" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
@@ -5633,6 +6036,11 @@ TransactWriteItems([
           </svg>
           <figcaption>Casper FFG. Es la misma intersección de quórums que en Raft, pero con 2/3: si dos quórums finalizaran cosas incompatibles, el tercio que está en los dos votó dos veces y pierde su stake.</figcaption>
         </figure>
+        <ul class="study-list">
+    <li><b>Si vota menos de 2/3</b> (p. ej. 40% offline): la cadena sigue creciendo pero no se finaliza. El <em>inactivity leak</em> va reduciendo el stake de los ausentes hasta que los presentes vuelven a ser 2/3.</li>
+    <li><b>Weak subjectivity:</b> un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable, porque validadores que ya retiraron su stake podrían firmar una historia alternativa sin riesgo.</li>
+        </ul>
+        <h3 id="e42-smart-contracts">Smart contracts</h3>
         <div class="table-wrap"><table>
           <thead><tr><th></th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr></thead>
           <tbody>

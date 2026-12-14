@@ -59,8 +59,53 @@
           <figcaption>Cada barra es hasta dónde una partición garantiza que ya no llega nada más viejo. Sólo el mínimo vale para todas a la vez.</figcaption>
         </figure>
         <div class="riesgo"><b>Por qué el mínimo y no el máximo:</b> cada partición es monótona, así que en <em>esa</em> partición no llegará nada anterior a su último timestamp. Pero la partición más lenta todavía puede traer eventos viejos. Si el watermark global fuera el <b>máximo</b>, se cerrarían ventanas para las que la partición lenta todavía tiene eventos pendientes: se perderían o llegarían tarde (resultados incorrectos). El <b>mínimo</b> es el único valor que vale para todas a la vez (el de la fuente más lenta).</div>
+        <h3 id="e39-watermark-de-cada-computo">Watermark de cada cómputo</h3>
+        <p>Un programa de streaming es un <b>grafo de cómputos</b> (etapas, u operadores): ingesta, contar, detectar picos… Cada cómputo tiene <b>su propio</b> watermark, porque cada uno va por un lugar distinto del procesamiento.</p>
+        <figure class="diag" id="fig-wm-pipeline">
+          <svg viewBox="0 0 560 204" role="img" aria-label="Pipeline de tres cómputos. Ingesta tiene watermark 8:10, informado por la fuente. Contar tiene en su cola récords de 8:07 y 8:09, así que su watermark es el mínimo entre 8:07 y 8:10, o sea 8:07. Detectar tiene en cola 8:05 y 8:08, y su watermark es el mínimo entre 8:05 y 8:07, o sea 8:05.">
+              <rect x="14" y="30" width="150" height="74" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="89" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Ingesta</text>
+              <text x="89" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">fuente</text>
+              <text x="89" y="88" font-size="9.5" fill="var(--linea)" text-anchor="middle">"te mandé todo hasta 8:10"</text>
+              <text x="89" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">W = 8:10</text>
+              <text x="89" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">lo informa la fuente</text>
+              <rect x="204" y="30" width="150" height="74" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="279" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Contar</text>
+              <text x="279" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">(palabra, minuto)</text>
+              <text x="214" y="85" font-size="9.5" fill="var(--linea)" text-anchor="start">cola:</text>
+              <rect x="248" y="72" width="42" height="20" rx="3" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="269" y="86" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">8:07</text>
+              <rect x="294" y="72" width="42" height="20" rx="3" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="315" y="86" font-size="10" fill="currentColor" text-anchor="middle">8:09</text>
+              <text x="279" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">mín(8:07, 8:10) = 8:07</text>
+              <text x="279" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">la frena su cola</text>
+              <path d="M178 67 L198 67" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M195.1 63.2 L203 67 L195.1 70.8 Z" fill="var(--linea)"/>
+              <rect x="394" y="30" width="150" height="74" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="469" y="48" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Detectar</text>
+              <text x="469" y="62" font-size="9.5" fill="var(--linea)" text-anchor="middle">picos</text>
+              <text x="404" y="85" font-size="9.5" fill="var(--linea)" text-anchor="start">cola:</text>
+              <rect x="438" y="72" width="42" height="20" rx="3" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="459" y="86" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">8:05</text>
+              <rect x="484" y="72" width="42" height="20" rx="3" fill="var(--grid)" fill-opacity="0.5" stroke="var(--linea)"/>
+              <text x="505" y="86" font-size="10" fill="currentColor" text-anchor="middle">8:08</text>
+              <text x="469" y="126" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">mín(8:05, 8:07) = 8:05</text>
+              <text x="469" y="141" font-size="9.5" fill="var(--linea)" text-anchor="middle">la frena su cola</text>
+              <path d="M368 67 L388 67" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M385.1 63.2 L393 67 L385.1 70.8 Z" fill="var(--linea)"/>
+              <text x="280" y="172" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">W(cómputo) = mín( lo más viejo de su cola, W de quien le manda datos )</text>
+              <text x="280" y="194" font-size="10.5" fill="var(--acc)" text-anchor="middle">Contar ya cerró la ventana 8:00 a 8:05 (su W pasó 8:05); Detectar todavía no puede cerrar la suya.</text>
+          </svg>
+          <figcaption>Cada etapa tiene su watermark, y bajando por el pipeline sólo puede quedarse igual o atrasarse. Si la cola de una etapa está vacía, su watermark es directamente el de la etapa anterior.</figcaption>
+        </figure>
+        <table>
+          <thead><tr><th>Situación de A</th><th>Qué la frena</th><th>W(A)</th></tr></thead>
+          <tbody>
+            <tr><td>Tiene en cola algo más viejo que el W de arriba</td><td>su propio trabajo (está atrasada)</td><td>lo más viejo de su cola</td></tr>
+            <tr><td>Su cola es más nueva que el W de arriba</td><td>lo que todavía le puede llegar</td><td>el W de arriba</td></tr>
+            <tr><td>Cola vacía</td><td>sólo la etapa anterior</td><td>el W de arriba</td></tr>
+          </tbody>
+        </table>
+        <p>Que la fuente diga 8:03 significa "<b>te mandé</b> todo hasta 8:03"; el W de A, "<b>procesé</b> todo hasta 8:03". Si A anunciara 8:03 con un récord de 8:01 en la cola, la etapa siguiente cerraría una ventana y después le llegaría ese récord: un evento tardío generado dentro del pipeline.</p>
         <ul>
-    <li><b>Propagación por el grafo:</b> el watermark de un cómputo es el mínimo entre su trabajo pendiente más viejo y los watermarks de sus fuentes → W(A) ≥ W(B) ≥ W(C) a lo largo del pipeline; cada etapa le suma su atraso.</li>
     <li><b>Autoridad de watermarks:</b> en MillWheel, los nodos reportan su watermark por rango de claves a un servicio central, que calcula el mínimo por cómputo y se lo informa a los suscriptos (Flink, en cambio, lo manda junto con los datos).</li>
     <li><b>Métrica:</b> el atraso del watermark de cada etapa respecto del tiempo real muestra qué etapa es lenta.</li>
         </ul>
