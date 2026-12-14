@@ -1480,6 +1480,48 @@
         <div><h2>Cinco eras de los sistemas distribuidos</h2></div>
       </div>
 
+        <figure class="diag" id="fig-eras">
+          <svg viewBox="0 0 560 160" role="img" aria-label="Línea de tiempo de cinco eras: teoría en los 70 y 80, intentos de transparencia en los 80 y 90, middleware en los 90, web en los 2000 y cloud desde 2006. Una flecha une la teoría con la era web.">
+              <rect x="12" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="62" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">1. Teoría</text>
+              <text x="62" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">70s y 80s</text>
+              <text x="62" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">relojes de Lamport</text>
+              <text x="62" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">Paxos, luego Raft</text>
+              <text x="62" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">máquina de estados</text>
+              <rect x="120" y="44" width="100" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="170" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">2. Transparencia</text>
+              <text x="170" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">80s y 90s</text>
+              <text x="170" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">NFS, RPC</text>
+              <text x="170" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">SO distribuidos</text>
+              <text x="170" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">Waldo (1994): no</text>
+              <path d="M112 64 L114 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M111.5 60.4 L119 64 L111.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="228" y="44" width="100" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="278" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">3. Middleware</text>
+              <text x="278" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">90s</text>
+              <text x="278" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">CORBA, Java RMI</text>
+              <text x="278" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">MOM: colas</text>
+              <text x="278" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">persistentes</text>
+              <path d="M220 64 L222 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M219.5 60.4 L227 64 L219.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="336" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="386" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">4. Web</text>
+              <text x="386" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">2000s</text>
+              <text x="386" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">GFS, MapReduce</text>
+              <text x="386" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">Dynamo</text>
+              <text x="386" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">Chubby (Paxos)</text>
+              <path d="M328 64 L330 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M327.5 60.4 L335 64 L327.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="444" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="494" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">5. Cloud</text>
+              <text x="494" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">2006 a hoy</text>
+              <text x="494" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">S3, DynamoDB, SQS</text>
+              <text x="494" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">todo lo anterior</text>
+              <text x="494" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">como servicio</text>
+              <path d="M436 64 L438 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M435.5 60.4 L443 64 L435.5 67.6 Z" fill="var(--linea)"/>
+              <path d="M62 42 C 62 16, 386 16, 386 40" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+              <path d="M382 33 L386 41 L390 33 Z" fill="var(--acc)"/>
+              <text x="224" y="12" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">la teoría de los 70 se aplica a escala web</text>
+          </svg>
+          <figcaption>Las ideas de la era 1 (relojes lógicos, máquina de estados replicada, consenso) son las que las empresas aplican en la era 4 y venden como servicio en la 5. La era 2 es la que Waldo refutó: la red no se puede esconder.</figcaption>
+        </figure>
         <div class="table-wrap"><table>
           <thead><tr><th>Era</th><th>Qué aporta</th></tr></thead>
           <tbody>
@@ -1573,6 +1615,45 @@
 
         <p>MapReduce toleraba fallas re-ejecutando porque mappers y reducers son <em>stateless</em>. Un sistema de storage es <b>puro estado</b>: no se puede "re-ejecutar". Por eso la parte difícil de escalar una aplicación web es siempre la base de datos. Dos técnicas, que casi siempre van juntas: <b>sharding</b> y <b>replicación</b>.</p>
         <div class="callout"><b>Sharding (particionado):</b> partir el <em>dataset</em> en fragmentos y poner cada uno en una máquina independiente. Requiere un <b>mecanismo de nombres</b> que mapee cada dato a su ubicación física: una <em>tabla</em> (p. ej. el master de GFS) o una <em>función</em> (p. ej. hashing consistente en Dynamo).</div>
+        <figure class="diag" id="fig-sharding">
+          <svg viewBox="0 0 560 212" role="img" aria-label="Izquierda: un dataset de claves A a Z se parte en tres rangos, cada uno en una máquina distinta. Derecha: para ubicar una clave se usa una tabla de rangos a máquinas, como el master de GFS, o una función de hash, como en Dynamo.">
+              <line x1="300" y1="8" x2="300" y2="202" stroke="var(--grid)" stroke-width="1"/>
+              <text x="150" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Un dataset, tres máquinas</text>
+              <rect x="20" y="30" width="86" height="30" rx="2" fill="var(--acc)" fill-opacity="0.45" stroke="var(--acc)"/>
+              <text x="63" y="50" font-size="11" fill="currentColor" text-anchor="middle">A a H</text>
+              <rect x="20" y="120" width="86" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="63" y="138" font-size="11" fill="currentColor" text-anchor="middle">Máquina 1</text>
+              <rect x="36" y="144" width="54" height="10" rx="2" fill="var(--acc)" fill-opacity="0.45" stroke="var(--acc)"/>
+              <path d="M63 60 L63 114" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M66.7 111.3 L63 119 L59.3 111.3 Z" fill="var(--linea)"/>
+              <rect x="108" y="30" width="86" height="30" rx="2" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="151" y="50" font-size="11" fill="currentColor" text-anchor="middle">I a Q</text>
+              <rect x="108" y="120" width="86" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="151" y="138" font-size="11" fill="currentColor" text-anchor="middle">Máquina 2</text>
+              <rect x="124" y="144" width="54" height="10" rx="2" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <path d="M151 60 L151 114" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M154.7 111.3 L151 119 L147.3 111.3 Z" fill="var(--linea)"/>
+              <rect x="196" y="30" width="86" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="239" y="50" font-size="11" fill="currentColor" text-anchor="middle">R a Z</text>
+              <rect x="196" y="120" width="86" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="239" y="138" font-size="11" fill="currentColor" text-anchor="middle">Máquina 3</text>
+              <rect x="212" y="144" width="54" height="10" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <path d="M239 60 L239 114" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M242.7 111.3 L239 119 L235.3 111.3 Z" fill="var(--linea)"/>
+              <text x="150" y="186" font-size="11" fill="var(--linea)" text-anchor="middle">cada máquina tiene una parte distinta</text>
+              <text x="150" y="202" font-size="11" fill="var(--linea)" text-anchor="middle">(no es replicación)</text>
+              <text x="430" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">¿Dónde está la clave "Juan"?</text>
+              <text x="430" y="40" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">Una tabla (el master de GFS)</text>
+              <rect x="345" y="50" width="170" height="20" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="430" y="64" font-size="10.5" fill="currentColor" text-anchor="middle">A a H → Máquina 1</text>
+              <rect x="345" y="72" width="170" height="20" rx="2" fill="var(--acc)" fill-opacity="0.3"/>
+              <text x="430" y="86" font-size="10.5" fill="currentColor" text-anchor="middle">I a Q → Máquina 2</text>
+              <rect x="345" y="94" width="170" height="20" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="430" y="108" font-size="10.5" fill="currentColor" text-anchor="middle">R a Z → Máquina 3</text>
+              <text x="430" y="140" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">Una función (Dynamo)</text>
+              <rect x="345" y="150" width="170" height="26" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="430" y="167" font-size="10.5" fill="currentColor" text-anchor="middle">hash("Juan") → posición → nodo</text>
+              <text x="430" y="200" font-size="11" fill="var(--linea)" text-anchor="middle">se busca o se calcula</text>
+          </svg>
+          <figcaption>Sharding es partir el dataset; para encontrar un dato hace falta un mecanismo de nombres que mapee clave a máquina.</figcaption>
+        </figure>
         <div class="table-wrap"><table>
           <thead><tr><th>Beneficio del sharding</th><th>Por qué</th></tr></thead>
           <tbody>
@@ -1619,6 +1700,44 @@
       </div>
 
         <div class="callout"><b>Log (Kreps, "The Log"):</b> estructura <em>append-only</em> de operaciones con un <b>orden total</b>. No es el log de depuración: relaciona operaciones + orden. Si tenemos un log y se lo aplicamos a una máquina de estados replicada, <b>la replicación está resuelta</b>.</div>
+        <figure class="diag" id="fig-log">
+          <svg viewBox="0 0 560 210" role="img" aria-label="Un log de siete operaciones numeradas del 1 al 7. La réplica B aplicó hasta la 5 y tiene x = 3 y z = 5; la réplica A aplicó hasta la 7 y tiene x = 7, y = 1 y z = 5.">
+              <rect x="40" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="73" y="56" font-size="11" fill="currentColor" text-anchor="middle">x = 1</text>
+              <text x="73" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">1</text>
+              <rect x="106" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="139" y="56" font-size="11" fill="currentColor" text-anchor="middle">y = 2</text>
+              <text x="139" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">2</text>
+              <rect x="172" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="205" y="56" font-size="11" fill="currentColor" text-anchor="middle">x = 3</text>
+              <text x="205" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">3</text>
+              <rect x="238" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="271" y="56" font-size="11" fill="currentColor" text-anchor="middle">borrar y</text>
+              <text x="271" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">4</text>
+              <rect x="304" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="337" y="56" font-size="11" fill="currentColor" text-anchor="middle">z = 5</text>
+              <text x="337" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">5</text>
+              <rect x="370" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="403" y="56" font-size="11" fill="currentColor" text-anchor="middle">x = 7</text>
+              <text x="403" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">6</text>
+              <rect x="436" y="34" width="66" height="34" fill="var(--acc)" fill-opacity="0.14" stroke="var(--acc)"/>
+              <text x="469" y="56" font-size="11" fill="currentColor" text-anchor="middle">y = 1</text>
+              <text x="469" y="26" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">7</text>
+              <text x="40" y="14" font-size="10" fill="var(--linea)" text-anchor="start">índice</text>
+              <path d="M502 51 L535 51" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M532.1 47.2 L540 51 L532.1 54.8 Z" fill="var(--linea)"/>
+              <text x="522" y="84" font-size="10" fill="var(--linea)" text-anchor="middle">append</text>
+              <rect x="30" y="124" width="220" height="50" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="140" y="142" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica B: aplicó hasta el 5</text>
+              <text x="140" y="162" font-size="11" fill="var(--linea)" text-anchor="middle">x = 3, z = 5</text>
+              <rect x="310" y="124" width="220" height="50" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="420" y="142" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica A: aplicó hasta el 7</text>
+              <text x="420" y="162" font-size="11" fill="currentColor" text-anchor="middle">x = 7, y = 1, z = 5</text>
+              <path d="M337 70 L165 121" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M168.4 123.4 L160 122 L166.3 116.3 Z" fill="var(--linea)"/>
+              <path d="M469 70 L433 118" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M437.6 118.1 L430 122 L431.6 113.6 Z" fill="var(--acc)"/>
+              <text x="280" y="200" font-size="10.5" fill="currentColor" text-anchor="middle">Mismo log + máquina determinística = mismo estado. El índice es la versión: A está más adelantada.</text>
+          </svg>
+          <figcaption>El log es append-only y tiene orden total. Dos réplicas que aplican el mismo prefijo llegan al mismo estado; por eso decir "estoy en el 5" identifica el estado de una réplica, y con el log se puede reconstruir la base.</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>WAL de una base (Postgres):</b> además de las páginas (árboles B+), el <em>write-ahead log</em> registra cada operación (con BEGIN/COMMIT) <em>antes</em> de tocar las páginas. Al reiniciar se rehacen las transacciones commiteadas y se deshacen las incompletas (cada entrada guarda estado inicial y final).</li>
     <li><b>Log en Raft:</b> la app escribe; Raft agrega la operación al log, la sincroniza con los demás nodos y recién después le avisa a la app para que la aplique.</li>
@@ -1635,6 +1754,70 @@
       </div>
 
         <div class="table-wrap"><table>
+        <figure class="diag" id="fig-orden">
+          <svg viewBox="0 0 560 250" role="img" aria-label="Tres esquemas. Log externo: los writes van a Kafka y tres réplicas consumen el mismo log. Primary-backup: todos los writes van al primary, que los propaga a dos backups. CDC: Debezium lee el WAL de Postgres, lo publica en Kafka y lo consumen un data warehouse, un buscador y un servicio.">
+              <line x1="186" y1="8" x2="186" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <line x1="374" y1="8" x2="374" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <text x="93" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Log externo</text>
+              <rect x="10" y="40" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="35" y="57" font-size="10.5" fill="currentColor" text-anchor="middle">writes</text>
+              <rect x="72" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="92" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="112" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="132" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="152" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <text x="122" y="34" font-size="10" fill="var(--acc)" text-anchor="middle">Kafka: decide el orden</text>
+              <path d="M60 53 L66 53" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M63.1 49.2 L71 53 L63.1 56.8 Z" fill="var(--linea)"/>
+              <rect x="20" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="42" y="139" font-size="11" fill="currentColor" text-anchor="middle">R1</text>
+              <path d="M122 67 L46 116" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M50.4 117.9 L42 119 L46.4 111.8 Z" fill="var(--linea)"/>
+              <rect x="75" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="97" y="139" font-size="11" fill="currentColor" text-anchor="middle">R2</text>
+              <path d="M122 67 L99 114" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M103.6 113.7 L97 119 L97.0 110.6 Z" fill="var(--linea)"/>
+              <rect x="130" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="152" y="139" font-size="11" fill="currentColor" text-anchor="middle">R3</text>
+              <path d="M122 67 L149 115" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M151.4 110.6 L152 119 L145.0 114.3 Z" fill="var(--linea)"/>
+              <text x="93" y="176" font-size="10.5" fill="currentColor" text-anchor="middle">réplicas iguales, todas</text>
+              <text x="93" y="191" font-size="10.5" fill="currentColor" text-anchor="middle">consumen el mismo log</text>
+              <text x="281" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Primary-backup</text>
+              <rect x="238" y="30" width="86" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="281" y="47" font-size="11" fill="currentColor" text-anchor="middle">clientes</text>
+              <rect x="238" y="84" width="86" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="281" y="104" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Primary</text>
+              <path d="M281 56 L281 78" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M284.8 75.1 L281 83 L277.2 75.1 Z" fill="var(--linea)"/>
+              <text x="288" y="74" font-size="9.5" fill="var(--linea)" text-anchor="start">todos los writes</text>
+              <rect x="208" y="150" width="56" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="236" y="169" font-size="10.5" fill="currentColor" text-anchor="middle">Backup 1</text>
+              <path d="M281 114 L240 146" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M244.4 147.2 L236 149 L239.8 141.3 Z" fill="var(--acc)"/>
+              <rect x="304" y="150" width="56" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="332" y="169" font-size="10.5" fill="currentColor" text-anchor="middle">Backup 2</text>
+              <path d="M281 114 L328 146" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M327.8 141.6 L332 149 L323.5 147.7 Z" fill="var(--acc)"/>
+              <text x="281" y="202" font-size="10.5" fill="currentColor" text-anchor="middle">el primary decide solo</text>
+              <text x="281" y="217" font-size="10.5" fill="var(--linea)" text-anchor="middle">(Raft también, con mayoría)</text>
+              <text x="468" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">CDC</text>
+              <rect x="406" y="28" width="124" height="34" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="468" y="43" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Postgres</text>
+              <text x="468" y="57" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL</text>
+              <rect x="406" y="78" width="124" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="93" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Debezium</text>
+              <text x="468" y="107" font-size="9.5" fill="var(--linea)" text-anchor="middle">se hace pasar por réplica</text>
+              <path d="M468 62 L468 72" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M471.7 69.4 L468 77 L464.3 69.4 Z" fill="var(--linea)"/>
+              <rect x="406" y="128" width="124" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="150" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Kafka</text>
+              <path d="M468 112 L468 122" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M471.7 119.4 L468 127 L464.3 119.4 Z" fill="var(--linea)"/>
+              <rect x="380" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="408" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">warehouse</text>
+              <path d="M468 162 L413 187" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M416.3 189.2 L408 189 L413.3 182.6 Z" fill="var(--linea)"/>
+              <rect x="440" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">búsqueda</text>
+              <path d="M468 162 L468 184" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M471.6 181.5 L468 189 L464.4 181.5 Z" fill="var(--linea)"/>
+              <rect x="500" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="528" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">servicio</text>
+              <path d="M468 162 L523 187" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M522.7 182.6 L528 189 L519.7 189.2 Z" fill="var(--linea)"/>
+              <text x="468" y="236" font-size="10" fill="var(--linea)" text-anchor="middle">mismas operaciones, mismo orden</text>
+          </svg>
+          <figcaption>La pregunta en los tres es la misma: quién decide el orden de las operaciones. Una vez decidido, cada réplica o consumidor es una máquina de estados que aplica lo mismo en el mismo orden.</figcaption>
+        </figure>
           <thead><tr><th>Esquema</th><th>Quién decide el orden</th><th>Notas</th></tr></thead>
           <tbody>
             <tr><td><b>Log externo</b> (active-active)</td><td>otro sistema (p. ej. Kafka)</td><td>todas las réplicas iguales consumen el mismo log. Huevo y gallina: delegamos el problema a una caja negra.</td></tr>
@@ -1648,6 +1831,31 @@
     <li><b>Fallas:</b> si cae un backup, se levanta otro y se lo pone al día. Si cae el primary, <b>pérdida potencial</b> de lo que aplicó y no llegó a propagar; y hay que elegir un nuevo primary.</li>
     <li><b>Change Data Capture (CDC):</b> Postgres → Debezium (se hace pasar por réplica y lee el WAL) → Kafka → consumidores distintos (data warehouse, Elasticsearch, microservicios). Todos son máquinas de estados replicadas que reciben las mismas operaciones en el mismo orden y materializan vistas equivalentes.</li>
         </ul>
+        <figure class="diag" id="fig-pb-async">
+          <svg viewBox="0 0 560 228" role="img" aria-label="Primary-backup asincrónico. El cliente A escribe x = 2 en el primary, que responde OK sin esperar al backup. Después el cliente B lee x del backup y obtiene 1, el valor viejo. Recién al final el primary replica x = 2 al backup.">
+              <text x="60" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Cliente A</text>
+              <line x1="60" y1="24" x2="60" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="200" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Primary</text>
+              <line x1="200" y1="24" x2="200" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="350" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Backup</text>
+              <line x1="350" y1="24" x2="350" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="495" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Cliente B</text>
+              <line x1="495" y1="24" x2="495" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <path d="M60 44 L195 44" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M192.1 40.2 L200 44 L192.1 47.8 Z" fill="var(--linea)"/>
+              <text x="130" y="39" font-size="10.5" fill="currentColor" text-anchor="middle">x = 2</text>
+              <path d="M200 68 L65 68" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M67.9 71.8 L60 68 L67.9 64.2 Z" fill="var(--acc)"/>
+              <text x="130" y="63" font-size="10.5" fill="var(--acc)" text-anchor="middle">OK (sin esperar)</text>
+              <path d="M495 98 L355 98" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M357.9 101.8 L350 98 L357.9 94.2 Z" fill="var(--linea)"/>
+              <text x="422" y="93" font-size="10.5" fill="currentColor" text-anchor="middle">read x</text>
+              <path d="M350 122 L490 122" stroke="var(--acc4)" stroke-width="1.6" fill="none"/><path d="M487.0 118.1 L495 122 L487.0 125.9 Z" fill="var(--acc4)"/>
+              <text x="422" y="117" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">x = 1 (viejo)</text>
+              <path d="M200 156 L345 156" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M342.3 152.3 L350 156 L342.3 159.7 Z" fill="var(--linea)"/>
+              <text x="275" y="151" font-size="10.5" fill="var(--linea)" text-anchor="middle">replica x = 2, tarde</text>
+              <text x="280" y="200" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">A ya tenía OK y B, que leyó después, ve el valor viejo: no es linealizable.</text>
+              <text x="280" y="218" font-size="10.5" fill="var(--linea)" text-anchor="middle">Si el primary se cae antes de replicar, x = 2 se pierde.</text>
+          </svg>
+          <figcaption>El primary confirma antes de replicar: lecturas viejas desde los backups y posible pérdida si el primary cae.</figcaption>
+        </figure>
         <div class="callout blue"><b>Práctica (Postgres):</b> replicación asincrónica vía WAL y <em>replication slots</em> (el LSN marca la posición en el WAL); replicación sincrónica = el primary espera el ack de la réplica antes de confirmar. Leer de una read-replica rompe <em>read-your-writes</em>. Los <em>dual writes</em> (escribir en la base y además notificar) no son atómicos: se resuelven leyendo el WAL como consumer + idempotency key en la base.</div>
 
     </section>
@@ -1794,6 +2002,31 @@
 
         <p>GFS dejó dos problemas: <b>no hay escrituras atómicas</b> (réplicas permanentemente distintas) ni <b>consistencia fuerte</b> (linealizabilidad), y el <b>master es un punto único de falla</b>. Replicar el master sin cuidado lleva a <b>split-brain</b>: ante una partición, cada lado acepta escrituras (x=15 de un lado, x=20 del otro) y no hay forma de reconciliar. Teorema CAP: particionada la red, la mitad que no avanza o devuelve error (pierde disponibilidad) o devuelve datos viejos (pierde consistencia).</p>
         <div class="callout"><b>Mayoría:</b> M = ⌊N/2⌋ + 1. Con <b>N impar</b>, cualquier partición deja <em>exactamente una</em> mitad con mayoría: esa asimetría permite que cada nodo decida solo si puede avanzar, sin hablar con el otro lado. N es un parámetro de configuración: no cambia cuando se caen nodos.</div>
+        <figure class="diag" id="fig-quorum-particion">
+          <svg viewBox="0 0 560 190" role="img" aria-label="Izquierda: cinco nodos partidos en un grupo de tres y uno de dos; el de tres tiene mayoría y sigue funcionando. Derecha: cuatro nodos partidos dos y dos; la mayoría es tres y ningún lado la tiene.">
+              <line x1="280" y1="8" x2="280" y2="192" stroke="var(--grid)" stroke-width="1"/>
+              <text x="140" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">N = 5, partición 3 | 2</text>
+              <circle cx="40" cy="60" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="100" cy="60" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="70" cy="112" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="200" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="230" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="160" y1="34" x2="160" y2="140" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="70" y="160" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">3 de 5: mayoría</text>
+              <text x="70" y="176" font-size="10.5" fill="var(--acc)" text-anchor="middle">elige líder y commitea</text>
+              <text x="215" y="160" font-size="11" fill="var(--linea)" text-anchor="middle" font-weight="700">2 de 5</text>
+              <text x="215" y="176" font-size="10.5" fill="var(--linea)" text-anchor="middle">no avanza</text>
+              <text x="420" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">N = 4, partición 2 | 2</text>
+              <circle cx="330" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="370" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="470" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="510" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="420" y1="34" x2="420" y2="140" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="420" y="160" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">la mayoría es 3: ningún lado la tiene</text>
+              <text x="420" y="176" font-size="10.5" fill="var(--acc4)" text-anchor="middle">nadie elige líder ni commitea</text>
+          </svg>
+          <figcaption>Con N impar, cualquier partición deja exactamente un lado con mayoría. Con N = 4 un corte 2 | 2 frena todo, y además tolera las mismas fallas que N = 3.</figcaption>
+        </figure>
         <div class="table-wrap"><table>
           <thead><tr><th>N</th><th>Mayoría (quórum)</th><th>Fallas toleradas</th><th>Partición 50/50</th></tr></thead>
           <tbody>
@@ -1804,6 +2037,26 @@
           </tbody>
         </table></div>
         <div class="formula">N = 2f + 1 &nbsp;⇒&nbsp; tolera f fallas &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; quórums: W + R &gt; N</div>
+        <figure class="diag" id="fig-quorum-cruce">
+          <svg viewBox="0 0 560 162" role="img" aria-label="Cinco nodos. La escritura se confirmó en S1, S2 y S3; la lectura consulta S3, S4 y S5. S3 está en los dos grupos.">
+              <circle cx="80" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="80" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="180" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="180" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="280" cy="70" r="20" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.8"/>
+              <text x="280" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <circle cx="380" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="380" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S4</text>
+              <circle cx="480" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="480" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S5</text>
+              <path d="M58 40 V32 H302 V40" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+              <text x="180" y="24" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">escritura confirmada en 3 (W = 3)</text>
+              <path d="M258 100 V108 H502 V100" fill="none" stroke="var(--linea)" stroke-width="1.5"/>
+              <text x="380" y="124" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">lectura de otros 3 (R = 3)</text>
+              <text x="280" y="152" font-size="11" fill="currentColor" text-anchor="middle">W + R = 6 > 5: S3 está en los dos, así que la lectura ve la última escritura.</text>
+          </svg>
+          <figcaption>Dos mayorías siempre comparten al menos un nodo. Por eso el lado con mayoría tiene una copia de todo lo commiteado.</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>Intersección de quórums:</b> dos mayorías siempre comparten al menos un nodo. Si la escritura se confirmó en una mayoría, <b>toda mayoría contiene al menos un nodo actualizado</b>.</li>
     <li><b>Quorum systems (Gifford):</b> W + R &gt; N garantiza que toda lectura toca un nodo con la última escritura (p. ej. N=5: W=3/R=3, W=4/R=2, W=5/R=1). Raft usa W = R = mayoría.</li>
@@ -1875,6 +2128,34 @@
         <div><h2>Raft: elección de líder</h2></div>
       </div>
 
+        <figure class="diag" id="fig-raft-estados">
+          <svg viewBox="0 0 560 196" role="img" aria-label="Diagrama de estados de Raft. Un nodo arranca como follower; si vence su election timeout pasa a candidato; con mayoría de votos pasa a líder. Un candidato con voto dividido vuelve a postularse con término mayor. Candidato y líder vuelven a follower si ven un término mayor.">
+              <rect x="30" y="70" width="120" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="90" y="95" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Follower</text>
+              <rect x="220" y="70" width="120" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="280" y="95" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Candidato</text>
+              <rect x="410" y="70" width="120" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="470" y="95" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Líder</text>
+              <path d="M6 90 L24 90" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M21.1 86.2 L29 90 L21.1 93.8 Z" fill="var(--linea)"/>
+              <text x="2" y="128" font-size="9.5" fill="var(--linea)" text-anchor="start">arranca</text>
+              <path d="M150 82 L214 82" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M211.1 78.2 L219 82 L211.1 85.8 Z" fill="var(--acc)"/>
+              <text x="185" y="62" font-size="10" fill="var(--acc)" text-anchor="middle">vence el</text>
+              <text x="185" y="74" font-size="10" fill="var(--acc)" text-anchor="middle">timeout</text>
+              <path d="M340 82 L404 82" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M401.1 78.2 L409 82 L401.1 85.8 Z" fill="var(--acc)"/>
+              <text x="375" y="62" font-size="10" fill="var(--acc)" text-anchor="middle">mayoría</text>
+              <text x="375" y="74" font-size="10" fill="var(--acc)" text-anchor="middle">de votos</text>
+              <path d="M255 70 C 240 22, 310 22, 295 68" fill="none" stroke="var(--acc4)" stroke-width="1.4"/>
+              <path d="M291 61 L295 70 L300 62 Z" fill="var(--acc4)"/>
+              <text x="280" y="16" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">split vote: otro timeout, término + 1</text>
+              <path d="M260 110 Q 205 132 112 112" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M118 108 L110 111 L116 117 Z" fill="var(--linea)"/>
+              <text x="222" y="142" font-size="10" fill="var(--linea)" text-anchor="middle">ve líder o término mayor</text>
+              <path d="M470 110 Q 290 222 88 112" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M95 108 L86 111 L92 118 Z" fill="var(--linea)"/>
+              <text x="300" y="186" font-size="10" fill="var(--linea)" text-anchor="middle">ve un término mayor (era un líder viejo)</text>
+          </svg>
+          <figcaption>Cada elección abre un término nuevo y hay a lo sumo un líder por término. Cualquier nodo que ve un término mayor que el suyo lo adopta y pasa a follower.</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>Término (term):</b> número creciente; cada elección abre un término nuevo. Hay como máximo un líder por término. Funciona como reloj lógico: detecta líderes viejos.</li>
     <li><b>Estados:</b> follower → (vence el <em>election timeout</em> sin heartbeats) → <b>candidato</b>: incrementa el término, se vota a sí mismo, manda <code>RequestVote</code> a todos → con mayoría de votos es <b>líder</b> y empieza a mandar heartbeats. Un nodo que revive arranca como follower.</li>
@@ -1882,6 +2163,32 @@
     <li><b>Reglas para votar:</b> (1) <b>un solo voto por término</b> (persistido en disco); (2) sólo a un candidato <b>al menos tan actualizado</b> como uno (election restriction, abajo).</li>
         </ul>
         <div class="callout warning"><b>Voto dividido (split vote):</b> si varios followers vencen su timeout casi a la vez, se postulan juntos y se reparten los votos; nadie llega a mayoría, el término queda sin líder y hay que esperar otro timeout. <b>Mitigación:</b> <em>election timeouts aleatorios</em> (mínimo + jitter, el paper sugiere 150-300 ms): casi siempre uno vence primero, gana y sus heartbeats llegan antes de que los demás se postulen. El heartbeat tiene que ser bastante más frecuente que el timeout mínimo.</div>
+        <figure class="diag" id="fig-raft-timeouts">
+          <svg viewBox="0 0 560 196" role="img" aria-label="Tres followers después del último heartbeat del líder. S1 tiene el timeout más corto, vence primero, se postula y pide votos; S2 y S3 votan y reinician su timer, que no llega a vencer.">
+              <line x1="90" y1="26" x2="90" y2="160" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="90" y="18" font-size="10" fill="var(--acc4)" text-anchor="middle">último heartbeat</text>
+              <text x="30" y="56" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <line x1="50" y1="52" x2="545" y2="52" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="90" y="44" width="160" height="16" rx="2" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="30" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <line x1="50" y1="96" x2="545" y2="96" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="90" y="88" width="180" height="16" rx="2" fill="var(--linea)" fill-opacity="0.3" stroke="var(--linea)"/>
+              <rect x="270" y="88" width="100" height="16" rx="2" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="376" y="100" font-size="9.5" fill="var(--linea)" text-anchor="start">no llega a vencer</text>
+              <text x="30" y="144" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <line x1="50" y1="140" x2="545" y2="140" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="90" y="132" width="180" height="16" rx="2" fill="var(--linea)" fill-opacity="0.3" stroke="var(--linea)"/>
+              <rect x="270" y="132" width="160" height="16" rx="2" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="436" y="144" font-size="9.5" fill="var(--linea)" text-anchor="start">no llega a vencer</text>
+              <text x="170" y="56" font-size="10" fill="currentColor" text-anchor="middle">timeout de 160 ms</text>
+              <text x="250" y="34" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">S1 vence primero: candidato, término 5</text>
+              <path d="M250 60 L265 84" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M266.9 79.4 L268 88 L260.6 83.5 Z" fill="var(--acc)"/>
+              <path d="M250 60 L270 127" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M273.3 123.4 L272 132 L266.1 125.6 Z" fill="var(--acc)"/>
+              <text x="276" y="118" font-size="10" fill="var(--acc)" text-anchor="start">RequestVote: votan y reinician su timer</text>
+              <text x="300" y="186" font-size="10.5" fill="currentColor" text-anchor="middle">Timeouts al azar (150 a 300 ms): casi siempre uno gana antes de que se postulen los demás.</text>
+          </svg>
+          <figcaption>Si los tres tuvieran el mismo timeout se postularían juntos, se repartirían los votos y nadie llegaría a mayoría (split vote).</figcaption>
+        </figure>
         <div class="callout blue"><b>Partición con el líder del lado minoritario:</b> el líder viejo sigue aceptando requests y agregándolas al log, pero <b>nunca consigue mayoría → nunca commitea ni responde OK</b> ("split-brain parcial", inofensivo). La mayoría elige un líder nuevo con término mayor; al reconectarse, el viejo ve ese término, pasa a follower y sus entradas no commiteadas se pisan.</div>
 
     </section>
@@ -2453,6 +2760,41 @@
       </div>
 
         <p>Leer siempre del líder <b>no alcanza</b>: un líder viejo del lado minoritario de una partición no sabe que fue reemplazado y devolvería datos viejos.</p>
+        <figure class="diag" id="fig-raft-lectura">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Partición de cinco nodos. Del lado minoritario está S1, el líder viejo de término 3, con S2. Del lado mayoritario, S3 es el líder nuevo de término 4 y commitea x = 2 con S4 y S5. Un cliente que lee de S1 recibe x = 1, un valor viejo.">
+              <rect x="8" y="30" width="236" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <rect x="278" y="30" width="274" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <line x1="261" y1="20" x2="261" y2="180" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="261" y="14" font-size="10" fill="var(--acc4)" text-anchor="middle">partición</text>
+              <text x="126" y="146" font-size="10.5" fill="var(--linea)" text-anchor="middle">minoría</text>
+              <text x="415" y="146" font-size="10.5" fill="var(--linea)" text-anchor="middle">mayoría</text>
+              <circle cx="70" cy="95" r="20" fill="var(--acc4)" fill-opacity="0.2" stroke="var(--acc4)" stroke-width="1.6"/>
+              <text x="70" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <text x="70" y="67" font-size="9.5" fill="var(--acc4)" text-anchor="middle">líder viejo, t3</text>
+              <circle cx="180" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="180" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="340" cy="95" r="20" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.6"/>
+              <text x="340" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <text x="340" y="67" font-size="9.5" fill="var(--acc)" text-anchor="middle">líder nuevo, t4</text>
+              <circle cx="420" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="420" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S4</text>
+              <circle cx="500" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="500" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S5</text>
+              <path d="M361 90 L394 90" stroke="var(--acc)" stroke-width="1.2" fill="none"/><path d="M391.4 86.3 L399 90 L391.4 93.7 Z" fill="var(--acc)"/>
+              <path d="M352 112 Q 420 140 488 110" fill="none" stroke="var(--acc)" stroke-width="1.2"/>
+              <rect x="296" y="166" width="100" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="183" font-size="11" fill="currentColor" text-anchor="middle">A: x = 2</text>
+              <path d="M346 165 L342 121" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M338.9 124.1 L342 116 L346.4 123.5 Z" fill="var(--acc)"/>
+              <text x="470" y="183" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">commit en 3 de 5</text>
+              <rect x="20" y="166" width="100" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="70" y="183" font-size="11" fill="currentColor" text-anchor="middle">B: read x</text>
+              <path d="M60 165 L62 122" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M58.0 124.4 L62 117 L65.4 124.7 Z" fill="var(--linea)"/>
+              <path d="M80 117 L91 160" stroke="var(--acc4)" stroke-width="1.4" fill="none"/><path d="M93.8 156.5 L92 165 L86.4 158.3 Z" fill="var(--acc4)"/>
+              <text x="132" y="183" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">x = 1 (viejo)</text>
+              <text x="280" y="214" font-size="10.5" fill="var(--acc)" text-anchor="middle">Solución: antes de responder, S1 confirma con un heartbeat a una mayoría. No la consigue, así que no responde.</text>
+          </svg>
+          <figcaption>S1 no sabe que lo reemplazaron: si responde lecturas con lo que tiene, devuelve datos viejos aunque sea "el líder".</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>Lectura por el log:</b> meter la lectura en el log como una entrada (no-op para el estado) y responder recién cuando se commitea. Un líder depuesto nunca junta mayoría. Correcto pero caro (los sistemas leen mucho más de lo que escriben).</li>
     <li><b>Optimizaciones del paper:</b> (1) un líder recién electo commitea un <b>no-op</b> de su término para saber hasta dónde está commiteado; (2) antes de responder lecturas, el líder confirma con un <b>heartbeat a una mayoría</b> que sigue siendo líder.</li>
@@ -2763,12 +3105,174 @@ unlock():
             <tr><td><b>A</b> (AP)</td><td><b>Responde igual</b>: acepta la escritura o devuelve lo que tiene, aunque esté viejo o en conflicto con lo que se escribió del otro lado.</td><td><b>Dynamo</b>.</td></tr>
           </tbody>
         </table></div>
+        <figure class="diag" id="fig-cap">
+          <svg viewBox="0 0 560 198" role="img" aria-label="La red se parte en S1 por un lado y S2 y S3 por el otro, y un cliente le pide a S1 escribir x = 5. Eligiendo consistencia, S1 responde error porque no tiene mayoría. Eligiendo disponibilidad, como Dynamo, S1 acepta y después se reconcilia.">
+              <line x1="280" y1="8" x2="280" y2="192" stroke="var(--grid)" stroke-width="1"/>
+              <text x="135" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Elegir C (CP): Raft, ZooKeeper</text>
+              <circle cx="60" cy="80" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="60" y="85" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="200" cy="55" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="200" y="60" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="200" cy="115" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="200" y="120" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <line x1="130" y1="32" x2="130" y2="150" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <rect x="15" y="140" width="90" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="60" y="157" font-size="10.5" fill="currentColor" text-anchor="middle">put x = 5</text>
+              <path d="M52 139 L55 106" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M50.7 108.4 L55 101 L58.1 109.0 Z" fill="var(--linea)"/>
+              <path d="M70 101 L74 134" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M77.8 130.6 L75 139 L70.2 131.6 Z" fill="var(--acc4)"/>
+              <text x="82" y="124" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">error</text>
+              <text x="135" y="188" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">no responde: sin mayoría</text>
+              <text x="425" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Elegir A (AP): Dynamo</text>
+              <circle cx="350" cy="80" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="350" y="85" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="490" cy="55" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="490" y="60" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="490" cy="115" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="490" y="120" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <line x1="420" y1="32" x2="420" y2="150" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <rect x="305" y="140" width="90" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="350" y="157" font-size="10.5" fill="currentColor" text-anchor="middle">put x = 5</text>
+              <path d="M342 139 L345 106" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M340.7 108.4 L345 101 L348.1 109.0 Z" fill="var(--linea)"/>
+              <path d="M360 101 L364 134" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M367.8 130.6 L365 139 L360.2 131.6 Z" fill="var(--acc)"/>
+              <text x="372" y="124" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">OK</text>
+              <text x="425" y="188" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">responde: después se reconcilia</text>
+          </svg>
+          <figcaption>P no se elige: la partición pasa. Lo que se elige es qué hace el lado aislado.</figcaption>
+        </figure>
         <p><b>Por qué Dynamo eligió A:</b> en el carrito, que falle un "agregar al carrito" es una venta perdida; un carrito con una inconsistencia temporal se arregla después. De esa elección sale todo el resto del diseño: <em>sloppy quorum</em> y <em>hinted handoff</em> (nunca rechazar una escritura por réplicas caídas), consistencia eventual con anti-entropy, y versiones concurrentes con relojes vectoriales que el cliente reconcilia (por eso a veces reaparece un ítem borrado).</p>
         <div class="callout blue"><b>Para el examen:</b> ante una partición, un sistema distribuido elige entre consistencia fuerte y disponibilidad. Dynamo es <b>AP</b> (siempre acepta lecturas y escrituras, a costa de datos viejos o versiones en conflicto que se reconcilian después). Raft y ZooKeeper son <b>CP</b> (el lado sin mayoría deja de aceptar escrituras para no romper la consistencia).</div>
         <h3 id="e21-particionado-consistent-hashing">Particionado: consistent hashing</h3>
         
           <div class="callout danger"><b>hash(k) mod N:</b> al pasar de N a N+1 nodos cambia el destino de <b>casi todas</b> las claves (≈ N/(N+1) de ellas) → hay que mover casi todo el dataset (rehash masivo). Con miles de nodos, inviable.</div>
           <div class="callout"><b>Consistent hashing:</b> el espacio del hash (MD5, 128 bits) es un <b>anillo</b>; cada nodo tiene una posición y cada clave va al <b>primer nodo en sentido horario</b>. Agregar un nodo sólo mueve las claves del tramo que pasa a cubrir (≈ 1/N del total), robadas a su sucesor.</div>
+        <figure class="diag" id="fig-modn">
+          <svg viewBox="0 0 560 168" role="img" aria-label="Doce claves con hash 0 a 11. Con mod 3 y con mod 4 caen en nodos distintos; 9 de las 12 cambian de nodo al agregar el cuarto.">
+              <text x="50" y="46" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">hash</text>
+              <text x="50" y="76" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">mod 3</text>
+              <text x="50" y="106" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">mod 4</text>
+              <rect x="60" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="79" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="60" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="79" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="60" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="79" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="100" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="119" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="100" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="119" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="100" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="119" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="140" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="159" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="140" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="159" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="140" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="159" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="180" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="199" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="180" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="199" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="180" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="199" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <rect x="220" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="239" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="220" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="239" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="220" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="239" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N0</text>
+              <rect x="260" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="279" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="260" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="279" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="260" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="279" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N1</text>
+              <rect x="300" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="319" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="300" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="319" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="300" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="319" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N2</text>
+              <rect x="340" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="359" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="340" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="359" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="340" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="359" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <rect x="380" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="399" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="380" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="399" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="380" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="399" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N0</text>
+              <rect x="420" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="439" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">9</text>
+              <rect x="420" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="439" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="420" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="439" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N1</text>
+              <rect x="460" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="479" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">10</text>
+              <rect x="460" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="479" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="460" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="479" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N2</text>
+              <rect x="500" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="519" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">11</text>
+              <rect x="500" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="519" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="500" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="519" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <text x="280" y="140" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">Al pasar de 3 a 4 nodos, 9 de 12 claves cambian de nodo (≈ N/(N+1)).</text>
+              <text x="280" y="158" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">Con consistent hashing se mueve ≈ 1/N.</text>
+          </svg>
+          <figcaption>Con hash mod N, agregar un nodo cambia el destino de casi todas las claves: hay que mover casi todo el dataset.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-anillo">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Izquierda: anillo con nodos A a F; la clave k cae entre A y B y va a B, el primero en sentido horario; sus tres réplicas son B, C y D. Derecha: entra el nodo G entre A y B y sólo las claves de ese tramo pasan de B a G.">
+              <line x1="280" y1="8" x2="280" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <text x="140" y="18" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Clave k: N = 3 réplicas</text>
+              <circle cx="140" cy="132" r="82" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M190.5 67.4 A82 82 0 0 1 209.5 88.5" fill="none" stroke="var(--acc)" stroke-width="3"/>
+              <circle cx="140.0" cy="50.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="140.0" y="54.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">A</text>
+              <circle cx="211.0" cy="91.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="211.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">B</text>
+              <circle cx="211.0" cy="173.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="211.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">C</text>
+              <circle cx="140.0" cy="214.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="140.0" y="218.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">D</text>
+              <circle cx="69.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="69.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">E</text>
+              <circle cx="69.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="69.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">F</text>
+              <circle cx="187.0" cy="64.8" r="4" fill="currentColor"/>
+              <text x="190.0" y="45.4" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">k</text>
+              <text x="140" y="128" font-size="10" fill="var(--acc)" text-anchor="middle">k va al primer nodo</text>
+              <text x="140" y="142" font-size="10" fill="var(--acc)" text-anchor="middle">en sentido horario (B)</text>
+              <text x="140" y="156" font-size="10" fill="var(--acc)" text-anchor="middle" font-weight="700">preference list: B, C, D</text>
+              <text x="420" y="18" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Entra G: sólo se mueve un tramo</text>
+              <circle cx="420" cy="132" r="82" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M422.9 50.0 A82 82 0 0 1 459.8 60.3" fill="none" stroke="var(--acc4)" stroke-width="4"/>
+              <circle cx="420.0" cy="50.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="420.0" y="54.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">A</text>
+              <circle cx="491.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="491.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">B</text>
+              <circle cx="491.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="491.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">C</text>
+              <circle cx="420.0" cy="214.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="420.0" y="218.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">D</text>
+              <circle cx="349.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="349.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">E</text>
+              <circle cx="349.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="349.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">F</text>
+              <circle cx="461.0" cy="61.0" r="13" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="461.0" y="65.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">G</text>
+              <text x="420" y="128" font-size="10" fill="var(--acc4)" text-anchor="middle">las claves entre A y G</text>
+              <text x="420" y="142" font-size="10" fill="var(--acc4)" text-anchor="middle">pasan de B a G;</text>
+              <text x="420" y="156" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">el resto no se mueve</text>
+          </svg>
+          <figcaption>Consistent hashing: el espacio del hash es un anillo. Agregar un nodo sólo le roba claves a su sucesor (≈ 1/N del total). En la práctica cada servidor aparece en muchos puntos (nodos virtuales).</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>Nodos virtuales (tokens):</b> cada servidor físico aparece en muchos puntos del anillo (cientos). Al entrar o salir un nodo, la carga se reparte entre muchos vecinos; y se puede dar más vnodes a las máquinas más potentes (heterogeneidad).</li>
     <li><b>Replicación:</b> la clave se guarda en los <b>N</b> (típ. 3) nodos siguientes del anillo: la <b>preference list</b> (salteando vnodes del mismo físico).</li>
@@ -2807,6 +3311,43 @@ unlock():
 </ol>
         <div class="formula">Clock condition: a → b ⇒ C(a) &lt; C(b) &nbsp;&nbsp;(sólo en ese sentido)</div>
         <div class="callout warning"><b>Limitación:</b> la recíproca <b>no</b> vale. C(a) &lt; C(b) puede significar a → b <em>o</em> que son concurrentes. Con relojes de Lamport no se puede detectar concurrencia.</div>
+        <figure class="diag" id="fig-lamport">
+          <svg viewBox="0 0 560 260" role="img" aria-label="Tres procesos con relojes de Lamport. P1 tiene a con 1, s con 2 y e con 3; P1 envía a P2, que recibe en r con 3 y envía en s2 con 4 a P3, que recibe en r2 con 5. El evento e tiene reloj 3, menor que 5, pero es concurrente con r2.">
+              <text x="24" y="54" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P1</text>
+              <line x1="44" y1="50" x2="545" y2="50" stroke="var(--linea)" stroke-width="1"/>
+              <text x="24" y="124" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P2</text>
+              <line x1="44" y1="120" x2="545" y2="120" stroke="var(--linea)" stroke-width="1"/>
+              <text x="24" y="194" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P3</text>
+              <line x1="44" y1="190" x2="545" y2="190" stroke="var(--linea)" stroke-width="1"/>
+              <path d="M530 45 L540 50 L530 55" fill="none" stroke="var(--linea)"/>
+              <circle cx="100" cy="50" r="5" fill="var(--acc)"/>
+              <text x="100" y="40" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">a (1)</text>
+              <circle cx="170" cy="50" r="5" fill="var(--acc)"/>
+              <text x="170" y="40" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">s (2)</text>
+              <circle cx="430" cy="50" r="5" fill="var(--acc4)"/>
+              <text x="430" y="40" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">e (3)</text>
+              <circle cx="130" cy="120" r="5" fill="currentColor"/>
+              <text x="130" y="142" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">b (1)</text>
+              <circle cx="250" cy="120" r="5" fill="var(--acc)"/>
+              <text x="250" y="142" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">r (3)</text>
+              <circle cx="310" cy="120" r="5" fill="var(--acc)"/>
+              <text x="310" y="110" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">s2 (4)</text>
+              <circle cx="150" cy="190" r="5" fill="currentColor"/>
+              <text x="150" y="212" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">c (1)</text>
+              <circle cx="280" cy="190" r="5" fill="currentColor"/>
+              <text x="280" y="212" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">d (2)</text>
+              <circle cx="400" cy="190" r="5" fill="var(--acc)"/>
+              <text x="400" y="212" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">r2 (5)</text>
+              <path d="M172 53 L243 113" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M243.4 108.1 L247 116 L238.6 113.9 Z" fill="var(--acc)"/>
+              <text x="222" y="76" font-size="10" fill="var(--acc)" text-anchor="middle">t = 2</text>
+              <path d="M312 123 L393 183" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M393.0 178.3 L397 186 L388.5 184.4 Z" fill="var(--acc)"/>
+              <text x="366" y="146" font-size="10" fill="var(--acc)" text-anchor="middle">t = 4</text>
+              <text x="250" y="160" font-size="9.5" fill="var(--linea)" text-anchor="middle">max(1, 2) + 1 = 3</text>
+              <text x="400" y="222" font-size="9.5" fill="var(--linea)" text-anchor="middle">max(2, 4) + 1 = 5</text>
+              <text x="282" y="250" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">C(e) = 3 < C(r2) = 5, pero e y r2 son concurrentes (no hay camino de e a r2). Lamport no detecta concurrencia.</text>
+          </svg>
+          <figcaption>Reglas: +1 en cada evento; al recibir, max(propio, t) + 1. En color, la cadena causal a, s, r, s2, r2: sus relojes crecen (clock condition). Lo contrario no vale: e tiene un reloj menor que r2 sin haber pasado antes.</figcaption>
+        </figure>
         <ul class="study-list">
     <li><b>Orden total:</b> ordenar todos los eventos por (C, id de proceso) desempatando arbitrariamente (pero de forma determinística). Es un orden total que <b>respeta</b> happens-before.</li>
     <li><b>Ejemplo: chat distribuido.</b> Cada mensaje lleva (reloj, proceso). Si cada participante inserta los mensajes en su historial ordenados por ese par, todos ven el mismo chat y la respuesta "Yo voy" nunca aparece antes de "¿Quién viene a comer?" (hay cadena causal). Lamport lo usa en el paper para exclusión mutua.</li>
@@ -2842,6 +3383,34 @@ unlock():
           </tbody>
         </table></div>
         <p>El vector de <b>r</b>, [2,2,0], se lee: P2 conoce 2 eventos de P1 (a y s), 2 propios (b y r) y ninguno de P3. <b>a → r</b> porque [1,0,0] &lt; [2,2,0] (todas ≤ y alguna &lt;). <b>c ∥ r</b> porque [0,0,1] y [2,2,0] son incomparables (c gana en la posición 3; r, en la 1 y la 2).</p>
+        <figure class="diag" id="fig-vc-diagrama">
+          <svg viewBox="0 0 560 238" role="img" aria-label="El ejemplo de la tabla en un diagrama de tres procesos. P1 tiene a [1,0,0] y s [2,0,0], que envía a P2. P2 tiene b [0,1,0] y recibe en r con [2,2,0]. P3 tiene c [0,0,1]. a precede a r porque su vector es menor; c y r son incomparables, o sea concurrentes.">
+              <text x="24" y="54" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P1</text>
+              <line x1="44" y1="50" x2="545" y2="50" stroke="var(--linea)" stroke-width="1"/>
+              <text x="24" y="124" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P2</text>
+              <line x1="44" y1="120" x2="545" y2="120" stroke="var(--linea)" stroke-width="1"/>
+              <text x="24" y="194" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P3</text>
+              <line x1="44" y1="190" x2="545" y2="190" stroke="var(--linea)" stroke-width="1"/>
+              <circle cx="110" cy="50" r="5" fill="var(--acc)"/>
+              <text x="110" y="40" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">a [1,0,0]</text>
+              <circle cx="220" cy="50" r="5" fill="var(--acc)"/>
+              <text x="220" y="40" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">s [2,0,0]</text>
+              <circle cx="160" cy="120" r="5" fill="currentColor"/>
+              <text x="160" y="144" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">b [0,1,0]</text>
+              <circle cx="350" cy="120" r="5" fill="var(--acc)"/>
+              <text x="350" y="144" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">r [2,2,0]</text>
+              <circle cx="300" cy="190" r="5" fill="var(--acc4)"/>
+              <text x="300" y="214" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">c [0,0,1]</text>
+              <path d="M222 53 L342 114" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M341.7 109.1 L347 116 L338.3 115.9 Z" fill="var(--acc)"/>
+              <text x="300" y="78" font-size="10" fill="var(--acc)" text-anchor="middle">m lleva [2,0,0]</text>
+              <text x="350" y="158" font-size="9.5" fill="var(--linea)" text-anchor="middle">max([0,1,0], [2,0,0]) = [2,1,0], +1 propio</text>
+              <text x="450" y="22" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">a → r:</text>
+              <text x="450" y="36" font-size="10" fill="var(--acc)" text-anchor="start">[1,0,0] < [2,2,0]</text>
+              <text x="420" y="214" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">c y r: concurrentes</text>
+              <text x="420" y="228" font-size="9.5" fill="var(--acc4)" text-anchor="start">[0,0,1] y [2,2,0] no se comparan</text>
+          </svg>
+          <figcaption>Cada posición cuenta cuántos eventos de ese proceso se conocen. Comparando vectores se sabe si un evento precedió a otro (todas las posiciones ≤) o si son concurrentes (cada uno gana en alguna).</figcaption>
+        </figure>
         <div class="formula">V(a) ≤ V(b) ⇔ ∀i: V(a)[i] ≤ V(b)[i] &nbsp;&nbsp;&nbsp; V(a) &lt; V(b) ⇔ V(a) ≤ V(b) y V(a) ≠ V(b)</div>
         
           <div class="callout"><b>Causalidad (si y sólo si):</b> a → b ⇔ V(a) &lt; V(b): todas las componentes ≤ y al menos una estrictamente menor.</div>
@@ -2871,6 +3440,36 @@ unlock():
     <li><b>Update:</b> no se escribe a ciegas: <code>get</code> devuelve valor + <b>contexto opaco</b> (el vector); el <code>put</code> devuelve ese contexto. El coordinador incrementa su posición: (0,1,0) → (1,1,0). Quien recibe (1,1,0) teniendo (0,1,0) ve que es descendiente y <b>reemplaza</b>.</li>
     <li><b>Escrituras concurrentes:</b> dos puts sobre la misma versión llegan a S1 y S3 → (1,1,0) y (0,1,1): incomparables. Dynamo <b>guarda las dos versiones</b> (siblings).</li>
         </ul>
+        <figure class="diag" id="fig-dynamo-versiones">
+          <svg viewBox="0 0 560 186" role="img" aria-label="Versiones de una clave en Dynamo. D1 con vector [0,1,0] recibe dos puts concurrentes, por S1 y por S3, que dan D2 [1,1,0] y D3 [0,1,1]. Son incomparables y se guardan las dos. El cliente las recibe en un get, las fusiona y escribe por S2 D4 [1,2,1], que domina a ambas.">
+              <rect x="14" y="80" width="108" height="42" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="68" y="98" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">D1</text>
+              <text x="68" y="114" font-size="10.5" fill="currentColor" text-anchor="middle">[0,1,0]</text>
+              <rect x="214" y="28" width="108" height="42" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="268" y="46" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">D2</text>
+              <text x="268" y="62" font-size="10.5" fill="currentColor" text-anchor="middle">[1,1,0]</text>
+              <rect x="214" y="132" width="108" height="42" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="268" y="150" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">D3</text>
+              <text x="268" y="166" font-size="10.5" fill="currentColor" text-anchor="middle">[0,1,1]</text>
+              <rect x="430" y="80" width="116" height="42" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="488" y="98" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">D4</text>
+              <text x="488" y="114" font-size="10.5" fill="currentColor" text-anchor="middle">[1,2,1]</text>
+              <path d="M122 94 L208 54" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M204.4 51.8 L213 52 L207.6 58.6 Z" fill="var(--linea)"/>
+              <text x="150" y="60" font-size="10" fill="var(--linea)" text-anchor="middle">put vía S1</text>
+              <path d="M122 108 L208 148" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M207.6 143.4 L213 150 L204.4 150.2 Z" fill="var(--linea)"/>
+              <text x="150" y="148" font-size="10" fill="var(--linea)" text-anchor="middle">put vía S3</text>
+              <path d="M322 52 L424 92" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M423.2 87.7 L429 94 L420.5 94.6 Z" fill="var(--acc)"/>
+              <path d="M322 150 L424 110" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M420.5 107.4 L429 108 L423.2 114.3 Z" fill="var(--acc)"/>
+              <text x="376" y="60" font-size="10" fill="var(--acc)" text-anchor="middle">get devuelve</text>
+              <text x="376" y="72" font-size="10" fill="var(--acc)" text-anchor="middle">las dos</text>
+              <text x="376" y="140" font-size="10" fill="var(--acc)" text-anchor="middle">el cliente fusiona</text>
+              <text x="376" y="152" font-size="10" fill="var(--acc)" text-anchor="middle">y escribe vía S2</text>
+              <text x="268" y="100" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">concurrentes:</text>
+              <text x="268" y="114" font-size="10.5" fill="var(--acc4)" text-anchor="middle">se guardan las dos</text>
+              <text x="488" y="140" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">domina a las dos</text>
+          </svg>
+          <figcaption>Si un vector domina al otro, Dynamo descarta el viejo solo (reconciliación sintáctica). Si son concurrentes, devuelve las dos versiones y reconcilia el cliente (semántica: el carrito une las listas).</figcaption>
+        </figure>
         
           <div class="callout"><b>Reconciliación sintáctica:</b> si una versión desciende de la otra (vectores comparables), el sistema descarta la vieja automáticamente.</div>
           <div class="callout blue"><b>Reconciliación semántica:</b> si son concurrentes, Dynamo no sabe interpretar los bytes: en el próximo <code>get</code> le devuelve al <b>cliente todas las versiones</b> + un contexto que las resume; la aplicación las fusiona (carrito: unión de listas) y escribe el resultado con ese contexto, que domina a ambas.</div>
@@ -2992,6 +3591,43 @@ unlock():
     <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
     <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
         </ul>
+        <figure class="diag" id="fig-ddb-arquitectura">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Arquitectura de DynamoDB. El cliente habla con el request router, que busca en la partition metadata qué grupo atiende el rango de la clave y manda el pedido al líder de un grupo de tres storage nodes en tres zonas de disponibilidad. Debajo, el auto-admin, separado, crea réplicas, parte rangos y actualiza la tabla.">
+              <rect x="8" y="86" width="70" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="43" y="107" font-size="11" fill="currentColor" text-anchor="middle">Cliente</text>
+              <rect x="104" y="86" width="104" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="156" y="107" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Request router</text>
+              <path d="M78 102 L98 102" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M95.1 98.2 L103 102 L95.1 105.8 Z" fill="var(--linea)"/>
+              <rect x="104" y="14" width="104" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="156" y="32" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Partition</text>
+              <text x="156" y="47" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">metadata</text>
+              <path d="M150 85 L150 66" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M146.3 68.6 L150 61 L153.7 68.6 Z" fill="var(--linea)"/>
+              <text x="146" y="76" font-size="9.5" fill="var(--linea)" text-anchor="end">rango</text>
+              <rect x="244" y="34" width="304" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <text x="396" y="28" font-size="10.5" fill="var(--linea)" text-anchor="middle">grupo de replicación (Multi-Paxos)</text>
+              <rect x="254" y="60" width="86" height="60" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="297" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Líder</text>
+              <text x="297" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 1</text>
+              <text x="297" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <rect x="354" y="60" width="86" height="60" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="397" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica</text>
+              <text x="397" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 2</text>
+              <text x="397" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <rect x="454" y="60" width="86" height="60" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="497" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica</text>
+              <text x="497" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 3</text>
+              <text x="497" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <path d="M208 100 L248 93" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M244.5 89.6 L253 92 L245.9 97.2 Z" fill="var(--acc)"/>
+              <path d="M340 90 L348 90" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M345.3 86.3 L353 90 L345.3 93.7 Z" fill="var(--acc)"/>
+              <path d="M297 60 Q 397 40 494 58" fill="none" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="396" y="140" font-size="10.5" fill="var(--acc)" text-anchor="middle">put: el líder responde con 2 de 3</text>
+              <rect x="104" y="178" width="444" height="36" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="326" y="200" font-size="10.5" fill="currentColor" text-anchor="middle">Auto-admin (control plane): crea réplicas, parte rangos, actualiza la tabla</text>
+              <path d="M156 177 L156 124" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M152.4 126.5 L156 119 L159.6 126.5 Z" fill="var(--linea)"/>
+              <path d="M396 177 L396 160" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M392.4 162.5 L396 155 L399.6 162.5 Z" fill="var(--linea)"/>
+          </svg>
+          <figcaption>Arriba el data plane (get y put en tiempo real); abajo el control plane. Si el control plane se cae, los gets y puts siguen andando.</figcaption>
+        </figure>
         <h3 id="e25-ubicar-claves-sin-anillo-rangos-metadata">Ubicar claves sin anillo: rangos + metadata</h3>
         <p>La clave es que <b>la función de hash nunca cambia</b>; lo que cambia es una <b>tabla</b> que dice qué grupo atiende cada rango. En consistent hashing la ubicación <em>se calcula</em>; en DynamoDB <em>se busca</em>.</p>
         <ol class="study-list">
@@ -3008,6 +3644,35 @@ unlock():
             <tr><td>… hasta 2¹²⁸ − 1</td><td>…</td></tr>
           </tbody>
         </table></div>
+        <figure class="diag" id="fig-ddb-rangos">
+          <svg viewBox="0 0 560 176" role="img" aria-label="El espacio del hash, de 0 a 2 a la 128, cortado en cuatro rangos asignados a los grupos G1 a G4. Después de partir el rango caliente R2 en R2a y R2b, R2b pasa a un grupo nuevo G5 y los demás rangos no cambian.">
+              <text x="10" y="22" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">antes</text>
+              <text x="10" y="102" font-size="11" fill="var(--acc4)" text-anchor="start" font-weight="700">después de partir R2 (caliente)</text>
+              <rect x="10" y="30" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="70.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R1 → G1</text>
+              <rect x="130" y="30" width="138" height="30" rx="2" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="200.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">R2 → G2</text>
+              <rect x="270" y="30" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="330.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R3 → G3</text>
+              <rect x="390" y="30" width="158" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="470.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R4 → G4</text>
+              <rect x="10" y="110" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="70.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R1 → G1</text>
+              <rect x="130" y="110" width="68" height="30" rx="2" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="165.0" y="130" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">R2a → G2</text>
+              <rect x="200" y="110" width="68" height="30" rx="2" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="235.0" y="130" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">R2b → G5</text>
+              <rect x="270" y="110" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="330.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R3 → G3</text>
+              <rect x="390" y="110" width="158" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="470.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R4 → G4</text>
+              <text x="10" y="74" font-size="10" fill="var(--linea)" text-anchor="start">0</text>
+              <text x="550" y="74" font-size="10" fill="var(--linea)" text-anchor="end">2¹²⁸</text>
+              <text x="280" y="74" font-size="10" fill="var(--linea)" text-anchor="middle">espacio del hash (fijo)</text>
+              <text x="280" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">El hash de cada clave no cambia: sólo cambia una fila de la tabla rango → grupo.</text>
+          </svg>
+          <figcaption>Partir un rango o mover una réplica es una decisión explícita del auto-admin, y sólo afecta a ese rango.</figcaption>
+        </figure>
         <p><b>Cómo soporta que los nodos cambien:</b> cada cambio es una decisión explícita del control plane (el auto-admin), que actualiza una fila de la tabla.</p>
         <ul class="study-list">
     <li><b>Se cae un storage node:</b> los rangos no cambian. El grupo sigue con 2 de 3 (mayoría); el auto-admin, que es el detector de fallas, crea una réplica nueva en otro nodo, la llena copiando de las sobrevivientes y cambia la fila: "0 a 1000 → S1, S2, <b>S7</b>". Ninguna otra partición se entera.</li>
@@ -3062,9 +3727,60 @@ unlock():
           </tbody>
         </table></div>
         <div class="callout"><b>Serializabilidad:</b> el resultado de ejecutar transacciones concurrentes (con operaciones intercaladas) es igual al de <b>algún orden serial</b> (una detrás de otra). Ej.: x=y=10; Tx1 = {x+1, y−1}; Tx2 = {leer x, leer y}. Resultados válidos: (11, 9) o (10, 10). Leer (11, 10) no es serializable.</div>
+        <figure class="diag" id="fig-serializable">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Con x e y en 10, Tx1 suma 1 a x y resta 1 a y, y Tx2 lee x e y. En orden serial Tx2 ve 11 y 9. Intercalado, Tx2 lee x después del cambio de Tx1 e y antes, y ve 11 y 10, que no corresponde a ningún orden serial.">
+              <text x="10" y="22" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Serial: Tx1 entera, después Tx2</text>
+              <text x="40" y="52" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx1</text>
+              <line x1="48" y1="48" x2="430" y2="48" stroke="var(--grid)" stroke-width="1"/>
+              <text x="40" y="82" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx2</text>
+              <line x1="48" y1="78" x2="430" y2="78" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="60" y="36" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="102" y="52" font-size="10.5" fill="currentColor" text-anchor="middle">x = 11</text>
+              <rect x="152" y="36" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="194" y="52" font-size="10.5" fill="currentColor" text-anchor="middle">y = 9</text>
+              <rect x="244" y="66" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="286" y="82" font-size="10.5" fill="currentColor" text-anchor="middle">lee x: 11</text>
+              <rect x="336" y="66" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="378" y="82" font-size="10.5" fill="currentColor" text-anchor="middle">lee y: 9</text>
+              <text x="490" y="60" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">Tx2 ve (11, 9)</text>
+              <text x="490" y="76" font-size="10" fill="var(--acc)" text-anchor="middle">válido</text>
+              <text x="10" y="118" font-size="11.5" fill="var(--acc4)" text-anchor="start" font-weight="700">Intercalado</text>
+              <text x="40" y="148" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx1</text>
+              <line x1="48" y1="144" x2="430" y2="144" stroke="var(--grid)" stroke-width="1"/>
+              <text x="40" y="178" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx2</text>
+              <line x1="48" y1="174" x2="430" y2="174" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="60" y="132" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="102" y="148" font-size="10.5" fill="currentColor" text-anchor="middle">x = 11</text>
+              <rect x="152" y="162" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="194" y="178" font-size="10.5" fill="currentColor" text-anchor="middle">lee x: 11</text>
+              <rect x="244" y="162" width="84" height="24" rx="4" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="286" y="178" font-size="10.5" fill="var(--acc4)" text-anchor="middle">lee y: 10</text>
+              <rect x="336" y="132" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="378" y="148" font-size="10.5" fill="currentColor" text-anchor="middle">y = 9</text>
+              <text x="490" y="156" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">Tx2 ve (11, 10)</text>
+              <text x="490" y="172" font-size="10" fill="var(--acc4)" text-anchor="middle">no es ningún orden serial</text>
+              <text x="280" y="212" font-size="10.5" fill="var(--acc)" text-anchor="middle">Con 2PL estricto, Tx2 espera el lock de x hasta que Tx1 commitea: el intercalado malo no puede pasar.</text>
+          </svg>
+          <figcaption>Serializable = el resultado coincide con el de algún orden serial. Los válidos son (11, 9) y (10, 10).</figcaption>
+        </figure>
         
           <div class="callout"><b>Pesimista: two-phase locking (2PL, Gray 1976).</b> Antes de leer/escribir un dato se toma su lock. <em>Growing</em>: sólo se adquieren; <em>shrinking</em>: sólo se liberan. <b>Strict/riguroso:</b> se liberan <b>después del commit</b> → serializable. Los clientes esperan; puede haber <b>deadlock</b>. En distribuido, cada participante guarda los locks de sus datos.</div>
           <div class="callout blue"><b>Optimista (OCC):</b> no hay locks ni espera (no hay deadlock): se asume que no habrá conflicto y se <b>valida antes de escribir</b>; si hubo conflicto, se aborta y <b>reintenta</b>. Ej.: versión en ZooKeeper, <em>timestamp ordering</em> en DynamoDB. Conviene cuando hay poca contención.</div>
+        <figure class="diag" id="fig-2pl">
+          <svg viewBox="0 0 560 180" role="img" aria-label="Gráfico de locks tomados en el tiempo con two-phase locking. En la fase growing la transacción sólo adquiere locks y la cantidad sube; en el commit los suelta todos de golpe.">
+              <line x1="50" y1="150" x2="540" y2="150" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="50" y1="150" x2="50" y2="20" stroke="var(--linea)" stroke-width="1"/>
+              <text x="22" y="90" font-size="10.5" fill="var(--linea)" text-anchor="middle" transform="rotate(-90 22 90)">locks tomados</text>
+              <path d="M50 150 V124 H110 V98 H170 V72 H230 V46 H330 V150" fill="var(--acc)" fill-opacity="0.12" stroke="var(--acc)" stroke-width="2"/>
+              <text x="140" y="40" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">growing: sólo toma</text>
+              <line x1="330" y1="30" x2="330" y2="150" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="330" y="24" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">commit</text>
+              <text x="345" y="90" font-size="11" fill="var(--acc)" text-anchor="start" font-weight="700">estricto: suelta todo</text>
+              <text x="345" y="106" font-size="11" fill="var(--acc)" text-anchor="start" font-weight="700">después del commit</text>
+              <text x="295" y="172" font-size="10" fill="var(--linea)" text-anchor="middle">tiempo →</text>
+          </svg>
+          <figcaption>2PL: primero sólo se adquieren locks, después sólo se liberan. En la versión estricta se liberan después del commit, y eso da serializabilidad (con riesgo de deadlock).</figcaption>
+        </figure>
         <div class="table-wrap"><table>
           <thead><tr><th></th><th>Pesimista</th><th>Optimista</th></tr></thead>
           <tbody>

@@ -3,6 +3,31 @@
 
         <p>GFS dejó dos problemas: <b>no hay escrituras atómicas</b> (réplicas permanentemente distintas) ni <b>consistencia fuerte</b> (linealizabilidad), y el <b>master es un punto único de falla</b>. Replicar el master sin cuidado lleva a <b>split-brain</b>: ante una partición, cada lado acepta escrituras (x=15 de un lado, x=20 del otro) y no hay forma de reconciliar. Teorema CAP: particionada la red, la mitad que no avanza o devuelve error (pierde disponibilidad) o devuelve datos viejos (pierde consistencia).</p>
         <div class="def"><b>Mayoría:</b> M = ⌊N/2⌋ + 1. Con <b>N impar</b>, cualquier partición deja <em>exactamente una</em> mitad con mayoría: esa asimetría permite que cada nodo decida solo si puede avanzar, sin hablar con el otro lado. N es un parámetro de configuración: no cambia cuando se caen nodos.</div>
+        <figure class="diag" id="fig-quorum-particion">
+          <svg viewBox="0 0 560 190" role="img" aria-label="Izquierda: cinco nodos partidos en un grupo de tres y uno de dos; el de tres tiene mayoría y sigue funcionando. Derecha: cuatro nodos partidos dos y dos; la mayoría es tres y ningún lado la tiene.">
+              <line x1="280" y1="8" x2="280" y2="192" stroke="var(--grid)" stroke-width="1"/>
+              <text x="140" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">N = 5, partición 3 | 2</text>
+              <circle cx="40" cy="60" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="100" cy="60" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="70" cy="112" r="17" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.3"/>
+              <circle cx="200" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="230" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="160" y1="34" x2="160" y2="140" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="70" y="160" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">3 de 5: mayoría</text>
+              <text x="70" y="176" font-size="10.5" fill="var(--acc)" text-anchor="middle">elige líder y commitea</text>
+              <text x="215" y="160" font-size="11" fill="var(--linea)" text-anchor="middle" font-weight="700">2 de 5</text>
+              <text x="215" y="176" font-size="10.5" fill="var(--linea)" text-anchor="middle">no avanza</text>
+              <text x="420" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">N = 4, partición 2 | 2</text>
+              <circle cx="330" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="370" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="470" cy="60" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <circle cx="510" cy="112" r="17" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="420" y1="34" x2="420" y2="140" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="420" y="160" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">la mayoría es 3: ningún lado la tiene</text>
+              <text x="420" y="176" font-size="10.5" fill="var(--acc4)" text-anchor="middle">nadie elige líder ni commitea</text>
+          </svg>
+          <figcaption>Con N impar, cualquier partición deja exactamente un lado con mayoría. Con N = 4 un corte 2 | 2 frena todo, y además tolera las mismas fallas que N = 3.</figcaption>
+        </figure>
         <table>
           <thead><tr><th>N</th><th>Mayoría (quórum)</th><th>Fallas toleradas</th><th>Partición 50/50</th></tr></thead>
           <tbody>
@@ -13,6 +38,26 @@
           </tbody>
         </table>
         <div class="formula">N = 2f + 1 &nbsp;⇒&nbsp; tolera f fallas &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; quórums: W + R &gt; N</div>
+        <figure class="diag" id="fig-quorum-cruce">
+          <svg viewBox="0 0 560 162" role="img" aria-label="Cinco nodos. La escritura se confirmó en S1, S2 y S3; la lectura consulta S3, S4 y S5. S3 está en los dos grupos.">
+              <circle cx="80" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="80" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="180" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="180" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="280" cy="70" r="20" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.8"/>
+              <text x="280" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <circle cx="380" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="380" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S4</text>
+              <circle cx="480" cy="70" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="480" y="75" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S5</text>
+              <path d="M58 40 V32 H302 V40" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+              <text x="180" y="24" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">escritura confirmada en 3 (W = 3)</text>
+              <path d="M258 100 V108 H502 V100" fill="none" stroke="var(--linea)" stroke-width="1.5"/>
+              <text x="380" y="124" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">lectura de otros 3 (R = 3)</text>
+              <text x="280" y="152" font-size="11" fill="currentColor" text-anchor="middle">W + R = 6 > 5: S3 está en los dos, así que la lectura ve la última escritura.</text>
+          </svg>
+          <figcaption>Dos mayorías siempre comparten al menos un nodo. Por eso el lado con mayoría tiene una copia de todo lo commiteado.</figcaption>
+        </figure>
         <ul>
     <li><b>Intersección de quórums:</b> dos mayorías siempre comparten al menos un nodo. Si la escritura se confirmó en una mayoría, <b>toda mayoría contiene al menos un nodo actualizado</b>.</li>
     <li><b>Quorum systems (Gifford):</b> W + R &gt; N garantiza que toda lectura toca un nodo con la última escritura (p. ej. N=5: W=3/R=3, W=4/R=2, W=5/R=1). Raft usa W = R = mayoría.</li>

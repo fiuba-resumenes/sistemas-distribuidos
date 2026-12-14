@@ -2,6 +2,70 @@
   <h2>10. Quién decide el orden: log externo, primary-backup, CDC</h2>
 
         <table>
+        <figure class="diag" id="fig-orden">
+          <svg viewBox="0 0 560 250" role="img" aria-label="Tres esquemas. Log externo: los writes van a Kafka y tres réplicas consumen el mismo log. Primary-backup: todos los writes van al primary, que los propaga a dos backups. CDC: Debezium lee el WAL de Postgres, lo publica en Kafka y lo consumen un data warehouse, un buscador y un servicio.">
+              <line x1="186" y1="8" x2="186" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <line x1="374" y1="8" x2="374" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <text x="93" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Log externo</text>
+              <rect x="10" y="40" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="35" y="57" font-size="10.5" fill="currentColor" text-anchor="middle">writes</text>
+              <rect x="72" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="92" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="112" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="132" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <rect x="152" y="40" width="20" height="26" fill="var(--acc)" fill-opacity="0.18" stroke="var(--acc)"/>
+              <text x="122" y="34" font-size="10" fill="var(--acc)" text-anchor="middle">Kafka: decide el orden</text>
+              <path d="M60 53 L66 53" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M63.1 49.2 L71 53 L63.1 56.8 Z" fill="var(--linea)"/>
+              <rect x="20" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="42" y="139" font-size="11" fill="currentColor" text-anchor="middle">R1</text>
+              <path d="M122 67 L46 116" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M50.4 117.9 L42 119 L46.4 111.8 Z" fill="var(--linea)"/>
+              <rect x="75" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="97" y="139" font-size="11" fill="currentColor" text-anchor="middle">R2</text>
+              <path d="M122 67 L99 114" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M103.6 113.7 L97 119 L97.0 110.6 Z" fill="var(--linea)"/>
+              <rect x="130" y="120" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="152" y="139" font-size="11" fill="currentColor" text-anchor="middle">R3</text>
+              <path d="M122 67 L149 115" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M151.4 110.6 L152 119 L145.0 114.3 Z" fill="var(--linea)"/>
+              <text x="93" y="176" font-size="10.5" fill="currentColor" text-anchor="middle">réplicas iguales, todas</text>
+              <text x="93" y="191" font-size="10.5" fill="currentColor" text-anchor="middle">consumen el mismo log</text>
+              <text x="281" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Primary-backup</text>
+              <rect x="238" y="30" width="86" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="281" y="47" font-size="11" fill="currentColor" text-anchor="middle">clientes</text>
+              <rect x="238" y="84" width="86" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="281" y="104" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Primary</text>
+              <path d="M281 56 L281 78" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M284.8 75.1 L281 83 L277.2 75.1 Z" fill="var(--linea)"/>
+              <text x="288" y="74" font-size="9.5" fill="var(--linea)" text-anchor="start">todos los writes</text>
+              <rect x="208" y="150" width="56" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="236" y="169" font-size="10.5" fill="currentColor" text-anchor="middle">Backup 1</text>
+              <path d="M281 114 L240 146" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M244.4 147.2 L236 149 L239.8 141.3 Z" fill="var(--acc)"/>
+              <rect x="304" y="150" width="56" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="332" y="169" font-size="10.5" fill="currentColor" text-anchor="middle">Backup 2</text>
+              <path d="M281 114 L328 146" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M327.8 141.6 L332 149 L323.5 147.7 Z" fill="var(--acc)"/>
+              <text x="281" y="202" font-size="10.5" fill="currentColor" text-anchor="middle">el primary decide solo</text>
+              <text x="281" y="217" font-size="10.5" fill="var(--linea)" text-anchor="middle">(Raft también, con mayoría)</text>
+              <text x="468" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">CDC</text>
+              <rect x="406" y="28" width="124" height="34" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="468" y="43" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Postgres</text>
+              <text x="468" y="57" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL</text>
+              <rect x="406" y="78" width="124" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="93" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Debezium</text>
+              <text x="468" y="107" font-size="9.5" fill="var(--linea)" text-anchor="middle">se hace pasar por réplica</text>
+              <path d="M468 62 L468 72" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M471.7 69.4 L468 77 L464.3 69.4 Z" fill="var(--linea)"/>
+              <rect x="406" y="128" width="124" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="150" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Kafka</text>
+              <path d="M468 112 L468 122" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M471.7 119.4 L468 127 L464.3 119.4 Z" fill="var(--linea)"/>
+              <rect x="380" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="408" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">warehouse</text>
+              <path d="M468 162 L413 187" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M416.3 189.2 L408 189 L413.3 182.6 Z" fill="var(--linea)"/>
+              <rect x="440" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="468" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">búsqueda</text>
+              <path d="M468 162 L468 184" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M471.6 181.5 L468 189 L464.4 181.5 Z" fill="var(--linea)"/>
+              <rect x="500" y="190" width="56" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="528" y="207" font-size="9.5" fill="currentColor" text-anchor="middle">servicio</text>
+              <path d="M468 162 L523 187" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M522.7 182.6 L528 189 L519.7 189.2 Z" fill="var(--linea)"/>
+              <text x="468" y="236" font-size="10" fill="var(--linea)" text-anchor="middle">mismas operaciones, mismo orden</text>
+          </svg>
+          <figcaption>La pregunta en los tres es la misma: quién decide el orden de las operaciones. Una vez decidido, cada réplica o consumidor es una máquina de estados que aplica lo mismo en el mismo orden.</figcaption>
+        </figure>
           <thead><tr><th>Esquema</th><th>Quién decide el orden</th><th>Notas</th></tr></thead>
           <tbody>
             <tr><td><b>Log externo</b> (active-active)</td><td>otro sistema (p. ej. Kafka)</td><td>todas las réplicas iguales consumen el mismo log. Huevo y gallina: delegamos el problema a una caja negra.</td></tr>
@@ -15,5 +79,30 @@
     <li><b>Fallas:</b> si cae un backup, se levanta otro y se lo pone al día. Si cae el primary, <b>pérdida potencial</b> de lo que aplicó y no llegó a propagar; y hay que elegir un nuevo primary.</li>
     <li><b>Change Data Capture (CDC):</b> Postgres → Debezium (se hace pasar por réplica y lee el WAL) → Kafka → consumidores distintos (data warehouse, Elasticsearch, microservicios). Todos son máquinas de estados replicadas que reciben las mismas operaciones en el mismo orden y materializan vistas equivalentes.</li>
         </ul>
+        <figure class="diag" id="fig-pb-async">
+          <svg viewBox="0 0 560 228" role="img" aria-label="Primary-backup asincrónico. El cliente A escribe x = 2 en el primary, que responde OK sin esperar al backup. Después el cliente B lee x del backup y obtiene 1, el valor viejo. Recién al final el primary replica x = 2 al backup.">
+              <text x="60" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Cliente A</text>
+              <line x1="60" y1="24" x2="60" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="200" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Primary</text>
+              <line x1="200" y1="24" x2="200" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="350" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Backup</text>
+              <line x1="350" y1="24" x2="350" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="495" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Cliente B</text>
+              <line x1="495" y1="24" x2="495" y2="178" stroke="var(--grid)" stroke-width="1" stroke-dasharray="4 4"/>
+              <path d="M60 44 L195 44" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M192.1 40.2 L200 44 L192.1 47.8 Z" fill="var(--linea)"/>
+              <text x="130" y="39" font-size="10.5" fill="currentColor" text-anchor="middle">x = 2</text>
+              <path d="M200 68 L65 68" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M67.9 71.8 L60 68 L67.9 64.2 Z" fill="var(--acc)"/>
+              <text x="130" y="63" font-size="10.5" fill="var(--acc)" text-anchor="middle">OK (sin esperar)</text>
+              <path d="M495 98 L355 98" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M357.9 101.8 L350 98 L357.9 94.2 Z" fill="var(--linea)"/>
+              <text x="422" y="93" font-size="10.5" fill="currentColor" text-anchor="middle">read x</text>
+              <path d="M350 122 L490 122" stroke="var(--acc4)" stroke-width="1.6" fill="none"/><path d="M487.0 118.1 L495 122 L487.0 125.9 Z" fill="var(--acc4)"/>
+              <text x="422" y="117" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">x = 1 (viejo)</text>
+              <path d="M200 156 L345 156" stroke="var(--linea)" stroke-width="1.3" fill="none" stroke-dasharray="4 3"/><path d="M342.3 152.3 L350 156 L342.3 159.7 Z" fill="var(--linea)"/>
+              <text x="275" y="151" font-size="10.5" fill="var(--linea)" text-anchor="middle">replica x = 2, tarde</text>
+              <text x="280" y="200" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">A ya tenía OK y B, que leyó después, ve el valor viejo: no es linealizable.</text>
+              <text x="280" y="218" font-size="10.5" fill="var(--linea)" text-anchor="middle">Si el primary se cae antes de replicar, x = 2 se pierde.</text>
+          </svg>
+          <figcaption>El primary confirma antes de replicar: lecturas viejas desde los backups y posible pérdida si el primary cae.</figcaption>
+        </figure>
         <div class="idea"><b>Práctica (Postgres):</b> replicación asincrónica vía WAL y <em>replication slots</em> (el LSN marca la posición en el WAL); replicación sincrónica = el primary espera el ack de la réplica antes de confirmar. Leer de una read-replica rompe <em>read-your-writes</em>. Los <em>dual writes</em> (escribir en la base y además notificar) no son atómicos: se resuelven leyendo el WAL como consumer + idempotency key en la base.</div>
 </section>

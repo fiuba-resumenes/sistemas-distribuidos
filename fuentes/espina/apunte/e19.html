@@ -2,6 +2,41 @@
   <h2>19. Lecturas linealizables en Raft</h2>
 
         <p>Leer siempre del líder <b>no alcanza</b>: un líder viejo del lado minoritario de una partición no sabe que fue reemplazado y devolvería datos viejos.</p>
+        <figure class="diag" id="fig-raft-lectura">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Partición de cinco nodos. Del lado minoritario está S1, el líder viejo de término 3, con S2. Del lado mayoritario, S3 es el líder nuevo de término 4 y commitea x = 2 con S4 y S5. Un cliente que lee de S1 recibe x = 1, un valor viejo.">
+              <rect x="8" y="30" width="236" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <rect x="278" y="30" width="274" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <line x1="261" y1="20" x2="261" y2="180" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="261" y="14" font-size="10" fill="var(--acc4)" text-anchor="middle">partición</text>
+              <text x="126" y="146" font-size="10.5" fill="var(--linea)" text-anchor="middle">minoría</text>
+              <text x="415" y="146" font-size="10.5" fill="var(--linea)" text-anchor="middle">mayoría</text>
+              <circle cx="70" cy="95" r="20" fill="var(--acc4)" fill-opacity="0.2" stroke="var(--acc4)" stroke-width="1.6"/>
+              <text x="70" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <text x="70" y="67" font-size="9.5" fill="var(--acc4)" text-anchor="middle">líder viejo, t3</text>
+              <circle cx="180" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="180" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="340" cy="95" r="20" fill="var(--acc)" fill-opacity="0.2" stroke="var(--acc)" stroke-width="1.6"/>
+              <text x="340" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <text x="340" y="67" font-size="9.5" fill="var(--acc)" text-anchor="middle">líder nuevo, t4</text>
+              <circle cx="420" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="420" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S4</text>
+              <circle cx="500" cy="95" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="500" y="100" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S5</text>
+              <path d="M361 90 L394 90" stroke="var(--acc)" stroke-width="1.2" fill="none"/><path d="M391.4 86.3 L399 90 L391.4 93.7 Z" fill="var(--acc)"/>
+              <path d="M352 112 Q 420 140 488 110" fill="none" stroke="var(--acc)" stroke-width="1.2"/>
+              <rect x="296" y="166" width="100" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="183" font-size="11" fill="currentColor" text-anchor="middle">A: x = 2</text>
+              <path d="M346 165 L342 121" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M338.9 124.1 L342 116 L346.4 123.5 Z" fill="var(--acc)"/>
+              <text x="470" y="183" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">commit en 3 de 5</text>
+              <rect x="20" y="166" width="100" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="70" y="183" font-size="11" fill="currentColor" text-anchor="middle">B: read x</text>
+              <path d="M60 165 L62 122" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M58.0 124.4 L62 117 L65.4 124.7 Z" fill="var(--linea)"/>
+              <path d="M80 117 L91 160" stroke="var(--acc4)" stroke-width="1.4" fill="none"/><path d="M93.8 156.5 L92 165 L86.4 158.3 Z" fill="var(--acc4)"/>
+              <text x="132" y="183" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">x = 1 (viejo)</text>
+              <text x="280" y="214" font-size="10.5" fill="var(--acc)" text-anchor="middle">Solución: antes de responder, S1 confirma con un heartbeat a una mayoría. No la consigue, así que no responde.</text>
+          </svg>
+          <figcaption>S1 no sabe que lo reemplazaron: si responde lecturas con lo que tiene, devuelve datos viejos aunque sea "el líder".</figcaption>
+        </figure>
         <ul>
     <li><b>Lectura por el log:</b> meter la lectura en el log como una entrada (no-op para el estado) y responder recién cuando se commitea. Un líder depuesto nunca junta mayoría. Correcto pero caro (los sistemas leen mucho más de lo que escriben).</li>
     <li><b>Optimizaciones del paper:</b> (1) un líder recién electo commitea un <b>no-op</b> de su término para saber hasta dónde está commiteado; (2) antes de responder lecturas, el líder confirma con un <b>heartbeat a una mayoría</b> que sigue siendo líder.</li>

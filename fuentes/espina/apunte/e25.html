@@ -13,6 +13,43 @@
     <li><b>Control plane vs data plane:</b> el <em>auto-admin</em> (control plane: crear/borrar tablas, monitoreo de flota, partir particiones calientes, backups a S3) está separado del data plane (get/put en tiempo real, con el SLA). Si se cae el control plane, el data plane sigue andando.</li>
     <li><b>SLA por diseño:</b> API recortada (put/get, items de hasta 400 KB), degradación parcial (si cae un grupo, sólo ese rango) y réplicas en distintas AZ.</li>
         </ul>
+        <figure class="diag" id="fig-ddb-arquitectura">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Arquitectura de DynamoDB. El cliente habla con el request router, que busca en la partition metadata qué grupo atiende el rango de la clave y manda el pedido al líder de un grupo de tres storage nodes en tres zonas de disponibilidad. Debajo, el auto-admin, separado, crea réplicas, parte rangos y actualiza la tabla.">
+              <rect x="8" y="86" width="70" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="43" y="107" font-size="11" fill="currentColor" text-anchor="middle">Cliente</text>
+              <rect x="104" y="86" width="104" height="32" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="156" y="107" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Request router</text>
+              <path d="M78 102 L98 102" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M95.1 98.2 L103 102 L95.1 105.8 Z" fill="var(--linea)"/>
+              <rect x="104" y="14" width="104" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="156" y="32" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">Partition</text>
+              <text x="156" y="47" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">metadata</text>
+              <path d="M150 85 L150 66" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M146.3 68.6 L150 61 L153.7 68.6 Z" fill="var(--linea)"/>
+              <text x="146" y="76" font-size="9.5" fill="var(--linea)" text-anchor="end">rango</text>
+              <rect x="244" y="34" width="304" height="120" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <text x="396" y="28" font-size="10.5" fill="var(--linea)" text-anchor="middle">grupo de replicación (Multi-Paxos)</text>
+              <rect x="254" y="60" width="86" height="60" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="297" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Líder</text>
+              <text x="297" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 1</text>
+              <text x="297" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <rect x="354" y="60" width="86" height="60" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="397" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica</text>
+              <text x="397" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 2</text>
+              <text x="397" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <rect x="454" y="60" width="86" height="60" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="497" y="80" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Réplica</text>
+              <text x="497" y="96" font-size="10" fill="var(--linea)" text-anchor="middle">AZ 3</text>
+              <text x="497" y="111" font-size="9.5" fill="var(--linea)" text-anchor="middle">WAL + B-tree</text>
+              <path d="M208 100 L248 93" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M244.5 89.6 L253 92 L245.9 97.2 Z" fill="var(--acc)"/>
+              <path d="M340 90 L348 90" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M345.3 86.3 L353 90 L345.3 93.7 Z" fill="var(--acc)"/>
+              <path d="M297 60 Q 397 40 494 58" fill="none" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="396" y="140" font-size="10.5" fill="var(--acc)" text-anchor="middle">put: el líder responde con 2 de 3</text>
+              <rect x="104" y="178" width="444" height="36" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="326" y="200" font-size="10.5" fill="currentColor" text-anchor="middle">Auto-admin (control plane): crea réplicas, parte rangos, actualiza la tabla</text>
+              <path d="M156 177 L156 124" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M152.4 126.5 L156 119 L159.6 126.5 Z" fill="var(--linea)"/>
+              <path d="M396 177 L396 160" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M392.4 162.5 L396 155 L399.6 162.5 Z" fill="var(--linea)"/>
+          </svg>
+          <figcaption>Arriba el data plane (get y put en tiempo real); abajo el control plane. Si el control plane se cae, los gets y puts siguen andando.</figcaption>
+        </figure>
         <h3 id="e25-ubicar-claves-sin-anillo-rangos-metadata">Ubicar claves sin anillo: rangos + metadata</h3>
         <p>La clave es que <b>la función de hash nunca cambia</b>; lo que cambia es una <b>tabla</b> que dice qué grupo atiende cada rango. En consistent hashing la ubicación <em>se calcula</em>; en DynamoDB <em>se busca</em>.</p>
         <ol>
@@ -29,6 +66,35 @@
             <tr><td>… hasta 2¹²⁸ − 1</td><td>…</td></tr>
           </tbody>
         </table>
+        <figure class="diag" id="fig-ddb-rangos">
+          <svg viewBox="0 0 560 176" role="img" aria-label="El espacio del hash, de 0 a 2 a la 128, cortado en cuatro rangos asignados a los grupos G1 a G4. Después de partir el rango caliente R2 en R2a y R2b, R2b pasa a un grupo nuevo G5 y los demás rangos no cambian.">
+              <text x="10" y="22" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">antes</text>
+              <text x="10" y="102" font-size="11" fill="var(--acc4)" text-anchor="start" font-weight="700">después de partir R2 (caliente)</text>
+              <rect x="10" y="30" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="70.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R1 → G1</text>
+              <rect x="130" y="30" width="138" height="30" rx="2" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="200.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">R2 → G2</text>
+              <rect x="270" y="30" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="330.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R3 → G3</text>
+              <rect x="390" y="30" width="158" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="470.0" y="50" font-size="10.5" fill="currentColor" text-anchor="middle">R4 → G4</text>
+              <rect x="10" y="110" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="70.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R1 → G1</text>
+              <rect x="130" y="110" width="68" height="30" rx="2" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="165.0" y="130" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">R2a → G2</text>
+              <rect x="200" y="110" width="68" height="30" rx="2" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="235.0" y="130" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">R2b → G5</text>
+              <rect x="270" y="110" width="118" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="330.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R3 → G3</text>
+              <rect x="390" y="110" width="158" height="30" rx="2" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="470.0" y="130" font-size="10.5" fill="currentColor" text-anchor="middle">R4 → G4</text>
+              <text x="10" y="74" font-size="10" fill="var(--linea)" text-anchor="start">0</text>
+              <text x="550" y="74" font-size="10" fill="var(--linea)" text-anchor="end">2¹²⁸</text>
+              <text x="280" y="74" font-size="10" fill="var(--linea)" text-anchor="middle">espacio del hash (fijo)</text>
+              <text x="280" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">El hash de cada clave no cambia: sólo cambia una fila de la tabla rango → grupo.</text>
+          </svg>
+          <figcaption>Partir un rango o mover una réplica es una decisión explícita del auto-admin, y sólo afecta a ese rango.</figcaption>
+        </figure>
         <p><b>Cómo soporta que los nodos cambien:</b> cada cambio es una decisión explícita del control plane (el auto-admin), que actualiza una fila de la tabla.</p>
         <ul>
     <li><b>Se cae un storage node:</b> los rangos no cambian. El grupo sigue con 2 de 3 (mayoría); el auto-admin, que es el detector de fallas, crea una réplica nueva en otro nodo, la llena copiando de las sobrevivientes y cambia la fila: "0 a 1000 → S1, S2, <b>S7</b>". Ninguna otra partición se entera.</li>
