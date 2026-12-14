@@ -2,6 +2,39 @@
   <h2>45. LLMs III: clúster, flota de modelos y planificación de GPUs</h2>
 
         <p>Panorama del resto de la serie (clases 19-22). Lo central es reconocer las técnicas de la materia aplicadas a GPUs.</p>
+        <figure class="diag" id="fig-llm-cluster">
+          <svg viewBox="0 0 560 206" role="img" aria-label="El router manda cada pedido según su prefijo al pool de prefill, que calcula el KV cache y lo pasa al pool de decode, que genera los tokens. El KV cache de prefijos ya vistos se guarda en una jerarquía: HBM, DRAM del clúster y SSD.">
+              <rect x="6" y="70" width="66" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="39" y="90" font-size="11" fill="currentColor" text-anchor="middle">Pedido</text>
+              <rect x="96" y="62" width="96" height="46" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="144" y="82" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Router</text>
+              <text x="144" y="97" font-size="10" fill="currentColor" text-anchor="middle">por prefijo</text>
+              <path d="M72 85 L90 85" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M87.1 81.2 L95 85 L87.1 88.8 Z" fill="var(--linea)"/>
+              <rect x="220" y="30" width="110" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="275" y="50" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Pool prefill</text>
+              <text x="275" y="66" font-size="10" fill="var(--linea)" text-anchor="middle">(cómputo)</text>
+              <rect x="420" y="30" width="120" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="480" y="50" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Pool decode</text>
+              <text x="480" y="66" font-size="10" fill="var(--linea)" text-anchor="middle">(memoria)</text>
+              <path d="M192 80 L215 63" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M210.4 61.6 L219 60 L214.9 67.8 Z" fill="var(--linea)"/>
+              <path d="M330 53 L414 53" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M411.0 49.1 L419 53 L411.0 56.9 Z" fill="var(--acc)"/>
+              <text x="375" y="46" font-size="10.5" fill="var(--acc)" text-anchor="middle">KV cache</text>
+              <path d="M540 76 L540 107" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M543.8 104.1 L540 112 L536.2 104.1 Z" fill="var(--linea)"/>
+              <text x="534" y="100" font-size="10" fill="var(--linea)" text-anchor="end">tokens</text>
+              <rect x="220" y="112" width="200" height="24" rx="4" fill="var(--acc)" fill-opacity="0.36" stroke="var(--acc)"/>
+              <text x="230" y="128" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">HBM</text>
+              <text x="410" y="128" font-size="10" fill="var(--linea)" text-anchor="end">en la GPU</text>
+              <rect x="220" y="140" width="200" height="24" rx="4" fill="var(--acc)" fill-opacity="0.24" stroke="var(--acc)"/>
+              <text x="230" y="156" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">DRAM del clúster</text>
+              <text x="410" y="156" font-size="10" fill="var(--linea)" text-anchor="end">por RDMA</text>
+              <rect x="220" y="168" width="200" height="24" rx="4" fill="var(--acc)" fill-opacity="0.12" stroke="var(--acc)"/>
+              <text x="230" y="184" font-size="10.5" fill="currentColor" text-anchor="start" font-weight="700">SSD</text>
+              <text x="410" y="184" font-size="10" fill="var(--linea)" text-anchor="end">más lento, enorme</text>
+              <text x="320" y="106" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">caché de prefijos (Mooncake)</text>
+              <path d="M275 76 L275 93" stroke="var(--acc)" stroke-width="1.2" fill="none"/><path d="M278.7 90.4 L275 98 L271.3 90.4 Z" fill="var(--acc)"/>
+          </svg>
+          <figcaption>Prefill y decode tienen necesidades opuestas, así que se separan en pools. El KV cache no se tira: queda en una jerarquía de caché y el router manda los pedidos a donde ya está su prefijo (hit ratio, como en <a href="#e32">§32</a>).</figcaption>
+        </figure>
         <table>
           <thead><tr><th>Tema</th><th>Idea</th><th>Ya lo vimos como</th></tr></thead>
           <tbody>

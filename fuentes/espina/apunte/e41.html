@@ -9,6 +9,61 @@
     <li><b>Participación abierta → ataque Sybil:</b> si cada identidad vota, un atacante crea mil claves. Los algoritmos BFT clásicos asumen participantes fijos. Blockchain no hace el ataque imposible: lo hace <b>caro/impráctico</b> (el voto pesa por un recurso escaso).</li>
         </ul>
         <h3 id="e41-bitcoin-proof-of-work">Bitcoin: Proof of Work</h3>
+        <figure class="diag" id="fig-bc-cadena">
+          <svg viewBox="0 0 560 242" role="img" aria-label="Arriba, cuatro bloques encadenados: cada uno guarda el hash del anterior. Abajo, se cambia una transacción del bloque 2: su hash pasa a ser h2 prima, distinto de h2, y el bloque 3, que apunta a h2, deja de encadenar.">
+              <text x="8" y="14" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Normal</text>
+              <rect x="16" y="36" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="68" y="52" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 1</text>
+              <text x="24" y="69" font-size="10" fill="currentColor" text-anchor="start">prev = h0</text>
+              <text x="24" y="86" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="68" y="30" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h1</text>
+              <rect x="152" y="36" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="204" y="52" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 2</text>
+              <text x="160" y="69" font-size="10" fill="currentColor" text-anchor="start">prev = h1</text>
+              <text x="160" y="86" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="204" y="30" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h2</text>
+              <path d="M152 67 L126 67" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M128.9 70.8 L121 67 L128.9 63.2 Z" fill="var(--acc)"/>
+              <rect x="288" y="36" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="340" y="52" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 3</text>
+              <text x="296" y="69" font-size="10" fill="currentColor" text-anchor="start">prev = h2</text>
+              <text x="296" y="86" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="340" y="30" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h3</text>
+              <path d="M288 67 L262 67" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M264.9 70.8 L257 67 L264.9 63.2 Z" fill="var(--acc)"/>
+              <rect x="424" y="36" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="476" y="52" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 4</text>
+              <text x="432" y="69" font-size="10" fill="currentColor" text-anchor="start">prev = h3</text>
+              <text x="432" y="86" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="476" y="30" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h4</text>
+              <path d="M424 67 L398 67" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M400.9 70.8 L393 67 L400.9 63.2 Z" fill="var(--acc)"/>
+              <text x="8" y="128" font-size="11.5" fill="var(--acc4)" text-anchor="start" font-weight="700">Alguien cambia una tx del bloque 2</text>
+              <rect x="16" y="150" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="68" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 1</text>
+              <text x="24" y="183" font-size="10" fill="currentColor" text-anchor="start">prev = h0</text>
+              <text x="24" y="200" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="68" y="144" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h1</text>
+              <rect x="152" y="150" width="104" height="62" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="204" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 2</text>
+              <text x="160" y="183" font-size="10" fill="currentColor" text-anchor="start">prev = h1</text>
+              <text x="160" y="200" font-size="10" fill="var(--acc4)" text-anchor="start">txs cambiadas</text>
+              <text x="204" y="144" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">hash = h2' ≠ h2</text>
+              <path d="M152 181 L126 181" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M128.9 184.8 L121 181 L128.9 177.2 Z" fill="var(--acc)"/>
+              <rect x="288" y="150" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="340" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 3</text>
+              <text x="296" y="183" font-size="10" fill="currentColor" text-anchor="start">prev = h2</text>
+              <text x="296" y="200" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="340" y="144" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h3</text>
+              <path d="M288 181 L262 181" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M264.9 184.8 L257 181 L264.9 177.2 Z" fill="var(--acc4)"/>
+              <rect x="424" y="150" width="104" height="62" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="476" y="166" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Bloque 4</text>
+              <text x="432" y="183" font-size="10" fill="currentColor" text-anchor="start">prev = h3</text>
+              <text x="432" y="200" font-size="10" fill="currentColor" text-anchor="start">txs + nonce</text>
+              <text x="476" y="144" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">hash = h4</text>
+              <path d="M424 181 L398 181" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M400.9 184.8 L393 181 L400.9 177.2 Z" fill="var(--acc)"/>
+              <path d="M282 172 l12 18 M294 172 l-12 18" stroke="var(--acc4)" stroke-width="2"/>
+              <text x="280" y="232" font-size="10.5" fill="var(--acc4)" text-anchor="middle">el bloque 3 apunta a h2, que ya no existe: hay que rehacer el PoW del 2 en adelante</text>
+          </svg>
+          <figcaption>Cada bloque incluye el hash del anterior. Cambiar un bloque cambia su hash y rompe la cadena desde ahí: el atacante tiene que rehacer el Proof of Work de todos los bloques siguientes y además alcanzar a la cadena honesta.</figcaption>
+        </figure>
         <ul>
     <li><b>Cadena de bloques:</b> los pagos se agrupan en bloques; cada bloque incluye el <b>hash del anterior</b> → cambiar un bloque cambia todos los siguientes (timestamp server encadenado).</li>
     <li><b>Proof of Work (minería):</b> encontrar un <em>nonce</em> tal que H(encabezado ‖ nonce) &lt; objetivo (empiece con ciertos ceros). Probar es caro, verificar es barato. El "voto" de cada nodo es proporcional a su poder de cómputo. La dificultad se ajusta cada 2016 bloques para ~10 min por bloque.</li>
@@ -17,4 +72,47 @@
     <li><b>Double spend con rama privada:</b> el atacante debe superar a la rama pública. Cada bloque posterior es una <b>confirmación</b>; con q &lt; p (menos de la mitad del hash power), la probabilidad de alcanzar desde una desventaja de d bloques es (q/p)<sup>d</sup>: cae exponencialmente → Bob espera varias confirmaciones. Consenso <em>probabilístico</em>, no finalidad absoluta.</li>
     <li><b>SPV (clientes livianos):</b> verifican sólo encabezados + una <b>prueba de Merkle</b> de que su pago está en el bloque.</li>
         </ul>
+        <figure class="diag" id="fig-bc-fork">
+          <svg viewBox="0 0 560 216" role="img" aria-label="Cadena pública B0 a B6 con el pago de Alice a Bob en B2 y cuatro confirmaciones después. Desde B1 el atacante arma una rama privada B2 prima a B4 prima con el pago de Alice a Carol, que va dos bloques atrás.">
+              <rect x="20" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="49" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B0</text>
+              <rect x="98" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="127" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B1</text>
+              <path d="M98 63 L84 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M86.7 66.7 L79 63 L86.7 59.3 Z" fill="var(--linea)"/>
+              <rect x="176" y="46" width="58" height="34" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="205" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B2</text>
+              <path d="M176 63 L162 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M164.7 66.7 L157 63 L164.7 59.3 Z" fill="var(--linea)"/>
+              <rect x="254" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="283" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B3</text>
+              <path d="M254 63 L240 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M242.7 66.7 L235 63 L242.7 59.3 Z" fill="var(--linea)"/>
+              <rect x="332" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="361" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B4</text>
+              <path d="M332 63 L318 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M320.7 66.7 L313 63 L320.7 59.3 Z" fill="var(--linea)"/>
+              <rect x="410" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="439" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B5</text>
+              <path d="M410 63 L396 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M398.7 66.7 L391 63 L398.7 59.3 Z" fill="var(--linea)"/>
+              <rect x="488" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="517" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B6</text>
+              <path d="M488 63 L474 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M476.7 66.7 L469 63 L476.7 59.3 Z" fill="var(--linea)"/>
+              <text x="205" y="38" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">Alice → Bob</text>
+              <text x="283" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 1</text>
+              <text x="361" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 2</text>
+              <text x="439" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 3</text>
+              <text x="517" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 4</text>
+              <rect x="176" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="205" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B2'</text>
+              <path d="M176 147 L141 85" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M138.6 89.5 L138 81 L145.1 85.8 Z" fill="var(--acc4)"/>
+              <rect x="254" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="283" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B3'</text>
+              <path d="M254 147 L240 147" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M242.7 150.7 L235 147 L242.7 143.3 Z" fill="var(--acc4)"/>
+              <rect x="332" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="361" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B4'</text>
+              <path d="M332 147 L318 147" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M320.7 150.7 L313 147 L320.7 143.3 Z" fill="var(--acc4)"/>
+              <text x="205" y="180" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">Alice → Carol</text>
+              <text x="400" y="140" font-size="10.5" fill="var(--acc4)" text-anchor="start">rama privada del atacante:</text>
+              <text x="400" y="155" font-size="10.5" fill="var(--acc4)" text-anchor="start">va 2 bloques atrás</text>
+              <text x="280" y="206" font-size="10.5" fill="currentColor" text-anchor="middle">Para revertir el pago tiene que superar a la pública. Con q < p: P(alcanzar d de ventaja) = (q/p)ᵈ</text>
+          </svg>
+          <figcaption>Los nodos siguen la cadena con más trabajo acumulado. Cada bloque sobre el pago es una confirmación: con menos de la mitad del poder de cómputo, la chance del atacante de alcanzar a la rama pública cae exponencialmente con d. Por eso Bob espera varias confirmaciones.</figcaption>
+        </figure>
 </section>

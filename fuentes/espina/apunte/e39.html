@@ -2,13 +2,62 @@
   <h2>39. Watermarks</h2>
 
         <div class="def"><b>Watermark (low watermark):</b> una marca de <b>event time</b> W con la garantía (o estimación) de que <b>no van a llegar más eventos con event time menor a W</b>. Cuando el watermark pasa el borde de una ventana, la ventana se puede <b>cerrar y emitir</b>. Va avanzando con el tiempo.</div>
+        <figure class="diag" id="fig-wm-grafico">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Gráfico con processing time en el eje horizontal y event time en el vertical. La diagonal es el caso ideal; los eventos quedan por debajo porque llegan con atraso. El watermark es una curva por debajo de los eventos. Cuando el watermark alcanza las 8:05 se cierra la ventana; un evento que aparece después por debajo del watermark es tardío.">
+              <line x1="60" y1="200" x2="530" y2="200" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="60" y1="200" x2="60" y2="12" stroke="var(--linea)" stroke-width="1"/>
+              <text x="300" y="226" font-size="11" fill="var(--linea)" text-anchor="middle">processing time (cuándo se procesa) →</text>
+              <text x="18" y="110" font-size="11" fill="var(--linea)" text-anchor="middle" transform="rotate(-90 18 110)">event time →</text>
+              <line x1="60" y1="200" x2="520" y2="20" stroke="var(--linea)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="455.59999999999997" y="27.200000000000017" font-size="10" fill="var(--linea)" text-anchor="end">ideal: llega al instante</text>
+              <path d="M60 200 L152 189.2 L221.0 167.6 L290 149.6 L363.59999999999997 110 L428 95.60000000000001 L492.40000000000003 74 L520 66.79999999999998" fill="none" stroke="var(--acc)" stroke-width="2.2"/>
+              <text x="520" y="82.79999999999998" font-size="11" fill="var(--acc)" text-anchor="end" font-weight="700">watermark</text>
+              <circle cx="129.0" cy="182" r="3.5" fill="currentColor"/>
+              <circle cx="175.0" cy="164" r="3.5" fill="currentColor"/>
+              <circle cx="207.20000000000002" cy="153.2" r="3.5" fill="currentColor"/>
+              <circle cx="244" cy="137.0" r="3.5" fill="currentColor"/>
+              <circle cx="271.6" cy="146" r="3.5" fill="currentColor"/>
+              <circle cx="313.0" cy="117.2" r="3.5" fill="currentColor"/>
+              <circle cx="345.2" cy="104.60000000000001" r="3.5" fill="currentColor"/>
+              <circle cx="382" cy="88.39999999999999" r="3.5" fill="currentColor"/>
+              <circle cx="451.0" cy="131.60000000000002" r="4.5" fill="var(--acc4)"/>
+              <circle cx="464.8" cy="65.0" r="3.5" fill="currentColor"/>
+              <circle cx="497.0" cy="52.400000000000006" r="3.5" fill="currentColor"/>
+              <text x="459.0" y="135.60000000000002" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">tardío</text>
+              <line x1="60" y1="110" x2="363.59999999999997" y2="110" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="66" y="105" font-size="10" fill="var(--acc4)" text-anchor="start">fin de ventana 8:05</text>
+              <line x1="363.59999999999997" y1="110" x2="363.59999999999997" y2="200" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="363.59999999999997" y="214" font-size="10" fill="var(--acc4)" text-anchor="middle">se cierra la ventana</text>
+          </svg>
+          <figcaption>Los puntos son eventos: cuanto más lejos de la diagonal, más atrasados llegaron. El watermark va por debajo de todos: dice "hasta acá ya llegó todo". Cuando cruza el fin de la ventana, se emite el resultado; un evento que aparece por debajo del watermark es <b>tardío</b> (se descarta o se emite una corrección).</figcaption>
+        </figure>
         <ul>
     <li><b>Delay fijo</b> (idea 1): W = ahora − 10 min. Arbitrario: si es chico se pierden eventos; si es grande, se espera de más.</li>
     <li><b>Lo informa la fuente</b> (idea 2, la del paper).</li>
     <li><b>Exacto vs heurístico:</b> exacto si sale de garantías del sistema (p. ej. Kafka con timestamps de append monótonos por partición); heurístico si se estima.</li>
-    <li><b>Gráfico event time vs processing time:</b> la diagonal es el procesamiento perfecto; los eventos reales quedan atrasados respecto de ella y el watermark es una curva por debajo que marca hasta dónde ya está todo.</li>
         </ul>
         <div class="formula">W<sub>global</sub> = min( W<sub>partición 1</sub>, …, W<sub>partición n</sub> ) &nbsp;&nbsp;&nbsp; W<sub>partición</sub> = timestamp del último evento visto (monótono)</div>
+        <figure class="diag" id="fig-wm-min">
+          <svg viewBox="0 0 560 214" role="img" aria-label="Tres particiones con watermarks 8:07, 8:03 y 8:06. El watermark global es el mínimo, 8:03, así que la ventana 8:00 a 8:05 sigue abierta. Si se usara el máximo, 8:07, se cerraría aunque la partición 1 puede traer eventos anteriores a las 8:05.">
+              <rect x="120" y="26" width="190" height="130" rx="2" fill="var(--grid)" fill-opacity="0.35"/>
+              <text x="215.0" y="20" font-size="10.5" fill="var(--linea)" text-anchor="middle">ventana 8:00 a 8:05</text>
+              <text x="110" y="58" font-size="11" fill="currentColor" text-anchor="end">partición 0</text>
+              <rect x="120" y="44" width="266" height="20" rx="2" fill="var(--acc)" fill-opacity="0.35"/>
+              <text x="400" y="58" font-size="10.5" fill="var(--acc)" text-anchor="start">W = 8:07</text>
+              <text x="110" y="96" font-size="11" fill="currentColor" text-anchor="end">partición 1</text>
+              <rect x="120" y="82" width="114" height="20" rx="2" fill="var(--acc4)" fill-opacity="0.35"/>
+              <text x="400" y="96" font-size="10.5" fill="var(--acc4)" text-anchor="start">W = 8:03</text>
+              <text x="110" y="134" font-size="11" fill="currentColor" text-anchor="end">partición 2</text>
+              <rect x="120" y="120" width="228" height="20" rx="2" fill="var(--acc)" fill-opacity="0.35"/>
+              <text x="400" y="134" font-size="10.5" fill="var(--acc)" text-anchor="start">W = 8:06</text>
+              <line x1="234" y1="30" x2="234" y2="160" stroke="var(--acc)" stroke-width="2"/>
+              <text x="234" y="178" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">W global = mín = 8:03</text>
+              <line x1="386" y1="30" x2="386" y2="160" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <text x="390" y="178" font-size="11" fill="var(--acc4)" text-anchor="start">con el máx (8:07)…</text>
+              <text x="280" y="204" font-size="10.5" fill="var(--acc4)" text-anchor="middle">…la ventana se cerraría aunque la partición 1 todavía puede traer eventos de 8:03 a 8:05.</text>
+          </svg>
+          <figcaption>Cada barra es hasta dónde una partición garantiza que ya no llega nada más viejo. Sólo el mínimo vale para todas a la vez.</figcaption>
+        </figure>
         <div class="riesgo"><b>Por qué el mínimo y no el máximo:</b> cada partición es monótona, así que en <em>esa</em> partición no llegará nada anterior a su último timestamp. Pero la partición más lenta todavía puede traer eventos viejos. Si el watermark global fuera el <b>máximo</b>, se cerrarían ventanas para las que la partición lenta todavía tiene eventos pendientes: se perderían o llegarían tarde (resultados incorrectos). El <b>mínimo</b> es el único valor que vale para todas a la vez (el de la fuente más lenta).</div>
         <ul>
     <li><b>Propagación por el grafo:</b> el watermark de un cómputo es el mínimo entre su trabajo pendiente más viejo y los watermarks de sus fuentes → W(A) ≥ W(B) ≥ W(C) a lo largo del pipeline; cada etapa le suma su atraso.</li>

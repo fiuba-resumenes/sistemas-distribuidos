@@ -3,6 +3,38 @@
 
         <div class="formula">send_message(queue, body), receive_message(queue) → (id, body, ReceiptHandle), delete_message(queue, ReceiptHandle)</div>
         <div class="def"><b>Visibility timeout:</b> cuando un consumidor recibe un mensaje, SQS <b>no lo borra</b>: lo oculta a los demás consumidores durante un tiempo (p. ej. 30-60 s). Si el consumidor lo procesa y hace <code>delete</code> antes de que venza, el mensaje desaparece. Si no (se cayó, falló), el timer vence y el mensaje <b>vuelve a ser visible</b> para que otro lo tome.</div>
+        <figure class="diag" id="fig-sqs-visibility">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Tres líneas de tiempo con un visibility timeout. Normal: C1 recibe, procesa y borra antes del timeout. C1 se cae: el timeout vence, el mensaje vuelve a ser visible y C2 lo procesa. C1 lento: el timeout vence mientras C1 sigue procesando y C2 lo procesa también.">
+              <text x="330" y="14" font-size="10.5" fill="var(--acc4)" text-anchor="start">vence el visibility timeout</text>
+              <line x1="350" y1="20" x2="350" y2="206" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="8" y="54" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Normal</text>
+              <line x1="100" y1="50" x2="545" y2="50" stroke="var(--grid)" stroke-width="1"/>
+              <path d="M100 50 L105 50" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M102.1 46.2 L110 50 L102.1 53.8 Z" fill="var(--linea)"/>
+              <rect x="110" y="37" width="140" height="26" rx="2" fill="var(--grid)" fill-opacity="0.55"/>
+              <text x="8" y="114" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">C1 se cae</text>
+              <line x1="100" y1="110" x2="545" y2="110" stroke="var(--grid)" stroke-width="1"/>
+              <path d="M100 110 L105 110" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M102.1 106.2 L110 110 L102.1 113.8 Z" fill="var(--linea)"/>
+              <rect x="110" y="97" width="240" height="26" rx="2" fill="var(--grid)" fill-opacity="0.55"/>
+              <text x="8" y="174" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">C1 lento</text>
+              <line x1="100" y1="170" x2="545" y2="170" stroke="var(--grid)" stroke-width="1"/>
+              <path d="M100 170 L105 170" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M102.1 166.2 L110 170 L102.1 173.8 Z" fill="var(--linea)"/>
+              <rect x="110" y="157" width="240" height="26" rx="2" fill="var(--grid)" fill-opacity="0.55"/>
+              <text x="114" y="30" font-size="10" fill="var(--linea)" text-anchor="start">C1: receive</text>
+              <rect x="110" y="45" width="140" height="10" rx="2" fill="var(--acc)" fill-opacity="0.7"/>
+              <text x="256" y="54" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">delete: se borra</text>
+              <rect x="110" y="105" width="70" height="10" rx="2" fill="var(--acc)" fill-opacity="0.7"/>
+              <text x="186" y="115" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">✕ C1 muere</text>
+              <text x="354" y="96" font-size="10" fill="var(--linea)" text-anchor="start">vuelve a ser visible</text>
+              <rect x="370" y="105" width="100" height="10" rx="2" fill="var(--acc)" fill-opacity="0.7"/>
+              <text x="420" y="132" font-size="10.5" fill="var(--acc)" text-anchor="middle">C2 lo procesa y borra</text>
+              <rect x="110" y="165" width="330" height="10" rx="2" fill="var(--acc4)" fill-opacity="0.7"/>
+              <text x="114" y="194" font-size="10.5" fill="var(--acc4)" text-anchor="start">C1 sigue procesando…</text>
+              <rect x="370" y="179" width="100" height="10" rx="2" fill="var(--acc)" fill-opacity="0.7"/>
+              <text x="474" y="188" font-size="10.5" fill="var(--acc4)" text-anchor="start">C2 también</text>
+              <text x="330" y="222" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">procesado dos veces: el consumidor tiene que ser idempotente</text>
+          </svg>
+          <figcaption>La franja gris es el tiempo en que el mensaje está oculto, no borrado. Borrar al final (receive, procesar, delete) hace que nada se pierda: <b>at-least-once</b>. El precio son los duplicados.</figcaption>
+        </figure>
         <ul>
     <li><b>Tolerancia a fallas del consumidor:</b> el patrón correcto es <em>receive → procesar → delete</em>. Borrar al final asegura que nada se pierda si el consumidor muere a mitad de camino: es <b>at-least-once</b>.</li>
     <li><b>Consumidor lento:</b> si procesar tarda más que el timeout, otro lo recibe y se hace dos veces → extender el timeout mientras se trabaja (heartbeat con <code>ChangeMessageVisibility</code>), como los workers que transcodifican 40 min.</li>
