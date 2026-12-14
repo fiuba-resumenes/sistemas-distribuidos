@@ -51,7 +51,7 @@
         </figure>
         
           <div class="def"><b>Look-aside</b> (el que usa Facebook): la <b>aplicación</b> habla con el caché y con la base por separado. <code>read(k)</code>: <code>get(k)</code> en memcache; si es miss, la app lee de la base y hace <code>set(k, v)</code>. <code>write(k, v)</code>: escribe en la base y después <code>delete(k)</code> en el caché. El caché es "tonto" (un hashmap en memoria); la fuente de verdad es la base.</div>
-          <div class="idea"><b>Look-through</b> (como el caché de una CPU): la app sólo habla con el caché y <b>el caché</b> consulta a la base en un miss y propaga las escrituras. Encapsula la consistencia, pero hay que construir un caché con lógica de negocio. Casi no se usa.</div>
+          <div class="idea"><b>Look-through</b> (como el caché de una CPU): la app sólo habla con el caché y <b>el caché</b> consulta a la base en un miss y propaga las escrituras. Encapsula la consistencia, pero el caché tiene que saber consultar la fuente. Con cachés genéricos (memcache, Redis) delante de una base casi no se usa; sí es lo normal cuando el caché está hecho para una fuente concreta: caché de CPU, page cache del SO, CDN, DAX de DynamoDB.</div>
         <h3 id="e33-quien-decide-que">¿Quién decide qué?</h3>
         <p>El "cliente" de memcache no es el usuario: es el <b>frontend</b> (el servidor web que arma la página), es decir, código de la aplicación.</p>
         <table>

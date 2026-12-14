@@ -9,6 +9,76 @@
     <li><b>Casper FFG</b> (finalidad): votos de checkpoint source → target. Con ≥ 2/3 del stake se <b>justifica</b> el target; con dos justificados consecutivos, el anterior queda <b>finalizado</b> (con sus ancestros). Dos quórums de 2/3 se intersecan en ≥ 1/3: finalizar historias incompatibles exige que ≥ 1/3 del stake sea slashable (misma idea de intersección de quórums de Raft). Gasper = LMD-GHOST + FFG.</li>
     <li><b>Fallas:</b> si vota menos de 2/3 (p. ej. 40% offline), la cadena sigue creciendo pero no se finaliza; el <em>inactivity leak</em> reduce el stake de los ausentes hasta recuperar finalidad. Un nodo que vuelve tras mucho tiempo necesita un checkpoint reciente confiable (<em>weak subjectivity</em>).</li>
         </ul>
+        <figure class="diag" id="fig-pos-ghost">
+          <svg viewBox="0 0 560 212" role="img" aria-label="Árbol de bloques: A tiene hijos B y C. B tiene hijos D con 3 votos y E con 2; C tiene a F y luego G con 4 votos. El subárbol de B pesa 5 y el de C pesa 4, así que LMD-GHOST elige B y después D. La cadena más larga elegiría G.">
+              <path d="M128 55 L66 102" stroke="var(--acc)" stroke-width="1.8" fill="none"/><path d="M71.0 103.2 L62 105 L66.2 96.8 Z" fill="var(--acc)"/>
+              <path d="M128 160 L66 108" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M65.5 112.7 L62 105 L70.2 107.0 Z" fill="var(--linea)"/>
+              <path d="M248 25 L177 53" stroke="var(--acc)" stroke-width="1.8" fill="none"/><path d="M181.1 55.7 L172 55 L178.2 48.3 Z" fill="var(--acc)"/>
+              <path d="M248 90 L177 57" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M177.4 61.5 L172 55 L180.4 54.8 Z" fill="var(--linea)"/>
+              <path d="M248 160 L177 160" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M179.6 163.7 L172 160 L179.6 156.3 Z" fill="var(--linea)"/>
+              <path d="M368 160 L297 160" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M299.6 163.7 L292 160 L299.6 156.3 Z" fill="var(--linea)"/>
+              <rect x="18" y="91" width="44" height="28" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="40" y="110" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">A</text>
+              <rect x="128" y="41" width="44" height="28" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="150" y="60" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">B</text>
+              <rect x="128" y="146" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="150" y="165" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C</text>
+              <rect x="248" y="11" width="44" height="28" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="270" y="30" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">D</text>
+              <text x="270" y="55" font-size="10" fill="var(--linea)" text-anchor="middle">3 votos</text>
+              <rect x="248" y="76" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="95" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">E</text>
+              <text x="270" y="120" font-size="10" fill="var(--linea)" text-anchor="middle">2 votos</text>
+              <rect x="248" y="146" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="165" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">F</text>
+              <rect x="368" y="146" width="44" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="390" y="165" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">G</text>
+              <text x="390" y="190" font-size="10" fill="var(--linea)" text-anchor="middle">4 votos</text>
+              <text x="150" y="92" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">peso 5</text>
+              <text x="150" y="197" font-size="10.5" fill="var(--linea)" text-anchor="middle">peso 4</text>
+              <text x="432" y="40" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">LMD-GHOST: en cada</text>
+              <text x="432" y="56" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">bifurcación, el hijo</text>
+              <text x="432" y="72" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">más pesado → head D</text>
+              <text x="432" y="118" font-size="10.5" fill="var(--linea)" text-anchor="start">La cadena más larga</text>
+              <text x="432" y="134" font-size="10.5" fill="var(--linea)" text-anchor="start">elegiría G</text>
+          </svg>
+          <figcaption>Los votos son la última attestation de cada validador. GHOST no cuenta largo sino peso: el subárbol de B suma 3 + 2 = 5 contra 4 de C.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-pos-ffg">
+          <svg viewBox="0 0 560 246" role="img" aria-label="Arriba: checkpoints C0 a C3 separados por épocas de 32 slots; C0 y C1 finalizados, C2 justificado, C3 propuesto, con dos tercios votando de C1 a C2. Abajo: dos quórums de dos tercios del stake se solapan en al menos un tercio.">
+              <rect x="10" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="40" y="60" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C0</text>
+              <text x="40" y="88" font-size="10.5" fill="var(--acc)" text-anchor="middle">finalizado</text>
+              <rect x="140" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="170" y="60" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C1</text>
+              <text x="170" y="88" font-size="10.5" fill="var(--acc)" text-anchor="middle">finalizado</text>
+              <line x1="70" y1="55" x2="140" y2="55" stroke="var(--linea)" stroke-width="1"/>
+              <text x="105.0" y="50" font-size="9.5" fill="var(--linea)" text-anchor="middle">32 slots</text>
+              <rect x="270" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="300" y="60" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C2</text>
+              <text x="300" y="88" font-size="10.5" fill="var(--acc)" text-anchor="middle">justificado</text>
+              <line x1="200" y1="55" x2="270" y2="55" stroke="var(--linea)" stroke-width="1"/>
+              <text x="235.0" y="50" font-size="9.5" fill="var(--linea)" text-anchor="middle">32 slots</text>
+              <rect x="400" y="40" width="60" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="430" y="60" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">C3</text>
+              <text x="430" y="88" font-size="10.5" fill="var(--linea)" text-anchor="middle">propuesto</text>
+              <line x1="330" y1="55" x2="400" y2="55" stroke="var(--linea)" stroke-width="1"/>
+              <text x="365.0" y="50" font-size="9.5" fill="var(--linea)" text-anchor="middle">32 slots</text>
+              <path d="M170 38 Q235.0 4 300 38" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+              <text x="235.0" y="14" font-size="10.5" fill="var(--acc)" text-anchor="middle">≥ 2/3 votan C1 → C2</text>
+              <text x="280" y="116" font-size="11" fill="currentColor" text-anchor="middle">Dos checkpoints justificados seguidos: el primero (y todo lo anterior) queda finalizado.</text>
+              <text x="60" y="163" font-size="11" fill="currentColor" text-anchor="end">stake</text>
+              <rect x="70" y="150" width="420" height="18" rx="2" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="70" y="174" width="280" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4"/>
+              <text x="72" y="200" font-size="10.5" fill="var(--acc)" text-anchor="start">quórum 1 (2/3)</text>
+              <rect x="210" y="192" width="280" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4"/>
+              <text x="488" y="218" font-size="10.5" fill="var(--acc)" text-anchor="end">quórum 2 (2/3)</text>
+              <rect x="210" y="150" width="140" height="18" rx="2" fill="var(--acc4)" fill-opacity="0.5"/>
+              <text x="280" y="163" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">≥ 1/3 en ambos</text>
+              <text x="280" y="236" font-size="10.5" fill="var(--acc4)" text-anchor="middle">finalizar dos historias incompatibles exige que ≥ 1/3 del stake haya votado doble: slashable</text>
+          </svg>
+          <figcaption>Casper FFG. Es la misma intersección de quórums que en Raft, pero con 2/3: si dos quórums finalizaran cosas incompatibles, el tercio que está en los dos votó dos veces y pierde su stake.</figcaption>
+        </figure>
         <table>
           <thead><tr><th></th><th>Bitcoin</th><th>Ethereum</th><th>Solana</th></tr></thead>
           <tbody>

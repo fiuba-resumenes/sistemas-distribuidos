@@ -8,8 +8,120 @@
     <li><b>Patrón fan-out + buffer:</b> SNS → una <b>cola SQS por suscriptor</b> → los workers del suscriptor consumen a su ritmo (y se reparten la carga).</li>
     <li>Por dentro podría armarse con piezas conocidas: frontend + cola interna + flota de notifiers + base de suscripciones.</li>
         </ul>
+        <figure class="diag" id="fig-sns-fanout">
+          <svg viewBox="0 0 560 206" role="img" aria-label="El publisher publica en SNS, que empuja una copia a tres colas SQS, una por suscriptor: Facturación, Emails y Analytics. Los workers de cada suscriptor consumen su cola a su ritmo.">
+              <rect x="6" y="86" width="74" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="43" y="106" font-size="11.5" fill="currentColor" text-anchor="middle">Publisher</text>
+              <rect x="110" y="86" width="70" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="145" y="106" font-size="12" fill="currentColor" text-anchor="middle">SNS</text>
+              <path d="M80 101 L104 101" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M101.1 97.2 L109 101 L101.1 104.8 Z" fill="var(--linea)"/>
+              <rect x="250" y="30" width="96" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="274" y1="30" x2="274" y2="60" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="298" y1="30" x2="298" y2="60" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="322" y1="30" x2="322" y2="60" stroke="var(--linea)" stroke-width="1"/>
+              <text x="298" y="25" font-size="10.5" fill="var(--linea)" text-anchor="middle">SQS Facturación</text>
+              <path d="M180 101 L245 48" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M240.4 47.0 L249 45 L245.3 53.0 Z" fill="var(--acc)"/>
+              <rect x="400" y="30" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="475" y="50" font-size="11" fill="currentColor" text-anchor="middle">workers de Facturación</text>
+              <path d="M346 45 L394 45" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M391.1 41.2 L399 45 L391.1 48.8 Z" fill="var(--linea)"/>
+              <rect x="250" y="86" width="96" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="274" y1="86" x2="274" y2="116" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="298" y1="86" x2="298" y2="116" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="322" y1="86" x2="322" y2="116" stroke="var(--linea)" stroke-width="1"/>
+              <text x="298" y="81" font-size="10.5" fill="var(--linea)" text-anchor="middle">SQS Emails</text>
+              <path d="M180 101 L244 101" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M241.1 97.2 L249 101 L241.1 104.8 Z" fill="var(--acc)"/>
+              <rect x="400" y="86" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="475" y="106" font-size="11" fill="currentColor" text-anchor="middle">workers de Emails</text>
+              <path d="M346 101 L394 101" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M391.1 97.2 L399 101 L391.1 104.8 Z" fill="var(--linea)"/>
+              <rect x="250" y="142" width="96" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <line x1="274" y1="142" x2="274" y2="172" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="298" y1="142" x2="298" y2="172" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="322" y1="142" x2="322" y2="172" stroke="var(--linea)" stroke-width="1"/>
+              <text x="298" y="137" font-size="10.5" fill="var(--linea)" text-anchor="middle">SQS Analytics</text>
+              <path d="M180 101 L245 154" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M245.3 149.0 L249 157 L240.4 155.0 Z" fill="var(--acc)"/>
+              <rect x="400" y="142" width="150" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="475" y="162" font-size="11" fill="currentColor" text-anchor="middle">workers de Analytics</text>
+              <path d="M346 157 L394 157" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M391.1 153.2 L399 157 L391.1 160.8 Z" fill="var(--linea)"/>
+              <text x="214" y="196" font-size="10.5" fill="var(--acc)" text-anchor="middle">push: fan-out</text>
+              <text x="372" y="196" font-size="10.5" fill="var(--linea)" text-anchor="middle">pull a su ritmo</text>
+          </svg>
+          <figcaption>Fan-out + buffer: SNS hace el fan-out por push y cada cola SQS absorbe la diferencia de ritmo. Si los workers de Emails se caen, sus mensajes esperan en su cola sin frenar a los demás.</figcaption>
+        </figure>
         <h3 id="e37-kafka-log-particionado">Kafka (log particionado)</h3>
         <div class="def"><b>Kafka (Kreps, Narkhede y Rao, LinkedIn, 2011):</b> los mensajes <b>no se borran al consumirse</b>: se agregan a un log persistente (con retención, p. ej. una semana). Cada consumidor guarda su <b>offset</b> y puede releer. El fan-out es trivial: muchos consumidores sobre el mismo log.</div>
+        <figure class="diag" id="fig-kafka">
+          <svg viewBox="0 0 560 220" role="img" aria-label="Un topic con tres particiones P0, P1 y P2, cada una un log con mensajes numerados. El producer elige la partición con hash de la key módulo 3. En el consumer group A, C1 lee P0 y P1 y C2 lee P2; un triángulo marca el offset de cada partición.">
+              <rect x="6" y="84" width="86" height="44" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="49" y="102" font-size="11.5" fill="currentColor" text-anchor="middle">Producer</text>
+              <text x="49" y="118" font-size="9.5" fill="var(--linea)" text-anchor="middle">hash(key) mod 3</text>
+              <text x="128" y="58" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P0</text>
+              <rect x="140" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="154" y="57" font-size="10" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="168" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="182" y="57" font-size="10" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="196" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="210" y="57" font-size="10" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="224" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="238" y="57" font-size="10" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="252" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="266" y="57" font-size="10" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="280" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="294" y="57" font-size="10" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="308" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="322" y="57" font-size="10" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="336" y="40" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="350" y="57" font-size="10" fill="currentColor" text-anchor="middle">7</text>
+              <path d="M280 69 l-5 8 h10 z" fill="currentColor"/>
+              <path d="M92 106 L112 58" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M107.7 58.6 L114 53 L114.5 61.4 Z" fill="var(--linea)"/>
+              <text x="128" y="108" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P1</text>
+              <rect x="140" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="154" y="107" font-size="10" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="168" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="182" y="107" font-size="10" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="196" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="210" y="107" font-size="10" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="224" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="238" y="107" font-size="10" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="252" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="266" y="107" font-size="10" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="280" y="90" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="294" y="107" font-size="10" fill="currentColor" text-anchor="middle">5</text>
+              <path d="M252 119 l-5 8 h10 z" fill="currentColor"/>
+              <path d="M92 106 L109 104" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M106.0 100.4 L114 103 L107.0 107.7 Z" fill="var(--linea)"/>
+              <text x="128" y="158" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">P2</text>
+              <rect x="140" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="154" y="157" font-size="10" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="168" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.35" stroke="var(--acc)"/>
+              <text x="182" y="157" font-size="10" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="196" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="210" y="157" font-size="10" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="224" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="238" y="157" font-size="10" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="252" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="266" y="157" font-size="10" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="280" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="294" y="157" font-size="10" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="308" y="140" width="28" height="26" fill="var(--acc)" fill-opacity="0.1" stroke="var(--acc)"/>
+              <text x="322" y="157" font-size="10" fill="currentColor" text-anchor="middle">6</text>
+              <path d="M196 169 l-5 8 h10 z" fill="currentColor"/>
+              <path d="M92 106 L112 148" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M114.1 144.6 L114 153 L107.5 147.7 Z" fill="var(--linea)"/>
+              <text x="140" y="30" font-size="9.5" fill="var(--linea)" text-anchor="start">más viejo</text>
+              <text x="364" y="30" font-size="9.5" fill="var(--linea)" text-anchor="end">más nuevo →</text>
+              <rect x="430" y="30" width="124" height="140" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <text x="492" y="22" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">Consumer group A</text>
+              <rect x="445" y="48" width="94" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="492" y="68" font-size="11.5" fill="currentColor" text-anchor="middle">C1</text>
+              <text x="492" y="84" font-size="10" fill="var(--linea)" text-anchor="middle">lee P0 y P1</text>
+              <rect x="445" y="112" width="94" height="46" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="492" y="132" font-size="11.5" fill="currentColor" text-anchor="middle">C2</text>
+              <text x="492" y="148" font-size="10" fill="var(--linea)" text-anchor="middle">lee P2</text>
+              <path d="M370 53 L439 63" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M437.0 59.3 L444 64 L435.9 66.5 Z" fill="var(--linea)"/>
+              <path d="M370 103 L439 82" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M435.7 78.7 L444 80 L437.8 85.8 Z" fill="var(--linea)"/>
+              <path d="M370 153 L439 137" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M435.8 134.1 L444 136 L437.4 141.3 Z" fill="var(--linea)"/>
+              <text x="280" y="210" font-size="10.5" fill="var(--linea)" text-anchor="middle">▲ = offset de A en cada partición. Otro grupo lee las mismas particiones con sus propios offsets.</text>
+          </svg>
+          <figcaption>El orden vale dentro de cada partición. Cada partición la lee un solo consumidor del grupo; los mensajes leídos (más oscuros) no se borran.</figcaption>
+        </figure>
         <ul>
     <li><b>Topic</b> = log, dividido en <b>particiones</b> repartidas entre brokers (escalabilidad). <code>send(topic, key, payload)</code>: la partición sale de <code>hash(key) mod #particiones</code>.</li>
     <li><b>Orden sólo dentro de una partición</b>, nunca global en el topic. Elegir la key del negocio (p. ej. user id) para que los eventos de una entidad queden ordenados. Cambiar la cantidad de particiones reubica claves (por eso se fija al crear el topic).</li>

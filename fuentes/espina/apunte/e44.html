@@ -10,11 +10,283 @@
             <tr><td><b>Pipeline (p)</b></td><td>las capas, en etapas</td><td>activaciones punto a punto</td><td>entre nodos, InfiniBand</td></tr>
           </tbody>
         </table>
+        <figure class="diag" id="fig-tr-ptdp">
+          <svg viewBox="0 0 480 250" role="img" aria-label="Dos réplicas de datos. Cada una tiene tres nodos en serie, uno por etapa de pipeline, y cada nodo tiene 8 GPUs que se reparten las matrices (paralelismo de tensores). Entre réplicas se hace all-reduce de gradientes.">
+              <rect x="10" y="24" width="220" height="180" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <text x="120" y="16" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">réplica 1 (datos)</text>
+              <rect x="22" y="36" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="30" y="50" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 1</text>
+              <rect x="32" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="54" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="76" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="98" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="120" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="142" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="164" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="186" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="22" y="92" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="30" y="106" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 2</text>
+              <rect x="32" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="54" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="76" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="98" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="120" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="142" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="164" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="186" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <path d="M120 76 L120 86" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M123.7 83.4 L120 91 L116.3 83.4 Z" fill="var(--linea)"/>
+              <rect x="22" y="148" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="30" y="162" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 3</text>
+              <rect x="32" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="54" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="76" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="98" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="120" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="142" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="164" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="186" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <path d="M120 132 L120 142" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M123.7 139.4 L120 147 L116.3 139.4 Z" fill="var(--linea)"/>
+              <rect x="250" y="24" width="220" height="180" rx="6" fill="none" stroke="var(--grid)" stroke-width="1.3"/>
+              <text x="360" y="16" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">réplica 2 (datos)</text>
+              <rect x="262" y="36" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="50" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 1</text>
+              <rect x="272" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="294" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="316" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="338" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="360" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="382" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="404" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="426" y="56" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="262" y="92" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="106" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 2</text>
+              <rect x="272" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="294" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="316" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="338" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="360" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="382" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="404" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="426" y="112" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <path d="M360 76 L360 86" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M363.7 83.4 L360 91 L356.3 83.4 Z" fill="var(--linea)"/>
+              <rect x="262" y="148" width="196" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="270" y="162" font-size="9.5" fill="var(--linea)" text-anchor="start">nodo: etapa 3</text>
+              <rect x="272" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="294" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="316" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="338" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="360" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="382" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="404" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <rect x="426" y="168" width="18" height="14" rx="2" fill="var(--acc)" fill-opacity="0.4" stroke="var(--acc)"/>
+              <path d="M360 132 L360 142" stroke="var(--linea)" stroke-width="1.2" fill="none"/><path d="M363.7 139.4 L360 147 L356.3 139.4 Z" fill="var(--linea)"/>
+              <path d="M232 114 H248" stroke="var(--acc4)" stroke-width="2"/>
+              <text x="240" y="108" font-size="12" fill="var(--acc4)" text-anchor="middle" font-weight="700">⇄</text>
+              <text x="85" y="226" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">8 GPUs de un nodo:</text>
+              <text x="85" y="241" font-size="10.5" fill="var(--acc)" text-anchor="middle">tensores (NVLink)</text>
+              <text x="240" y="226" font-size="10.5" fill="var(--linea)" text-anchor="middle" font-weight="700">entre nodos:</text>
+              <text x="240" y="241" font-size="10.5" fill="var(--linea)" text-anchor="middle">pipeline (activaciones)</text>
+              <text x="395" y="226" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">entre réplicas:</text>
+              <text x="395" y="241" font-size="10.5" fill="var(--acc4)" text-anchor="middle">datos (all-reduce)</text>
+          </svg>
+          <figcaption>PTD-P: lo que más comunica va por el enlace más rápido. Tensores (4 all-reduce por capa) dentro del servidor; pipeline (sólo activaciones) entre servidores; datos (un all-reduce por batch) entre réplicas.</figcaption>
+        </figure>
         <ul>
     <li><b>Paralelismo de datos</b> (como MapReduce): sin sincronizar, las copias divergen. El all-reduce hace que d workers produzcan <b>el mismo modelo</b> que uno (semántica estricta), pero cada paso espera al más lento.</li>
     <li><b>Ring all-reduce:</b> sin coordinador (parameter server, que envía (n−1),S). Anillo, gradiente en n pedazos, reduce-scatter + all-gather: cada GPU envía 2(n−1)/n, S → <b>≈ 2S sin importar n</b> (óptimo). Optimiza ancho de banda, no latencia.</li>
+        </ul>
+        <figure class="diag" id="fig-tr-ring">
+          <svg viewBox="0 0 560 206" role="img" aria-label="Izquierda: cuatro workers conectados a un parameter server central, que se vuelve el cuello de botella. Derecha: cuatro GPUs en anillo, cada una manda a la siguiente.">
+              <line x1="280" y1="8" x2="280" y2="192" stroke="var(--grid)" stroke-width="1"/>
+              <text x="135" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Parameter server</text>
+              <rect x="100" y="80" width="70" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="135" y="101" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">PS</text>
+              <rect x="20" y="30" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="45" y="48" font-size="11" fill="currentColor" text-anchor="middle">W1</text>
+              <line x1="45" y1="56" x2="135" y2="80" stroke="var(--acc4)" stroke-width="1.5"/>
+              <rect x="200" y="30" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="225" y="48" font-size="11" fill="currentColor" text-anchor="middle">W2</text>
+              <line x1="225" y1="56" x2="135" y2="80" stroke="var(--acc4)" stroke-width="1.5"/>
+              <rect x="20" y="150" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="45" y="168" font-size="11" fill="currentColor" text-anchor="middle">W3</text>
+              <line x1="45" y1="150" x2="135" y2="114" stroke="var(--acc4)" stroke-width="1.5"/>
+              <rect x="200" y="150" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="225" y="168" font-size="11" fill="currentColor" text-anchor="middle">W4</text>
+              <line x1="225" y1="150" x2="135" y2="114" stroke="var(--acc4)" stroke-width="1.5"/>
+              <text x="135" y="196" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">el PS recibe y envía (n−1),S</text>
+              <text x="425" y="16" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">Ring all-reduce</text>
+              <rect x="330" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="360" y="60" font-size="11" fill="currentColor" text-anchor="middle">GPU 1</text>
+              <rect x="470" y="40" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="500" y="60" font-size="11" fill="currentColor" text-anchor="middle">GPU 2</text>
+              <rect x="470" y="140" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="500" y="160" font-size="11" fill="currentColor" text-anchor="middle">GPU 3</text>
+              <rect x="330" y="140" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="360" y="160" font-size="11" fill="currentColor" text-anchor="middle">GPU 4</text>
+              <path d="M390 55 L464 55" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M461.0 51.1 L469 55 L461.0 58.9 Z" fill="var(--acc)"/>
+              <path d="M500 70 L500 134" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M503.9 131.0 L500 139 L496.1 131.0 Z" fill="var(--acc)"/>
+              <path d="M470 155 L396 155" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M399.0 158.9 L391 155 L399.0 151.1 Z" fill="var(--acc)"/>
+              <path d="M360 140 L360 76" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M356.1 79.0 L360 71 L363.9 79.0 Z" fill="var(--acc)"/>
+              <text x="430" y="104" font-size="10.5" fill="var(--acc)" text-anchor="middle">cada una habla</text>
+              <text x="430" y="118" font-size="10.5" fill="var(--acc)" text-anchor="middle">sólo con su vecina</text>
+              <text x="425" y="196" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">cada GPU envía ≈ 2S, sin importar n</text>
+          </svg>
+          <figcaption>El gradiente se parte en n pedazos que dan dos vueltas al anillo (reduce-scatter y all-gather). No hay coordinador y el tráfico por GPU no crece con n.</figcaption>
+        </figure>
+        <ul>
     <li><b>Memoria:</b> con Adam y precisión mixta cada parámetro cuesta <b>16 bytes</b> (pesos 2, gradientes 2, copia maestra 4, momento 4, varianza 4). <b>ZeRO</b> particiona ese estado redundante entre las réplicas (= sharding): ZeRO-1 optimizador, ZeRO-2 + gradientes, ZeRO-3 + pesos.</li>
     <li><b>Pipeline:</b> partir el batch en m microbatches para llenar la línea de montaje; queda una <b>burbuja</b> de (p−1)/m respecto del ideal (p=4, m=8 → 37,5%) → m ≫ p. 1F1B usa menos memoria que GPipe; el flush final conserva la semántica estricta.</li>
+        </ul>
+        <figure class="diag" id="fig-tr-bubble">
+          <svg viewBox="0 0 560 178" role="img" aria-label="Diagrama de Gantt de un pipeline de 4 etapas con 8 microbatches. Los forward avanzan en diagonal de la etapa 1 a la 4 y los backward vuelven; al principio y al final cada etapa queda ociosa esperando: la burbuja.">
+              <text x="70" y="45" font-size="10.5" fill="currentColor" text-anchor="end">etapa 1</text>
+              <rect x="80" y="30" width="440" height="20" rx="2" fill="var(--acc4)" fill-opacity="0.2"/>
+              <rect x="80" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="90.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="500" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="510.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="100" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="110.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="480" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="490.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="120" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="130.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="460" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="470.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="140" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="150.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="440" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="450.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="160" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="170.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="420" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="430.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="180" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="190.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="400" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="410.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="200" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="210.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="380" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="390.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="220" y="30" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="230.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="360" y="30" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="370.0" y="44" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <text x="70" y="71" font-size="10.5" fill="currentColor" text-anchor="end">etapa 2</text>
+              <rect x="80" y="56" width="440" height="20" rx="2" fill="var(--acc4)" fill-opacity="0.2"/>
+              <rect x="100" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="110.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="480" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="490.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="120" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="130.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="460" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="470.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="140" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="150.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="440" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="450.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="160" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="170.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="420" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="430.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="180" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="190.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="400" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="410.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="200" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="210.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="380" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="390.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="220" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="230.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="360" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="370.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="240" y="56" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="250.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="340" y="56" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="350.0" y="70" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <text x="70" y="97" font-size="10.5" fill="currentColor" text-anchor="end">etapa 3</text>
+              <rect x="80" y="82" width="440" height="20" rx="2" fill="var(--acc4)" fill-opacity="0.2"/>
+              <rect x="120" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="130.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="460" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="470.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="140" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="150.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="440" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="450.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="160" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="170.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="420" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="430.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="180" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="190.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="400" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="410.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="200" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="210.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="380" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="390.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="220" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="230.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="360" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="370.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="240" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="250.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="340" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="350.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="260" y="82" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="270.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="320" y="82" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="330.0" y="96" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <text x="70" y="123" font-size="10.5" fill="currentColor" text-anchor="end">etapa 4</text>
+              <rect x="80" y="108" width="440" height="20" rx="2" fill="var(--acc4)" fill-opacity="0.2"/>
+              <rect x="140" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="150.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="440" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="450.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="160" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="170.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="420" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="430.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="180" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="190.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="400" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="410.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="200" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="210.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="380" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="390.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="220" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="230.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="360" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="370.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="240" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="250.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="340" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="350.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="260" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="270.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="320" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="330.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="280" y="108" width="20" height="20" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="290.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="300" y="108" width="20" height="20" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="310.0" y="122" font-size="9.5" fill="currentColor" text-anchor="middle">8</text>
+              <text x="110.0" y="150" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">burbuja</text>
+              <text x="490.0" y="150" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">burbuja</text>
+              <rect x="200" y="160" width="14" height="10" rx="1" fill="var(--acc)" fill-opacity="0.5" stroke="var(--acc)"/>
+              <text x="218" y="169" font-size="10" fill="currentColor" text-anchor="start">forward</text>
+              <rect x="290" y="160" width="14" height="10" rx="1" fill="var(--linea)" fill-opacity="0.45" stroke="var(--linea)"/>
+              <text x="308" y="169" font-size="10" fill="currentColor" text-anchor="start">backward</text>
+              <rect x="390" y="160" width="14" height="10" rx="2" fill="var(--acc4)" fill-opacity="0.2"/>
+              <text x="408" y="169" font-size="10" fill="currentColor" text-anchor="start">ociosa</text>
+          </svg>
+          <figcaption>p = 4 etapas, m = 8 microbatches: la burbuja es (p−1)/m = 3/8 del tiempo ideal. Con más microbatches (m ≫ p) se achica.</figcaption>
+        </figure>
+        <ul>
     <li><b>PTD-P:</b> grilla p × t × d. Tensores hasta las 8 GPUs de un servidor; pipeline entre servidores; datos para el resto. <em>Lo que más comunica va por el enlace más rápido.</em> 1 billón de parámetros en 3.072 A100 al 52% del pico.</li>
     <li><b>Fallas:</b> con miles de GPUs las fallas son el estado normal (Llama 3: una interrupción cada ~3 h en 16K H100). MTBF del clúster = MTBF de una GPU / N; se hacen <b>checkpoints</b> periódicos (intervalo óptimo ≈ √(2,C,M), con C costo del checkpoint y M el MTBF).</li>
     <li><b>Frontera:</b> paralelismo 4D (+ contexto), <b>MoE</b> (DeepSeek-V3, expertos repartidos, FP8), <b>DiLoCo</b> (sincronizar cada H pasos para entrenar entre datacenters).</li>

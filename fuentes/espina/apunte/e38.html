@@ -10,6 +10,67 @@
         
           <div class="def"><b>Event time:</b> el momento en que el evento <em>ocurrió</em> (metadata que viene con el mensaje). Es por lo que se quiere agrupar: el resultado no depende de cuándo llegaron los datos.</div>
           <div class="idea"><b>Processing time:</b> el momento en que el sistema <em>recibe/procesa</em> el evento (reloj de la máquina). Agrupar por processing time da resultados que dependen de demoras de red, colas y caídas.</div>
+        <figure class="diag" id="fig-stream-tiempos">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Dos ejes de tiempo: arriba event time y abajo processing time. Cada evento es una línea desde cuándo ocurrió hasta cuándo llegó. Dos eventos que ocurrieron antes de las 8:05 llegan después, y el micro-batching por llegada los pone en el lote equivocado.">
+              <text x="14" y="44" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">event time</text>
+              <text x="14" y="158" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">processing</text>
+              <text x="14" y="172" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">time</text>
+              <rect x="110" y="22" width="210" height="30" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="215.0" y="18" font-size="10.5" fill="var(--acc)" text-anchor="middle">ventana 8:00 a 8:05 (por event time)</text>
+              <rect x="110" y="140" width="210" height="30" rx="2" fill="var(--grid)" fill-opacity="0.5"/>
+              <rect x="320" y="140" width="210" height="30" rx="2" fill="var(--grid)" fill-opacity="0.25"/>
+              <text x="215.0" y="190" font-size="10" fill="var(--linea)" text-anchor="middle">micro-batch 1</text>
+              <text x="425.0" y="190" font-size="10" fill="var(--linea)" text-anchor="middle">micro-batch 2</text>
+              <line x1="110" y1="37" x2="540" y2="37" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="110" y1="34" x2="110" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="152" y1="34" x2="152" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="194" y1="34" x2="194" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="236" y1="34" x2="236" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="278" y1="34" x2="278" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="320" y1="34" x2="320" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="362" y1="34" x2="362" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="404" y1="34" x2="404" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="446" y1="34" x2="446" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="488" y1="34" x2="488" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="530" y1="34" x2="530" y2="40" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="110" y1="155" x2="540" y2="155" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="110" y1="152" x2="110" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="152" y1="152" x2="152" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="194" y1="152" x2="194" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="236" y1="152" x2="236" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="278" y1="152" x2="278" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="320" y1="152" x2="320" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="362" y1="152" x2="362" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="404" y1="152" x2="404" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="446" y1="152" x2="446" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="488" y1="152" x2="488" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="530" y1="152" x2="530" y2="158" stroke="var(--linea)" stroke-width="1"/>
+              <text x="110" y="214" font-size="10" fill="var(--linea)" text-anchor="middle">8:00</text>
+              <text x="320" y="214" font-size="10" fill="var(--linea)" text-anchor="middle">8:05</text>
+              <text x="530" y="214" font-size="10" fill="var(--linea)" text-anchor="middle">8:10</text>
+              <line x1="152" y1="40" x2="194" y2="152" stroke="var(--linea)" stroke-width="1"/>
+              <circle cx="152" cy="37" r="4" fill="var(--linea)"/>
+              <circle cx="194" cy="155" r="4" fill="var(--linea)"/>
+              <line x1="194" y1="40" x2="236" y2="152" stroke="var(--linea)" stroke-width="1"/>
+              <circle cx="194" cy="37" r="4" fill="var(--linea)"/>
+              <circle cx="236" cy="155" r="4" fill="var(--linea)"/>
+              <line x1="236" y1="40" x2="383.0" y2="152" stroke="var(--acc4)" stroke-width="1.6"/>
+              <circle cx="236" cy="37" r="4" fill="var(--acc4)"/>
+              <circle cx="383.0" cy="155" r="4" fill="var(--acc4)"/>
+              <line x1="278" y1="40" x2="303.2" y2="152" stroke="var(--linea)" stroke-width="1"/>
+              <circle cx="278" cy="37" r="4" fill="var(--linea)"/>
+              <circle cx="303.2" cy="155" r="4" fill="var(--linea)"/>
+              <line x1="362" y1="40" x2="404" y2="152" stroke="var(--linea)" stroke-width="1"/>
+              <circle cx="362" cy="37" r="4" fill="var(--linea)"/>
+              <circle cx="404" cy="155" r="4" fill="var(--linea)"/>
+              <line x1="294.8" y1="40" x2="488" y2="152" stroke="var(--acc4)" stroke-width="1.6"/>
+              <circle cx="294.8" cy="37" r="4" fill="var(--acc4)"/>
+              <circle cx="488" cy="155" r="4" fill="var(--acc4)"/>
+              <text x="471.2" y="100" font-size="10.5" fill="var(--acc4)" text-anchor="middle">ocurrieron antes de 8:05</text>
+              <text x="471.2" y="114" font-size="10.5" fill="var(--acc4)" text-anchor="middle">pero llegaron después</text>
+          </svg>
+          <figcaption>Cada línea une cuándo ocurrió un evento (arriba) con cuándo llegó (abajo); las que se cruzan llegaron desordenadas. Las dos rojas son de la ventana 8:00 a 8:05, pero un micro-batch por llegada las cuenta en el lote 2. La pregunta es <b>cuándo cerrar la ventana</b>.</figcaption>
+        </figure>
         <div class="warn"><b>El problema: out-of-order.</b> Los eventos llegan desordenados y con atraso respecto de su event time (red, colas, un celular que se reconecta). Con batch no importa (se procesa todo el día al final). En streaming hay que decidir <b>cuándo cerrar una ventana</b>: ¿ya llegó el último evento de 8:00-8:05? Los atrasados que llegan después se ignoran o se emite una corrección.</div>
         <div class="examen">
             <p><b>Finales 15/07/2026 y 31/07/2026, Event time vs processing time</b></p>

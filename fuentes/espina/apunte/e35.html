@@ -2,6 +2,115 @@
   <h2>35. Mensajería: comunicación indirecta y modelos de integración</h2>
 
         <p>Ejemplo: bancos que quieren las cotizaciones del NASDAQ. Con RPC (comunicación <b>directa</b>) hacen <em>polling</em>: si preguntan seguido, saturan al NASDAQ con respuestas "no cambió"; si preguntan poco, se enteran tarde. La solución es invertir la flecha con un intermediario: <b>comunicación indirecta</b> a través de un <b>MOM</b> (message-oriented middleware): el productor publica, los interesados se suscriben.</p>
+        <figure class="diag" id="fig-msg-polling">
+          <svg viewBox="0 0 560 208" role="img" aria-label="Izquierda: tres bancos preguntan una y otra vez al NASDAQ si cambió la cotización y casi siempre la respuesta es no. Derecha: el NASDAQ publica en un MOM que reenvía la cotización a los bancos suscritos.">
+              <line x1="280" y1="8" x2="280" y2="200" stroke="var(--grid)" stroke-width="1"/>
+              <text x="135" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Con RPC: polling</text>
+              <rect x="10" y="85" width="80" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="50" y="105" font-size="12" fill="currentColor" text-anchor="middle">NASDAQ</text>
+              <rect x="185" y="35" width="80" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="225" y="55" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 1</text>
+              <path d="M184 45 L96 90" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M99.6 91.8 L91 92 L96.2 85.2 Z" fill="var(--linea)"/>
+              <path d="M91 100 L179 59" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M175.7 56.9 L184 57 L178.7 63.4 Z" fill="var(--linea)"/>
+              <rect x="185" y="85" width="80" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="225" y="105" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 2</text>
+              <path d="M184 95 L96 95" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M98.7 98.7 L91 95 L98.7 91.3 Z" fill="var(--linea)"/>
+              <path d="M91 103 L179 107" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M176.7 103.1 L184 107 L176.4 110.3 Z" fill="var(--linea)"/>
+              <rect x="185" y="135" width="80" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="225" y="155" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 3</text>
+              <path d="M184 145 L96 100" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M96.2 104.8 L91 98 L99.6 98.2 Z" fill="var(--linea)"/>
+              <path d="M91 106 L180 155" stroke="var(--linea)" stroke-width="1.1" fill="none" stroke-dasharray="4 3"/><path d="M179.2 150.2 L184 157 L175.7 156.6 Z" fill="var(--linea)"/>
+              <text x="150" y="47" font-size="10.5" fill="var(--linea)" text-anchor="middle">¿cambió?</text>
+              <text x="140" y="178" font-size="10.5" fill="var(--linea)" text-anchor="middle">no, no, no…</text>
+              <text x="135" y="198" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">seguido: satura; poco: llega tarde</text>
+              <text x="425" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Con MOM: el productor publica</text>
+              <rect x="292" y="85" width="70" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="327" y="105" font-size="11.5" fill="currentColor" text-anchor="middle">NASDAQ</text>
+              <rect x="390" y="85" width="60" height="30" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="420" y="105" font-size="12" fill="currentColor" text-anchor="middle">MOM</text>
+              <path d="M362 100 L384 100" stroke="var(--acc)" stroke-width="1.6" fill="none"/><path d="M381.0 96.1 L389 100 L381.0 103.9 Z" fill="var(--acc)"/>
+              <rect x="475" y="35" width="78" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="514" y="55" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 1</text>
+              <path d="M451 100 L472 55" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M467.3 55.5 L474 50 L474.2 58.7 Z" fill="var(--acc)"/>
+              <rect x="475" y="85" width="78" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="514" y="105" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 2</text>
+              <path d="M451 100 L469 100" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M466.2 96.2 L474 100 L466.2 103.8 Z" fill="var(--acc)"/>
+              <rect x="475" y="135" width="78" height="30" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="514" y="155" font-size="11.5" fill="currentColor" text-anchor="middle">Banco 3</text>
+              <path d="M451 100 L472 145" stroke="var(--acc)" stroke-width="1.4" fill="none"/><path d="M474.2 141.3 L474 150 L467.3 144.5 Z" fill="var(--acc)"/>
+              <text x="425" y="198" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">sólo cuando cambia algo</text>
+          </svg>
+          <figcaption>Comunicación directa contra indirecta. Con un intermediario (MOM) la flecha se invierte: el que tiene el dato avisa y los interesados no preguntan.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-msg-modelos">
+          <svg viewBox="0 0 560 228" role="img" aria-label="Tres modelos. Cola: el productor encola 1, 2 y 3; C1 recibe 1 y 3 y C2 recibe 2. Tópico: cada uno de los tres suscriptores recibe una copia. Log: los mensajes 0 a 6 quedan guardados; el consumidor A va por el 2 y el B por el 5.">
+              <line x1="186" y1="8" x2="186" y2="218" stroke="var(--grid)" stroke-width="1"/>
+              <line x1="374" y1="8" x2="374" y2="218" stroke="var(--grid)" stroke-width="1"/>
+              <text x="93" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Cola</text>
+              <rect x="4" y="82" width="34" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="21" y="101" font-size="12" fill="currentColor" text-anchor="middle">P</text>
+              <rect x="52" y="82" width="70" height="28" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="64" y="101" font-size="11" fill="currentColor" text-anchor="middle">3</text>
+              <line x1="75" y1="82" x2="75" y2="110" stroke="var(--acc)" stroke-width="1"/>
+              <text x="87" y="101" font-size="11" fill="currentColor" text-anchor="middle">2</text>
+              <line x1="98" y1="82" x2="98" y2="110" stroke="var(--acc)" stroke-width="1"/>
+              <text x="110" y="101" font-size="11" fill="currentColor" text-anchor="middle">1</text>
+              <path d="M38 96 L46 96" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M43.1 92.2 L51 96 L43.1 99.8 Z" fill="var(--linea)"/>
+              <rect x="142" y="40" width="38" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="161" y="58" font-size="11.5" fill="currentColor" text-anchor="middle">C1</text>
+              <rect x="142" y="126" width="38" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="161" y="144" font-size="11.5" fill="currentColor" text-anchor="middle">C2</text>
+              <path d="M122 90 L138 63" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M133.7 62.9 L141 58 L140.2 66.8 Z" fill="var(--linea)"/>
+              <path d="M122 102 L138 129" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M140.2 125.2 L141 134 L133.7 129.1 Z" fill="var(--linea)"/>
+              <text x="161" y="80" font-size="10.5" fill="var(--acc)" text-anchor="middle">1, 3</text>
+              <text x="161" y="168" font-size="10.5" fill="var(--acc)" text-anchor="middle">2</text>
+              <text x="93" y="196" font-size="11" fill="currentColor" text-anchor="middle">cada mensaje lo</text>
+              <text x="93" y="212" font-size="11" fill="currentColor" text-anchor="middle">procesa UNO y se borra</text>
+              <text x="281" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Tópico (pub-sub)</text>
+              <rect x="192" y="82" width="34" height="28" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="209" y="101" font-size="12" fill="currentColor" text-anchor="middle">P</text>
+              <rect x="244" y="82" width="56" height="28" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="272" y="101" font-size="11" fill="currentColor" text-anchor="middle">tópico</text>
+              <path d="M226 96 L238 96" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M235.1 92.2 L243 96 L235.1 99.8 Z" fill="var(--linea)"/>
+              <rect x="326" y="36" width="40" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="54" font-size="11.5" fill="currentColor" text-anchor="middle">S1</text>
+              <path d="M300 96 L323 54" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M318.1 54.1 L325 49 L324.7 57.6 Z" fill="var(--acc)"/>
+              <rect x="326" y="83" width="40" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="101" font-size="11.5" fill="currentColor" text-anchor="middle">S2</text>
+              <path d="M300 96 L320 96" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M317.3 92.3 L325 96 L317.3 99.7 Z" fill="var(--acc)"/>
+              <rect x="326" y="130" width="40" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="346" y="148" font-size="11.5" fill="currentColor" text-anchor="middle">S3</text>
+              <path d="M300 96 L323 138" stroke="var(--acc)" stroke-width="1.3" fill="none"/><path d="M324.7 134.4 L325 143 L318.1 137.9 Z" fill="var(--acc)"/>
+              <text x="281" y="196" font-size="11" fill="currentColor" text-anchor="middle">cada suscriptor</text>
+              <text x="281" y="212" font-size="11" fill="currentColor" text-anchor="middle">recibe una copia</text>
+              <text x="468" y="16" font-size="12.5" fill="currentColor" text-anchor="middle" font-weight="700">Log (event streaming)</text>
+              <rect x="386" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="397" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="409" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="420" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="432" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="443" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="455" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="466" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="478" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="489" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="501" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="512" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="524" y="84" width="23" height="26" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)"/>
+              <text x="535" y="101" font-size="10.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="504" y="34" width="34" height="24" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="521" y="51" font-size="11.5" fill="currentColor" text-anchor="middle">P</text>
+              <path d="M521 58 L533 78" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M535.0 73.3 L536 82 L528.6 77.3 Z" fill="var(--linea)"/>
+              <text x="488" y="51" font-size="10" fill="var(--linea)" text-anchor="end">append</text>
+              <path d="M443 146 L443 117" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M439.2 119.9 L443 112 L446.8 119.9 Z" fill="var(--linea)"/>
+              <text x="443" y="160" font-size="10.5" fill="currentColor" text-anchor="middle">A lee 2</text>
+              <path d="M512 146 L512 117" stroke="var(--linea)" stroke-width="1.5" fill="none"/><path d="M508.2 119.9 L512 112 L515.8 119.9 Z" fill="var(--linea)"/>
+              <text x="512" y="160" font-size="10.5" fill="currentColor" text-anchor="middle">B lee 5</text>
+              <text x="468" y="196" font-size="11" fill="currentColor" text-anchor="middle">persiste; cada uno lee</text>
+              <text x="468" y="212" font-size="11" fill="currentColor" text-anchor="middle">desde su offset</text>
+          </svg>
+          <figcaption>Cola: los consumidores compiten (balanceo de carga). Tópico: fan-out. Log: nada se borra al leer; cada consumidor tiene su offset y puede releer (Kafka).</figcaption>
+        </figure>
         <table>
           <thead><tr><th>Modelo</th><th>Semántica</th><th>Mensajes</th><th>Ejemplo</th></tr></thead>
           <tbody>
