@@ -1,6 +1,48 @@
 <section class="unidad" id="e05" data-titulo="Cinco eras de los sistemas distribuidos">
   <h2>05. Cinco eras de los sistemas distribuidos</h2>
 
+        <figure class="diag" id="fig-eras">
+          <svg viewBox="0 0 560 160" role="img" aria-label="Línea de tiempo de cinco eras: teoría en los 70 y 80, intentos de transparencia en los 80 y 90, middleware en los 90, web en los 2000 y cloud desde 2006. Una flecha une la teoría con la era web.">
+              <rect x="12" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="62" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">1. Teoría</text>
+              <text x="62" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">70s y 80s</text>
+              <text x="62" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">relojes de Lamport</text>
+              <text x="62" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">Paxos, luego Raft</text>
+              <text x="62" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">máquina de estados</text>
+              <rect x="120" y="44" width="100" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="170" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">2. Transparencia</text>
+              <text x="170" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">80s y 90s</text>
+              <text x="170" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">NFS, RPC</text>
+              <text x="170" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">SO distribuidos</text>
+              <text x="170" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">Waldo (1994): no</text>
+              <path d="M112 64 L114 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M111.5 60.4 L119 64 L111.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="228" y="44" width="100" height="40" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="278" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">3. Middleware</text>
+              <text x="278" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">90s</text>
+              <text x="278" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">CORBA, Java RMI</text>
+              <text x="278" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">MOM: colas</text>
+              <text x="278" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">persistentes</text>
+              <path d="M220 64 L222 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M219.5 60.4 L227 64 L219.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="336" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="386" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">4. Web</text>
+              <text x="386" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">2000s</text>
+              <text x="386" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">GFS, MapReduce</text>
+              <text x="386" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">Dynamo</text>
+              <text x="386" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">Chubby (Paxos)</text>
+              <path d="M328 64 L330 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M327.5 60.4 L335 64 L327.5 67.6 Z" fill="var(--linea)"/>
+              <rect x="444" y="44" width="100" height="40" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
+              <text x="494" y="62" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">5. Cloud</text>
+              <text x="494" y="77" font-size="10" fill="var(--linea)" text-anchor="middle">2006 a hoy</text>
+              <text x="494" y="104" font-size="10.5" fill="currentColor" text-anchor="middle">S3, DynamoDB, SQS</text>
+              <text x="494" y="120" font-size="10.5" fill="currentColor" text-anchor="middle">todo lo anterior</text>
+              <text x="494" y="136" font-size="10.5" fill="currentColor" text-anchor="middle">como servicio</text>
+              <path d="M436 64 L438 64" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M435.5 60.4 L443 64 L435.5 67.6 Z" fill="var(--linea)"/>
+              <path d="M62 42 C 62 16, 386 16, 386 40" fill="none" stroke="var(--acc)" stroke-width="1.5"/>
+              <path d="M382 33 L386 41 L390 33 Z" fill="var(--acc)"/>
+              <text x="224" y="12" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">la teoría de los 70 se aplica a escala web</text>
+          </svg>
+          <figcaption>Las ideas de la era 1 (relojes lógicos, máquina de estados replicada, consenso) son las que las empresas aplican en la era 4 y venden como servicio en la 5. La era 2 es la que Waldo refutó: la red no se puede esconder.</figcaption>
+        </figure>
         <table>
           <thead><tr><th>Era</th><th>Qué aporta</th></tr></thead>
           <tbody>

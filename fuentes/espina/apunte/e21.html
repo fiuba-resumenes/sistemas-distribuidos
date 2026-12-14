@@ -28,12 +28,174 @@
             <tr><td><b>A</b> (AP)</td><td><b>Responde igual</b>: acepta la escritura o devuelve lo que tiene, aunque esté viejo o en conflicto con lo que se escribió del otro lado.</td><td><b>Dynamo</b>.</td></tr>
           </tbody>
         </table>
+        <figure class="diag" id="fig-cap">
+          <svg viewBox="0 0 560 198" role="img" aria-label="La red se parte en S1 por un lado y S2 y S3 por el otro, y un cliente le pide a S1 escribir x = 5. Eligiendo consistencia, S1 responde error porque no tiene mayoría. Eligiendo disponibilidad, como Dynamo, S1 acepta y después se reconcilia.">
+              <line x1="280" y1="8" x2="280" y2="192" stroke="var(--grid)" stroke-width="1"/>
+              <text x="135" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Elegir C (CP): Raft, ZooKeeper</text>
+              <circle cx="60" cy="80" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="60" y="85" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="200" cy="55" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="200" y="60" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="200" cy="115" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="200" y="120" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <line x1="130" y1="32" x2="130" y2="150" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <rect x="15" y="140" width="90" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="60" y="157" font-size="10.5" fill="currentColor" text-anchor="middle">put x = 5</text>
+              <path d="M52 139 L55 106" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M50.7 108.4 L55 101 L58.1 109.0 Z" fill="var(--linea)"/>
+              <path d="M70 101 L74 134" stroke="var(--acc4)" stroke-width="1.5" fill="none"/><path d="M77.8 130.6 L75 139 L70.2 131.6 Z" fill="var(--acc4)"/>
+              <text x="82" y="124" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">error</text>
+              <text x="135" y="188" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">no responde: sin mayoría</text>
+              <text x="425" y="16" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Elegir A (AP): Dynamo</text>
+              <circle cx="350" cy="80" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="350" y="85" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S1</text>
+              <circle cx="490" cy="55" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="490" y="60" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S2</text>
+              <circle cx="490" cy="115" r="20" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="490" y="120" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">S3</text>
+              <line x1="420" y1="32" x2="420" y2="150" stroke="var(--acc4)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <rect x="305" y="140" width="90" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="350" y="157" font-size="10.5" fill="currentColor" text-anchor="middle">put x = 5</text>
+              <path d="M342 139 L345 106" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M340.7 108.4 L345 101 L348.1 109.0 Z" fill="var(--linea)"/>
+              <path d="M360 101 L364 134" stroke="var(--acc)" stroke-width="1.5" fill="none"/><path d="M367.8 130.6 L365 139 L360.2 131.6 Z" fill="var(--acc)"/>
+              <text x="372" y="124" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">OK</text>
+              <text x="425" y="188" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">responde: después se reconcilia</text>
+          </svg>
+          <figcaption>P no se elige: la partición pasa. Lo que se elige es qué hace el lado aislado.</figcaption>
+        </figure>
         <p><b>Por qué Dynamo eligió A:</b> en el carrito, que falle un "agregar al carrito" es una venta perdida; un carrito con una inconsistencia temporal se arregla después. De esa elección sale todo el resto del diseño: <em>sloppy quorum</em> y <em>hinted handoff</em> (nunca rechazar una escritura por réplicas caídas), consistencia eventual con anti-entropy, y versiones concurrentes con relojes vectoriales que el cliente reconcilia (por eso a veces reaparece un ítem borrado).</p>
         <div class="idea"><b>Para el examen:</b> ante una partición, un sistema distribuido elige entre consistencia fuerte y disponibilidad. Dynamo es <b>AP</b> (siempre acepta lecturas y escrituras, a costa de datos viejos o versiones en conflicto que se reconcilian después). Raft y ZooKeeper son <b>CP</b> (el lado sin mayoría deja de aceptar escrituras para no romper la consistencia).</div>
         <h3 id="e21-particionado-consistent-hashing">Particionado: consistent hashing</h3>
         
           <div class="riesgo"><b>hash(k) mod N:</b> al pasar de N a N+1 nodos cambia el destino de <b>casi todas</b> las claves (≈ N/(N+1) de ellas) → hay que mover casi todo el dataset (rehash masivo). Con miles de nodos, inviable.</div>
           <div class="def"><b>Consistent hashing:</b> el espacio del hash (MD5, 128 bits) es un <b>anillo</b>; cada nodo tiene una posición y cada clave va al <b>primer nodo en sentido horario</b>. Agregar un nodo sólo mueve las claves del tramo que pasa a cubrir (≈ 1/N del total), robadas a su sucesor.</div>
+        <figure class="diag" id="fig-modn">
+          <svg viewBox="0 0 560 168" role="img" aria-label="Doce claves con hash 0 a 11. Con mod 3 y con mod 4 caen en nodos distintos; 9 de las 12 cambian de nodo al agregar el cuarto.">
+              <text x="50" y="46" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">hash</text>
+              <text x="50" y="76" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">mod 3</text>
+              <text x="50" y="106" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">mod 4</text>
+              <rect x="60" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="79" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">0</text>
+              <rect x="60" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="79" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="60" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="79" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="100" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="119" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">1</text>
+              <rect x="100" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="119" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="100" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="119" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="140" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="159" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">2</text>
+              <rect x="140" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="159" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="140" y="90" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="159" y="106" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="180" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="199" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">3</text>
+              <rect x="180" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="199" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="180" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="199" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <rect x="220" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="239" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">4</text>
+              <rect x="220" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="239" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="220" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="239" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N0</text>
+              <rect x="260" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="279" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">5</text>
+              <rect x="260" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="279" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="260" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="279" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N1</text>
+              <rect x="300" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="319" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">6</text>
+              <rect x="300" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="319" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="300" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="319" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N2</text>
+              <rect x="340" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="359" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">7</text>
+              <rect x="340" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="359" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="340" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="359" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <rect x="380" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="399" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">8</text>
+              <rect x="380" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="399" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="380" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="399" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N0</text>
+              <rect x="420" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="439" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">9</text>
+              <rect x="420" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="439" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N0</text>
+              <rect x="420" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="439" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N1</text>
+              <rect x="460" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="479" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">10</text>
+              <rect x="460" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="479" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N1</text>
+              <rect x="460" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="479" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N2</text>
+              <rect x="500" y="30" width="38" height="24" rx="2" fill="var(--grid)" fill-opacity="0.4"/>
+              <text x="519" y="46" font-size="10.5" fill="currentColor" text-anchor="middle">11</text>
+              <rect x="500" y="60" width="38" height="24" rx="2" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="519" y="76" font-size="10.5" fill="currentColor" text-anchor="middle">N2</text>
+              <rect x="500" y="90" width="38" height="24" rx="2" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="519" y="106" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">N3</text>
+              <text x="280" y="140" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">Al pasar de 3 a 4 nodos, 9 de 12 claves cambian de nodo (≈ N/(N+1)).</text>
+              <text x="280" y="158" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">Con consistent hashing se mueve ≈ 1/N.</text>
+          </svg>
+          <figcaption>Con hash mod N, agregar un nodo cambia el destino de casi todas las claves: hay que mover casi todo el dataset.</figcaption>
+        </figure>
+        <figure class="diag" id="fig-anillo">
+          <svg viewBox="0 0 560 232" role="img" aria-label="Izquierda: anillo con nodos A a F; la clave k cae entre A y B y va a B, el primero en sentido horario; sus tres réplicas son B, C y D. Derecha: entra el nodo G entre A y B y sólo las claves de ese tramo pasan de B a G.">
+              <line x1="280" y1="8" x2="280" y2="242" stroke="var(--grid)" stroke-width="1"/>
+              <text x="140" y="18" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Clave k: N = 3 réplicas</text>
+              <circle cx="140" cy="132" r="82" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M190.5 67.4 A82 82 0 0 1 209.5 88.5" fill="none" stroke="var(--acc)" stroke-width="3"/>
+              <circle cx="140.0" cy="50.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="140.0" y="54.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">A</text>
+              <circle cx="211.0" cy="91.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="211.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">B</text>
+              <circle cx="211.0" cy="173.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="211.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">C</text>
+              <circle cx="140.0" cy="214.0" r="13" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="140.0" y="218.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">D</text>
+              <circle cx="69.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="69.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">E</text>
+              <circle cx="69.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="69.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">F</text>
+              <circle cx="187.0" cy="64.8" r="4" fill="currentColor"/>
+              <text x="190.0" y="45.4" font-size="12" fill="currentColor" text-anchor="middle" font-weight="700">k</text>
+              <text x="140" y="128" font-size="10" fill="var(--acc)" text-anchor="middle">k va al primer nodo</text>
+              <text x="140" y="142" font-size="10" fill="var(--acc)" text-anchor="middle">en sentido horario (B)</text>
+              <text x="140" y="156" font-size="10" fill="var(--acc)" text-anchor="middle" font-weight="700">preference list: B, C, D</text>
+              <text x="420" y="18" font-size="11.5" fill="currentColor" text-anchor="middle" font-weight="700">Entra G: sólo se mueve un tramo</text>
+              <circle cx="420" cy="132" r="82" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <path d="M422.9 50.0 A82 82 0 0 1 459.8 60.3" fill="none" stroke="var(--acc4)" stroke-width="4"/>
+              <circle cx="420.0" cy="50.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="420.0" y="54.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">A</text>
+              <circle cx="491.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="491.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">B</text>
+              <circle cx="491.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="491.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">C</text>
+              <circle cx="420.0" cy="214.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="420.0" y="218.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">D</text>
+              <circle cx="349.0" cy="173.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="349.0" y="177.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">E</text>
+              <circle cx="349.0" cy="91.0" r="13" fill="var(--linea)" fill-opacity="0.08" stroke="var(--linea)"/>
+              <text x="349.0" y="95.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">F</text>
+              <circle cx="461.0" cy="61.0" r="13" fill="var(--acc4)" fill-opacity="0.25" stroke="var(--acc4)"/>
+              <text x="461.0" y="65.0" font-size="11" fill="currentColor" text-anchor="middle" font-weight="700">G</text>
+              <text x="420" y="128" font-size="10" fill="var(--acc4)" text-anchor="middle">las claves entre A y G</text>
+              <text x="420" y="142" font-size="10" fill="var(--acc4)" text-anchor="middle">pasan de B a G;</text>
+              <text x="420" y="156" font-size="10" fill="var(--acc4)" text-anchor="middle" font-weight="700">el resto no se mueve</text>
+          </svg>
+          <figcaption>Consistent hashing: el espacio del hash es un anillo. Agregar un nodo sólo le roba claves a su sucesor (≈ 1/N del total). En la práctica cada servidor aparece en muchos puntos (nodos virtuales).</figcaption>
+        </figure>
         <ul>
     <li><b>Nodos virtuales (tokens):</b> cada servidor físico aparece en muchos puntos del anillo (cientos). Al entrar o salir un nodo, la carga se reparte entre muchos vecinos; y se puede dar más vnodes a las máquinas más potentes (heterogeneidad).</li>
     <li><b>Replicación:</b> la clave se guarda en los <b>N</b> (típ. 3) nodos siguientes del anillo: la <b>preference list</b> (salteando vnodes del mismo físico).</li>

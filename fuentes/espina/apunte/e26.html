@@ -12,9 +12,60 @@
           </tbody>
         </table>
         <div class="def"><b>Serializabilidad:</b> el resultado de ejecutar transacciones concurrentes (con operaciones intercaladas) es igual al de <b>algún orden serial</b> (una detrás de otra). Ej.: x=y=10; Tx1 = {x+1, y−1}; Tx2 = {leer x, leer y}. Resultados válidos: (11, 9) o (10, 10). Leer (11, 10) no es serializable.</div>
+        <figure class="diag" id="fig-serializable">
+          <svg viewBox="0 0 560 222" role="img" aria-label="Con x e y en 10, Tx1 suma 1 a x y resta 1 a y, y Tx2 lee x e y. En orden serial Tx2 ve 11 y 9. Intercalado, Tx2 lee x después del cambio de Tx1 e y antes, y ve 11 y 10, que no corresponde a ningún orden serial.">
+              <text x="10" y="22" font-size="11.5" fill="currentColor" text-anchor="start" font-weight="700">Serial: Tx1 entera, después Tx2</text>
+              <text x="40" y="52" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx1</text>
+              <line x1="48" y1="48" x2="430" y2="48" stroke="var(--grid)" stroke-width="1"/>
+              <text x="40" y="82" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx2</text>
+              <line x1="48" y1="78" x2="430" y2="78" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="60" y="36" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="102" y="52" font-size="10.5" fill="currentColor" text-anchor="middle">x = 11</text>
+              <rect x="152" y="36" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="194" y="52" font-size="10.5" fill="currentColor" text-anchor="middle">y = 9</text>
+              <rect x="244" y="66" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="286" y="82" font-size="10.5" fill="currentColor" text-anchor="middle">lee x: 11</text>
+              <rect x="336" y="66" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="378" y="82" font-size="10.5" fill="currentColor" text-anchor="middle">lee y: 9</text>
+              <text x="490" y="60" font-size="11.5" fill="var(--acc)" text-anchor="middle" font-weight="700">Tx2 ve (11, 9)</text>
+              <text x="490" y="76" font-size="10" fill="var(--acc)" text-anchor="middle">válido</text>
+              <text x="10" y="118" font-size="11.5" fill="var(--acc4)" text-anchor="start" font-weight="700">Intercalado</text>
+              <text x="40" y="148" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx1</text>
+              <line x1="48" y1="144" x2="430" y2="144" stroke="var(--grid)" stroke-width="1"/>
+              <text x="40" y="178" font-size="11" fill="currentColor" text-anchor="end" font-weight="700">Tx2</text>
+              <line x1="48" y1="174" x2="430" y2="174" stroke="var(--grid)" stroke-width="1"/>
+              <rect x="60" y="132" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="102" y="148" font-size="10.5" fill="currentColor" text-anchor="middle">x = 11</text>
+              <rect x="152" y="162" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="194" y="178" font-size="10.5" fill="currentColor" text-anchor="middle">lee x: 11</text>
+              <rect x="244" y="162" width="84" height="24" rx="4" fill="var(--acc4)" fill-opacity="0.3" stroke="var(--acc4)"/>
+              <text x="286" y="178" font-size="10.5" fill="var(--acc4)" text-anchor="middle">lee y: 10</text>
+              <rect x="336" y="132" width="84" height="24" rx="4" fill="var(--acc)" fill-opacity="0.15" stroke="var(--acc)"/>
+              <text x="378" y="148" font-size="10.5" fill="currentColor" text-anchor="middle">y = 9</text>
+              <text x="490" y="156" font-size="11.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">Tx2 ve (11, 10)</text>
+              <text x="490" y="172" font-size="10" fill="var(--acc4)" text-anchor="middle">no es ningún orden serial</text>
+              <text x="280" y="212" font-size="10.5" fill="var(--acc)" text-anchor="middle">Con 2PL estricto, Tx2 espera el lock de x hasta que Tx1 commitea: el intercalado malo no puede pasar.</text>
+          </svg>
+          <figcaption>Serializable = el resultado coincide con el de algún orden serial. Los válidos son (11, 9) y (10, 10).</figcaption>
+        </figure>
         
           <div class="def"><b>Pesimista: two-phase locking (2PL, Gray 1976).</b> Antes de leer/escribir un dato se toma su lock. <em>Growing</em>: sólo se adquieren; <em>shrinking</em>: sólo se liberan. <b>Strict/riguroso:</b> se liberan <b>después del commit</b> → serializable. Los clientes esperan; puede haber <b>deadlock</b>. En distribuido, cada participante guarda los locks de sus datos.</div>
           <div class="idea"><b>Optimista (OCC):</b> no hay locks ni espera (no hay deadlock): se asume que no habrá conflicto y se <b>valida antes de escribir</b>; si hubo conflicto, se aborta y <b>reintenta</b>. Ej.: versión en ZooKeeper, <em>timestamp ordering</em> en DynamoDB. Conviene cuando hay poca contención.</div>
+        <figure class="diag" id="fig-2pl">
+          <svg viewBox="0 0 560 180" role="img" aria-label="Gráfico de locks tomados en el tiempo con two-phase locking. En la fase growing la transacción sólo adquiere locks y la cantidad sube; en el commit los suelta todos de golpe.">
+              <line x1="50" y1="150" x2="540" y2="150" stroke="var(--linea)" stroke-width="1"/>
+              <line x1="50" y1="150" x2="50" y2="20" stroke="var(--linea)" stroke-width="1"/>
+              <text x="22" y="90" font-size="10.5" fill="var(--linea)" text-anchor="middle" transform="rotate(-90 22 90)">locks tomados</text>
+              <path d="M50 150 V124 H110 V98 H170 V72 H230 V46 H330 V150" fill="var(--acc)" fill-opacity="0.12" stroke="var(--acc)" stroke-width="2"/>
+              <text x="140" y="40" font-size="11" fill="var(--acc)" text-anchor="middle" font-weight="700">growing: sólo toma</text>
+              <line x1="330" y1="30" x2="330" y2="150" stroke="var(--acc4)" stroke-width="1" stroke-dasharray="4 4"/>
+              <text x="330" y="24" font-size="11" fill="var(--acc4)" text-anchor="middle" font-weight="700">commit</text>
+              <text x="345" y="90" font-size="11" fill="var(--acc)" text-anchor="start" font-weight="700">estricto: suelta todo</text>
+              <text x="345" y="106" font-size="11" fill="var(--acc)" text-anchor="start" font-weight="700">después del commit</text>
+              <text x="295" y="172" font-size="10" fill="var(--linea)" text-anchor="middle">tiempo →</text>
+          </svg>
+          <figcaption>2PL: primero sólo se adquieren locks, después sólo se liberan. En la versión estricta se liberan después del commit, y eso da serializabilidad (con riesgo de deadlock).</figcaption>
+        </figure>
         <table>
           <thead><tr><th></th><th>Pesimista</th><th>Optimista</th></tr></thead>
           <tbody>
