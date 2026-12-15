@@ -195,7 +195,8 @@
           <figcaption>Cada bloque incluye el hash del anterior. Cambiar un bloque cambia su hash y rompe la cadena desde ahí: el atacante tiene que rehacer el Proof of Work de todos los bloques siguientes y además alcanzar a la cadena honesta.</figcaption>
         </figure>
         <h3 id="e41-forks-y-confirmaciones">Forks y confirmaciones</h3>
-        <p>Regla de cada nodo (<em>fork choice</em>): seguir la cadena válida con <b>más trabajo acumulado</b> ("la más larga").</p>
+        <p><b>¿Por qué habría dos versiones de la cadena?</b> Por dos motivos: <b>casualidad</b> (dos mineros encuentran un bloque casi a la vez y cada mitad de la red ve primero uno distinto) o <b>ataque</b> (alguien mina en secreto otra versión de la historia).</p>
+        <div class="def"><b>Regla de cada nodo:</b> seguir la cadena válida con <b>más trabajo acumulado</b> (en la práctica, la más larga). No puede ser "la que vi primero": cada nodo vio primero una distinta, y la red quedaría partida para siempre. El trabajo es lo único que todos pueden medir igual.</div>
         <figure class="diag" id="fig-bc-fork-temporal">
           <svg viewBox="0 0 560 190" role="img" aria-label="Fork temporal: después de B2, dos mineros encuentran casi a la vez B3a y B3b, y la red queda dividida. El siguiente bloque, B4, se mina sobre B3a; esa rama pasa a tener más trabajo y todos la adoptan. B3b queda huérfano y sus transacciones vuelven a la mempool.">
               <rect x="14" y="84" width="64" height="32" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
@@ -222,61 +223,106 @@
           </svg>
           <figcaption>Los forks pasan solos, por latencia de red, y se resuelven solos: cada nodo sigue la cadena con más trabajo acumulado. Por eso un bloque recién minado todavía puede desaparecer.</figcaption>
         </figure>
-        <figure class="diag" id="fig-bc-fork">
-          <svg viewBox="0 0 560 216" role="img" aria-label="Cadena pública B0 a B6 con el pago de Alice a Bob en B2 y cuatro confirmaciones después. Desde B1 el atacante arma una rama privada B2 prima a B4 prima con el pago de Alice a Carol, que va dos bloques atrás.">
-              <rect x="20" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="49" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B0</text>
-              <rect x="98" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="127" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B1</text>
-              <path d="M98 63 L84 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M86.7 66.7 L79 63 L86.7 59.3 Z" fill="var(--linea)"/>
-              <rect x="176" y="46" width="58" height="34" rx="6" fill="var(--acc)" fill-opacity="0.16" stroke="var(--acc)" stroke-width="1.3"/>
-              <text x="205" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B2</text>
-              <path d="M176 63 L162 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M164.7 66.7 L157 63 L164.7 59.3 Z" fill="var(--linea)"/>
-              <rect x="254" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="283" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B3</text>
-              <path d="M254 63 L240 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M242.7 66.7 L235 63 L242.7 59.3 Z" fill="var(--linea)"/>
-              <rect x="332" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="361" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B4</text>
-              <path d="M332 63 L318 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M320.7 66.7 L313 63 L320.7 59.3 Z" fill="var(--linea)"/>
-              <rect x="410" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="439" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B5</text>
-              <path d="M410 63 L396 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M398.7 66.7 L391 63 L398.7 59.3 Z" fill="var(--linea)"/>
-              <rect x="488" y="46" width="58" height="34" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
-              <text x="517" y="67" font-size="11.5" fill="currentColor" text-anchor="middle">B6</text>
-              <path d="M488 63 L474 63" stroke="var(--linea)" stroke-width="1.3" fill="none"/><path d="M476.7 66.7 L469 63 L476.7 59.3 Z" fill="var(--linea)"/>
-              <text x="205" y="38" font-size="10.5" fill="var(--acc)" text-anchor="middle" font-weight="700">Alice → Bob</text>
-              <text x="283" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 1</text>
-              <text x="361" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 2</text>
-              <text x="439" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 3</text>
-              <text x="517" y="98" font-size="10" fill="var(--linea)" text-anchor="middle">conf. 4</text>
-              <rect x="176" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <text x="205" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B2'</text>
-              <path d="M176 147 L141 85" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M138.6 89.5 L138 81 L145.1 85.8 Z" fill="var(--acc4)"/>
-              <rect x="254" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <text x="283" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B3'</text>
-              <path d="M254 147 L240 147" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M242.7 150.7 L235 147 L242.7 143.3 Z" fill="var(--acc4)"/>
-              <rect x="332" y="130" width="58" height="34" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
-              <text x="361" y="151" font-size="11.5" fill="var(--acc4)" text-anchor="middle">B4'</text>
-              <path d="M332 147 L318 147" stroke="var(--acc4)" stroke-width="1.3" fill="none"/><path d="M320.7 150.7 L313 147 L320.7 143.3 Z" fill="var(--acc4)"/>
-              <text x="205" y="180" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">Alice → Carol</text>
-              <text x="400" y="140" font-size="10.5" fill="var(--acc4)" text-anchor="start">rama privada del atacante:</text>
-              <text x="400" y="155" font-size="10.5" fill="var(--acc4)" text-anchor="start">va 2 bloques atrás</text>
-              <text x="280" y="206" font-size="10.5" fill="currentColor" text-anchor="middle">Para revertir el pago tiene que superar a la pública. Con q < p: P(alcanzar d de ventaja) = (q/p)ᵈ</text>
+        <p>La misma regla que resuelve el caso honesto es la que intenta aprovechar un atacante:</p>
+        <figure class="diag" id="fig-bc-ataque">
+          <svg viewBox="0 0 560 298" role="img" aria-label="Ataque de double spend en tres momentos. Primero, Alice paga a Bob en el bloque B2 de la cadena pública y en secreto mina B2 prima, donde ese pago no existe. Segundo, Bob espera: la cadena pública llega a B5, cuatro confirmaciones, y la secreta va dos bloques atrás. Tercero, sólo si la secreta llega a ser más larga, Alice la publica, todos se pasan a ella y el pago a Bob desaparece.">
+              <text x="8" y="14" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">1. Alice le paga a Bob y, en secreto, mina otra rama donde ese pago no existe</text>
+              <rect x="20" y="24" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="45" y="41" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B1</text>
+              <rect x="82" y="24" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="107" y="41" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <path d="M82 37 L76 37" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M78.5 40.6 L71 37 L78.5 33.4 Z" fill="var(--linea)"/>
+              <rect x="82" y="24" width="50" height="26" rx="6" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="107" y="41" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <rect x="82" y="58" width="50" height="26" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="107" y="75" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B2'</text>
+              <path d="M82 71 L73 51" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M70.7 54.3 L71 46 L77.3 51.4 Z" fill="var(--acc4)"/>
+              <text x="142" y="41" font-size="10" fill="var(--acc)" text-anchor="start">pública: incluye el pago a Bob</text>
+              <text x="142" y="75" font-size="10" fill="var(--acc4)" text-anchor="start">secreta: Alice se lo paga a sí misma</text>
+              <text x="8" y="108" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">2. Bob espera confirmaciones; la red honesta (más cómputo) avanza más rápido</text>
+              <text x="107" y="124" font-size="9.5" fill="var(--acc)" text-anchor="middle">conf. 1</text>
+              <text x="169" y="124" font-size="9.5" fill="var(--acc)" text-anchor="middle">conf. 2</text>
+              <text x="231" y="124" font-size="9.5" fill="var(--acc)" text-anchor="middle">conf. 3</text>
+              <text x="293" y="124" font-size="9.5" fill="var(--acc)" text-anchor="middle">conf. 4</text>
+              <rect x="20" y="128" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="45" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B1</text>
+              <rect x="82" y="128" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="107" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <path d="M82 141 L76 141" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M78.5 144.6 L71 141 L78.5 137.4 Z" fill="var(--linea)"/>
+              <rect x="144" y="128" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="169" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B3</text>
+              <path d="M144 141 L138 141" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M140.5 144.6 L133 141 L140.5 137.4 Z" fill="var(--linea)"/>
+              <rect x="206" y="128" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="231" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B4</text>
+              <path d="M206 141 L200 141" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M202.5 144.6 L195 141 L202.5 137.4 Z" fill="var(--linea)"/>
+              <rect x="268" y="128" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="293" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B5</text>
+              <path d="M268 141 L262 141" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M264.5 144.6 L257 141 L264.5 137.4 Z" fill="var(--linea)"/>
+              <rect x="82" y="128" width="50" height="26" rx="6" fill="var(--acc)" fill-opacity="0.25" stroke="var(--acc)"/>
+              <text x="107" y="145" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <rect x="82" y="162" width="50" height="26" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="107" y="179" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B2'</text>
+              <rect x="144" y="162" width="50" height="26" rx="6" fill="none" stroke="var(--acc4)" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <text x="169" y="179" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B3'</text>
+              <path d="M144 175 L138 175" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M140.5 178.6 L133 175 L140.5 171.4 Z" fill="var(--acc4)"/>
+              <path d="M82 175 L73 155" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M70.7 158.3 L71 150 L77.3 155.4 Z" fill="var(--acc4)"/>
+              <text x="350" y="145" font-size="10.5" fill="var(--acc)" text-anchor="start" font-weight="700">Bob vio 4 confirmaciones</text>
+              <text x="350" y="179" font-size="10.5" fill="var(--acc4)" text-anchor="start">la secreta va 2 bloques atrás</text>
+              <text x="8" y="214" font-size="11" fill="currentColor" text-anchor="start" font-weight="700">3. Sólo si la rama secreta llega a superar a la pública, Alice la publica</text>
+              <rect x="20" y="224" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="45" y="241" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B1</text>
+              <rect x="82" y="224" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="107" y="241" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B2</text>
+              <path d="M82 237 L76 237" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M78.5 240.6 L71 237 L78.5 233.4 Z" fill="var(--linea)"/>
+              <rect x="144" y="224" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="169" y="241" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B3</text>
+              <path d="M144 237 L138 237" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M140.5 240.6 L133 237 L140.5 233.4 Z" fill="var(--linea)"/>
+              <rect x="206" y="224" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="231" y="241" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B4</text>
+              <path d="M206 237 L200 237" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M202.5 240.6 L195 237 L202.5 233.4 Z" fill="var(--linea)"/>
+              <rect x="268" y="224" width="50" height="26" rx="6" fill="none" stroke="var(--linea)" stroke-width="1.3"/>
+              <text x="293" y="241" font-size="10.5" fill="currentColor" text-anchor="middle" font-weight="700">B5</text>
+              <path d="M268 237 L262 237" stroke="var(--linea)" stroke-width="1.1" fill="none"/><path d="M264.5 240.6 L257 237 L264.5 233.4 Z" fill="var(--linea)"/>
+              <rect x="82" y="258" width="50" height="26" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="107" y="275" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B2'</text>
+              <rect x="144" y="258" width="50" height="26" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="169" y="275" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B3'</text>
+              <path d="M144 271 L138 271" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M140.5 274.6 L133 271 L140.5 267.4 Z" fill="var(--acc4)"/>
+              <rect x="206" y="258" width="50" height="26" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="231" y="275" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B4'</text>
+              <path d="M206 271 L200 271" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M202.5 274.6 L195 271 L202.5 267.4 Z" fill="var(--acc4)"/>
+              <rect x="268" y="258" width="50" height="26" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="293" y="275" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B5'</text>
+              <path d="M268 271 L262 271" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M264.5 274.6 L257 271 L264.5 267.4 Z" fill="var(--acc4)"/>
+              <rect x="330" y="258" width="50" height="26" rx="6" fill="var(--acc4)" fill-opacity="0.16" stroke="var(--acc4)" stroke-width="1.3"/>
+              <text x="355" y="275" font-size="10.5" fill="var(--acc4)" text-anchor="middle" font-weight="700">B6'</text>
+              <path d="M330 271 L324 271" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M326.5 274.6 L319 271 L326.5 267.4 Z" fill="var(--acc4)"/>
+              <path d="M82 271 L73 251" stroke="var(--acc4)" stroke-width="1.1" fill="none"/><path d="M70.7 254.3 L71 246 L77.3 251.4 Z" fill="var(--acc4)"/>
+              <text x="398" y="236" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">todos se pasan a la más larga:</text>
+              <text x="398" y="251" font-size="10.5" fill="var(--acc4)" text-anchor="start" font-weight="700">el pago a Bob desaparece</text>
+              <text x="398" y="278" font-size="10" fill="var(--linea)" text-anchor="start">con menos de la mitad del</text>
+              <text x="398" y="291" font-size="10" fill="var(--linea)" text-anchor="start">cómputo, casi nunca llega</text>
           </svg>
-          <figcaption>Los nodos siguen la cadena con más trabajo acumulado. Cada bloque sobre el pago es una confirmación: con menos de la mitad del poder de cómputo, la chance del atacante de alcanzar a la rama pública cae exponencialmente con d. Por eso Bob espera varias confirmaciones.</figcaption>
+          <figcaption>El ataque es una carrera entre la rama secreta de Alice y toda la red honesta. Cada confirmación que espera Bob es un bloque más de ventaja que Alice tiene que remontar.</figcaption>
         </figure>
+        <div class="idea"><b>Confirmaciones:</b> cuántos bloques hay desde el que contiene tu pago hasta la punta de la cadena, contándolo. Pago en B2 y la cadena va por B5: 4 confirmaciones. Cada una es un bloque más que el atacante tiene que rehacer para borrar el pago.</div>
+        <p><b>¿Qué chance tiene el atacante?</b> Si tiene una fracción q del cómputo (y los honestos p = 1 − q), la probabilidad de que alguna vez alcance a una rama que le lleva <b>d bloques</b> de ventaja es <b>(q/p)<sup>d</sup></b>. Como q &lt; p, cada bloque de ventaja multiplica sus chances por un número menor que 1:</p>
         <table>
-          <thead><tr><th>Bloques de ventaja (d)</th><th>Atacante con 10% del cómputo</th><th>Atacante con 30%</th></tr></thead>
+          <thead><tr><th>Ventaja de la cadena honesta (d)</th><th>Atacante con 10% del cómputo</th><th>Atacante con 30%</th></tr></thead>
           <tbody>
-            <tr><td>1</td><td>11%</td><td>43%</td></tr>
-            <tr><td>2</td><td>1,2%</td><td>18%</td></tr>
-            <tr><td>6</td><td>0,0002%</td><td>0,6%</td></tr>
+            <tr><td>1 bloque</td><td>11%</td><td>43%</td></tr>
+            <tr><td>2 bloques</td><td>1,2%</td><td>18%</td></tr>
+            <tr><td>6 bloques</td><td>0,0002%</td><td>0,6%</td></tr>
           </tbody>
         </table>
         <ul>
-    <li><b>Probabilidad de que el atacante alcance:</b> (q/p)<sup>d</sup>, con q su fracción del cómputo y p la de los honestos. Cae exponencialmente con d: por eso se esperan unas <b>6 confirmaciones</b> (~1 hora). Si q ≥ p (<b>ataque del 51%</b>), alcanza siempre.</li>
-    <li><b>Finalidad probabilística:</b> un bloque nunca queda definitivo, sólo cada vez más improbable de revertir.</li>
-    <li><b>Incentivo:</b> el bloque incluye una transacción <em>coinbase</em> que le paga al minero (monedas nuevas + fees), y sólo vale si el bloque queda en la cadena aceptada. Minar sobre la cadena honesta es lo que más conviene.</li>
+    <li><b>Regla práctica:</b> esperar <b>6 confirmaciones</b> (~1 hora) antes de considerar firme un pago grande.</li>
+    <li><b>Ataque del 51%:</b> si el atacante tiene más cómputo que todos los honestos (q ≥ p), la cuenta deja de achicarse: tarde o temprano alcanza.</li>
+    <li><b>Finalidad probabilística:</b> un bloque nunca queda 100% definitivo; cada confirmación lo hace más improbable de revertir. (PoS con Casper, en §42, agrega un punto de no retorno.)</li>
+        </ul>
+        <h3 id="e41-otros-detalles">Otros detalles</h3>
+        <ul>
+    <li><b>Incentivo:</b> el minero se paga a sí mismo con la transacción <em>coinbase</em> (monedas nuevas + fees) dentro de su bloque, y sólo cobra si ese bloque queda en la cadena aceptada. Minar sobre la cadena honesta es lo que más conviene.</li>
     <li><b>SPV (clientes livianos):</b> bajan sólo los encabezados y piden una <b>prueba de Merkle</b> (§24) de que su pago está en un bloque.</li>
         </ul>
 </section>
